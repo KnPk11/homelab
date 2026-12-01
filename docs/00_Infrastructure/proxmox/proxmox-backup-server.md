@@ -196,6 +196,11 @@ Proxmox Backup Server supports **Client-Side AES-256-GCM Zero-Knowledge Encrypti
      ```
    * Alternatively, use PBS built-in **Remote Sync Jobs** if the destination PC also runs PBS.
 
+> [!NOTE]
+> **SMR External HDD Caveat**
+> 
+> File-by-file syncs across `65,536` `.chunks` directories can stall on an **SMR HDD** once its write cache fills (~20-30 GB). Pause the job and allow the drive to sit powered on and idle to settle before resuming or unmounting (see the [Backup Playbook (`Offline / secondary copy of the datastore`)](../../03_Maintenance/backup-playbook.md#offline--secondary-copy-of-the-datastore)).
+
 ## 🧹 Recommended Prune & Retention Policy (GFS Model)
 
 Proxmox Backup Server utilises chunk-level deduplication, allowing long-term historical retention with minimal disk space overhead.

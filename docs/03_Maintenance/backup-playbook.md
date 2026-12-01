@@ -243,6 +243,17 @@ When taking an offline copy of verified PBS data:
 3. Prefer **mirror** with deletion on the destination.
 4. Optionally count files/dirs before and after sync (PBS trees are large because of `.chunks`).
 
+> [!TIP]
+> **SMR External HDDs**
+> 
+> - **Let SMR drives settle**: Consumer SMR HDDs slow down sharply once their write cache fills. If a sync stalls, pause it and leave the drive powered on and idle for **20–30 minutes** so its firmware can flush the cache before resuming or unmounting.
+> 
+> - **Sequential archive fallback**: If file-by-file performance across `.chunks` becomes unbearable, stream a single compressed archive over SSH (e.g. Git Bash / WSL / Linux) instead:
+>   
+>   ```bash
+>   ssh root@[PBS-IP] "tar -czf - -C /mnt/datastore/pbs ." > "/path/to/external-drive/pbs-linux.tar.gz"
+>   ```
+
 ### Proxmox host settings (no third-party backup scripts)
 
 Do not use third-party Proxmox host-backup repositories or blind `/etc` / `pmxcfs` tarball restores, even when rebuilding the same machine. Restoring an old `/etc` archive over a fresh Proxmox install risks stale disk UUIDs and mismatched point-release configs. Instead, Proxmox host recovery relies on:
