@@ -1,0 +1,51 @@
+# pve2: Master Bootstrap Guide
+
+> **Hostname:** `pve2` | **IP:** `192.168.50.110` | **Proxmox:** Host (Hypervisor, Standalone / Unclustered) | **Type:** Bare-Metal (Lenovo ThinkCentre M70q Gen 2)
+
+This node is the **secondary standalone Proxmox VE hypervisor** (`192.168.50.110`, `ThinkCentre M70q Gen 2` `11MY002XUK`, BIOS `M3JKT47A`, Intel Core i5-11400T 12 threads, 31 GiB RAM, `PNY CS3030 1TB` NVMe). Shared hypervisor scripts live under [`nodes/pve1/scripts/`](../pve1/scripts/) and are synced to `/opt/homelab-repo` via GitOps.
+
+This node operates on a strict **Infrastructure as Intent** methodology. Do not treat one-off shell edits on the host as source of truth — update the repo, push to `main`, and sync via `sync-nodes.sh pve2`.
+
+**Secrets are not in Git.** Host-local credentials (`/etc/pve/priv/storage/pbs-*.{enc,pw}` and `/srv/homelab-watch/telegram.env`, `0600`) stay off the repo clone and are backed up off-repo by `scrape-configs-and-secrets.sh`.
+
+## 1. System Bootstrap & Base Configuration
+
+*   Follow the **[Proxmox Installation Guide](../../docs/00_Infrastructure/proxmox/installation.md)** and **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install Proxmox VE, configure no-subscription repos, and clone `/opt/homelab-repo`.
+*   **Headless GRUB & NVMe Stability (`/etc/default/grub`):**
+    *   `GRUB_TIMEOUT=0`, `GRUB_RECORDFAIL_TIMEOUT=0`, `GRUB_TERMINAL=console` (unattended headless boots).
+    *   `GRUB_CMDLINE_LINUX_DEFAULT="quiet nvme_core.default_ps_max_latency_us=0"` (disables NVMe APST deep sleep to prevent controller drops).
+*   **Network (`nic0` / `vmbr0`):**
+    *   Onboard Intel `I219-V (14) [8086:15fa] rev 11` (`e1000e` driver) bridged to `vmbr0` (`192.168.50.110/24`, gateway `192.168.50.1`).
+    *   `tso`, `gso`, `gro`, and `EEE` are intentionally left at **stock kernel defaults** (`on` / `enabled - inactive`) to observe whether `I219-V (14)` on kernel `7.0.x` is free of the `e1000e` hang seen on `pve1`. If a hang ever occurs, apply the `ethtool` `post-up` rules from [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek).
+
+## 2. Services & Host Scripts
+
+| Component | Type | Schedule / Trigger | Runbook / Config |
+| :--- | :--- | :--- | :--- |
+| **NIC Hang Recovery** | Script | Every 5m (`cron`) | [`../pve1/scripts/fix-network.sh`](../pve1/scripts/fix-network.sh) (`/usr/local/bin/fix-network.sh` symlink; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
+| **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` (symlink to `../pve1/scripts/proxmox-snapshot.sh`) |
+| **PBS Backups** | Proxmox Job | Daily at 04:20 (`vzdump`) | `pbs-linux` (`backup-pve2-pbs-linux`); `pbs-windows` also configured in `/etc/pve/storage.cfg` |
+| **Cluster Firewall** | Script | On boot / network change | [`../pve1/scripts/firewall.sh`](../pve1/scripts/firewall.sh) (`pve-firewall` enabled/running; auto-detects `pve2`) |
+| **Pulse Host Agent** | Service (`systemd`) | Continuous | `pulse-agent.service` ([setup.md](../../docs/02_Services/pulse/setup.md)) |
+| **SSH Doorbell** | Observability | PAM `sshd` login | [deployment.md](../../shared/observability/ssh-doorbell/deployment.md) |
+| **Auth Log Shipping** | Service / Timer | Continuous + 5m heartbeat | `rsyslog` + `auth-ship-heartbeat.timer` → `syslog` ([rollout.sh](../../shared/observability/auth-ship/rollout.sh)) |
+| **Weekly Sweep** | Service / Timer | Weekly (`systemd`) | `weekly-sweep.timer` (`--checks reboot`, [rollout.sh](../../shared/observability/weekly-sweep/rollout.sh)) |
+| **Intel TCO Watchdog** | Hardware | *Disabled (deferred)* | [intel-hardware-watchdog.md](../../docs/00_Infrastructure/proxmox/intel-hardware-watchdog.md) |
+
+> [!NOTE]
+> **Host Settings Backup**
+>
+> Do not use third-party Proxmox `/etc` backup scripts. Host-local configs and PBS keys (`/etc/pve/priv/storage/`, `storage.cfg`, `jobs.cfg`, `firewall/*.fw`, guest `.conf` files, `50-pmx-nic*.link`, `fstab`, `interfaces`, `smartd.conf`, and root crontab) are backed up on-demand by [`scrape-configs-and-secrets.sh`](../ai-tools/services/configs-and-secrets-backup/scrape-configs-and-secrets.sh).
+
+## 3. Shared Firewall & Script Deployment
+
+`firewall.sh`, `fix-network.sh`, and `proxmox-snapshot.sh` are shared across `pve1` and `pve2` without duplication:
+
+```bash
+# Apply host & guest firewall rules (auto-detects hostname pve2)
+sudo /opt/homelab-repo/nodes/pve1/scripts/firewall.sh
+
+# Ensure symlinks for cron scripts
+ln -sfn /opt/homelab-repo/nodes/pve1/scripts/proxmox-snapshot.sh /usr/local/bin/proxmox-snapshot.sh
+ln -sfn /opt/homelab-repo/nodes/pve1/scripts/fix-network.sh /usr/local/bin/fix-network.sh
+```
