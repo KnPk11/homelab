@@ -162,7 +162,7 @@ iface vmbr0 inet static
 
 ### Auto-Heal Script
 
-The auto-heal script is tracked in Git under [`nodes/pve1/scripts/fix-network.sh`](../../../nodes/pve1/scripts/fix-network.sh) and symlinked on the Proxmox host.
+The auto-heal script is tracked in Git under [`nodes/pve1/scripts/fix-network.sh`](../../../nodes/pve1/scripts/fix-network.sh) and symlinked on the Proxmox host. It uses **active multi-target probing** (never passive ARP cache checks, which false-trigger once idle entries expire after `gc_stale_time`), verifies physical link carrier (`carrier=1`), requires two consecutive failed rounds across off-host physical peers (`192.168.50.1` + peer Proxmox host), and enforces a 10-minute cooldown with 30-minute circuit-breaker backoff.
 
 1. **Deploy Symlink & Permissions**:
    ```bash
@@ -178,56 +178,40 @@ The auto-heal script is tracked in Git under [`nodes/pve1/scripts/fix-network.sh
 ### Verification & Testing
 
 > [!IMPORTANT]
-> Always verify the script's logic before scheduling it to avoid accidental network lockouts.
+> Always verify the script's logic with `--dry-run` before scheduling it to avoid accidental network lockouts.
 
-#### 1. Test the Logic (Dry Run)
+#### 1. Dry-Run Against Live Targets
 
-Ensure the script correctly identifies the current network state as **UP**:
+Ensure the script confirms reachability without touching the NIC:
 
 ```bash
-ROUTER_IP="[GATEWAY]"
-
-if ip neigh show $ROUTER_IP | grep -qE "REACHABLE|DELAY|STALE"; then
-    echo "Network looks GOOD — Script would do nothing."
-else
-    echo "Network looks BAD — Script would RESTART [NIC]."
-fi
+/opt/homelab-repo/nodes/pve1/scripts/fix-network.sh --dry-run --verbose
 ```
 
-- **Success**: Output says "Network looks GOOD".
-- **Failure**: If it says "BAD", check your gateway IP and ARP table visibility before proceeding.
+- **Success**: Exits `0` after confirming active ICMP or `REACHABLE` L2 ARP on at least one off-host peer.
 
-#### 2. Test the Action (Real Test)
+#### 2. Dry-Run Simulated Failure (Two-Strike Verification)
 
-Verify that Proxmox can successfully toggle the interface and recover. Your SSH session will freeze for 2–5 seconds. **Do not close the window.**
+Verify that an unreachable target triggers the two-strike confirmation and logs the planned bounce without actually dropping the link:
 
 ```bash
-ip link set [NIC] down && sleep 2 && ip link set [NIC] up
+/opt/homelab-repo/nodes/pve1/scripts/fix-network.sh --dry-run --verbose --targets "192.168.50.253"
+```
+
+- **Success**: Runs two rounds 10 seconds apart and prints `[DRY-RUN] ... Would run: ip link set nic0 down && sleep 3 && ip link set nic0 up`.
+
+#### 3. Test the Link Bounce Action (Real Test)
+
+Verify that Proxmox can successfully toggle the interface and recover. Your SSH session will freeze for 3–6 seconds. **Do not close the window.**
+
+```bash
+ip link set [NIC] down && sleep 3 && ip link set [NIC] up
 ```
 
 - **Success**: Terminal hangs briefly, then reconnects.
 - **Failure**: Connection does not return; physical cable reset required.
 
-#### 3. Full Simulation
-
-To verify the auto-heal trigger works when the network is actually "lost":
-
-1. **Edit Script**: `nano /usr/local/bin/fix-network.sh`
-2. **Change IP**: Set `ROUTER_IP` to a fake IP (e.g., `[IP].254`).
-3. **Run Manually**:
-   
-   ```bash
-   bash /usr/local/bin/fix-network.sh
-   ```
-
-4. **Check Logs**:
-   
-   ```bash
-   cat /var/log/network-repair.log
-   ```
-
-> [!TIP]
-> The log should show an entry stating the ARP check failed and the NIC was restarted.
+Logs are written to `/var/log/network-repair.log` and `journalctl -t fix-network` only when a carrier drop or recovery bounce occurs.
 
 ## Late Shutdown Hang / Slow Power-Off (ThinkCentre Tiny)
 
