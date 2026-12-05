@@ -98,6 +98,14 @@ done
 CTS=$(pct list | awk 'NR>1 {print $1}')
 for vmid in $CTS; do
     log "[+] Processing Container $vmid..."
+
+    # Skip parked/fallback containers (stopped with explicit onboot: 0)
+    if pct status "$vmid" 2>/dev/null | grep -q "status: stopped" && \
+       grep -q "^onboot: 0" "/etc/pve/lxc/${vmid}.conf" 2>/dev/null; then
+        log "    [i] Container $vmid is stopped with onboot: 0 (parked fallback). Skipping snapshot."
+        cleanup_old_snapshots "$vmid" "pct"
+        continue
+    fi
     
     # Skip containers with raw directory bind mounts (Proxmox cannot snapshot directory bind mounts)
     if pct config $vmid | grep -E '^mp[0-9]*: /' >/dev/null 2>&1; then

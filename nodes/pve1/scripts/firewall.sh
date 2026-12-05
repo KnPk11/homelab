@@ -62,6 +62,7 @@ LAB_VM_IP="${LAB_VM_IP:-192.168.50.91}"
 REVERSE_PROXY_IP="${REVERSE_PROXY_IP:-192.168.50.101}"
 DNS_IP="${DNS_IP:-192.168.50.102}"
 AITOOLS_IP="${AITOOLS_IP:-192.168.50.105}"
+AITOOLS_DR_IP="${AITOOLS_DR_IP:-192.168.50.115}"
 PULSE_MONITOR_IP="${PULSE_MONITOR_IP:-192.168.50.88}"
 VPNS_IP="${VPNS_IP:-192.168.50.87}"
 PBS_IP="${PBS_IP:-192.168.50.86}"
@@ -85,6 +86,7 @@ FW_WINDOWS="/etc/pve/firewall/102.fw"   # windows VM (RDP)
 FW_OPENCLAW="/etc/pve/firewall/103.fw"
 FW_CADDY="/etc/pve/firewall/104.fw"
 FW_AI_TOOLS="/etc/pve/firewall/105.fw"
+FW_AI_TOOLS_DR="/etc/pve/firewall/905.fw"
 FW_DNS="/etc/pve/firewall/106.fw"
 FW_PULSE="/etc/pve/firewall/107.fw"
 FW_VPNS="/etc/pve/firewall/108.fw"
@@ -103,7 +105,7 @@ echo "--- Initializing Firewall Update (node: $PVE_NODE) ---"
 # 0. Backup existing config
 echo "[+] Creating backups in $BACKUP_DIR..."
 mkdir -p "$BACKUP_DIR"
-for f in "$CLUSTER_FW" "$HOST_FW" "$FW_HOMELAB" "$FW_OMV" "$FW_WINDOWS" "$FW_OPENCLAW" "$FW_CADDY" "$FW_AI_TOOLS" "$FW_DNS" "$FW_PULSE" "$FW_VPNS" "$FW_PBS" "$FW_MINI_K8S" "$FW_SYSLOG" "$FW_OPS"; do
+for f in "$CLUSTER_FW" "$HOST_FW" "$FW_HOMELAB" "$FW_OMV" "$FW_WINDOWS" "$FW_OPENCLAW" "$FW_CADDY" "$FW_AI_TOOLS" "$FW_AI_TOOLS_DR" "$FW_DNS" "$FW_PULSE" "$FW_VPNS" "$FW_PBS" "$FW_MINI_K8S" "$FW_SYSLOG" "$FW_OPS"; do
     [ -f "$f" ] && cp "$f" "$BACKUP_DIR/"
 done
 
@@ -141,6 +143,7 @@ lab-vm $LAB_VM_IP        # k3s worker VM (.91)
 reverse-proxy $REVERSE_PROXY_IP # Reverse Proxy Container
 dns $DNS_IP           # DNS Container
 ai-tools $AITOOLS_IP      # AI Toolbox Container
+ai-tools-dr $AITOOLS_DR_IP # Parked DR copy of AI Tools (CT 905 on pve2)
 pulse-monitor $PULSE_MONITOR_IP   # Pulse monitoring LXC (CT 107)
 vpns $VPNS_IP             # VPN / Tailscale LXC (CT 108)
 pbs $PBS_IP               # Proxmox Backup Server LXC (CT 109)
@@ -153,6 +156,7 @@ ops $OPS_IP               # Ops automation plane (CT 112)
 IN SSH(ACCEPT) -source main-lan -log nolog
 IN SSH(ACCEPT) -source vpn-net -log nolog
 IN SSH(ACCEPT) -source ai-tools -log nolog
+IN SSH(ACCEPT) -source ai-tools-dr -log nolog
 IN SSH(ACCEPT) -source vpns -log nolog
 
 [group web-pub]
@@ -465,6 +469,16 @@ EOC
 
 # 16. Guest 112: ops automation plane (.112)
 write_guest_fw 112 "$FW_OPS" "ops automation plane" <<EOC
+[OPTIONS]
+enable: 1
+
+[RULES]
+GROUP ssh-adm
+GROUP ping-trusted
+EOC
+
+# 17. Guest 905: AI Tools DR standby (.115, parked stopped on pve2)
+write_guest_fw 905 "$FW_AI_TOOLS_DR" "AI Toolbox DR" <<EOC
 [OPTIONS]
 enable: 1
 
