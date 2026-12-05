@@ -11,7 +11,7 @@ Sanitised views of the Dashy control surfaces — public entrypoint vs private s
 | ![Public Dashy landing page](docs/assets/screenshots/dashy-public-landing.jpg) | ![Private Dashy service catalogue](docs/assets/screenshots/dashy-private-catalogue.jpg) |
 
 ## ⚙️ Tech Stack
-*   **Compute:** 2× Lenovo ThinkCentre M70q Tiny (`pve1` at `192.168.50.100`; `pve2` at `192.168.50.110` — M70q Gen 2, Intel Core i5-11400T 12 threads, 31 GiB RAM, 1 TB NVMe), plus a tiny Intel Atom PC (`scratch-pc`) for light vibe-coded web services and online media sharing
+*   **Compute:** 2× Lenovo ThinkCentre M70q Tiny — 32 GB DDR4 RAM & 1 TB NVMe SSD each (`pve1` at `192.168.50.100`: M70q, i5-10400T 12 threads, + 320 GB SATA HDD for PBS; `pve2` at `192.168.50.110`: M70q Gen 2, i5-11400T 12 threads), plus a tiny Intel Atom PC (`scratch-pc`) for light vibe-coded web services and online media sharing
 *   **Hypervisor:** Proxmox VE (two standalone, unclustered nodes — `pve1` and `pve2`, Proxmox VE 9.2)
 *   **Storage:** OpenMediaVault (SMB/NFS)
 *   **Networking:** MikroTik (RouterOS) + ASUS (Asuswrt-Merlin)
