@@ -48,7 +48,14 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 >
 > Do not use third-party Proxmox `/etc` backup scripts. Host-local configs and PBS keys (`/etc/pve/priv/storage/`, `storage.cfg`, `jobs.cfg`, `firewall/*.fw`, guest `.conf` files, `50-pmx-nic*.link`, `fstab`, `interfaces`, `smartd.conf`, and root crontab) are backed up on-demand by [`scrape-configs-and-secrets.sh`](../ai-tools/services/configs-and-secrets-backup/scrape-configs-and-secrets.sh).
 
-## 4. Shared Firewall & Script Deployment
+## 4. Disaster Recovery Standby (`pve1` Failover)
+
+Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastructure LXCs (`104`, `106`, `108`, `112`), `pve2` keeps a lightweight offline failover kit:
+
+- **Parked `CT 905` (`ai-tools-dr`, `192.168.50.115/24`, `onboot: 0`, stopped):** Offline clone of `CT 105 (ai-tools)` with a unique VMID/IP/MAC, `ai-tools-dr` permitted in `[group ssh-adm]`, `proxmox-snapshot.sh` configured to skip `stopped` + `onboot: 0` containers, and Pulse alerts disabled via `"pve2:pve2:905": {"disabled": true}` in `/etc/pulse/alerts.json`. Do **not** start `CT 905` while `CT 105` is running on `pve1` (shared Telegram bot token).
+- **Pre-travel LXC dumps (`/var/lib/vz/dump/`):** Compressed `vzdump` `.tar.zst` archives of `pve1`'s other LXCs (`104`, `106`–`112`) for immediate `pct restore <id> /var/lib/vz/dump/vzdump-lxc-<id>-*.tar.zst --storage local-lvm` if `pve1` fails while away.
+
+## 5. Shared Firewall & Script Deployment
 
 `firewall.sh`, `fix-network.sh`, and `proxmox-snapshot.sh` are shared across `pve1` and `pve2` without duplication:
 
