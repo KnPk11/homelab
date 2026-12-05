@@ -741,4 +741,14 @@ paperclip.{$DOMAIN_NAME} {
     }
 }
 
+board.{$DOMAIN_NAME} {
+    import common-headers
+    import common-robots
+    import access_policy_lan
+    import common-logging-plaintext board
+    import common-logging board
+
+    reverse_proxy 192.168.50.85:8096
+}
+
 import Caddyfile.experimental*
