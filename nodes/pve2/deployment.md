@@ -2,23 +2,34 @@
 
 > **Hostname:** `pve2` | **IP:** `192.168.50.110` | **Proxmox:** Host (Hypervisor, Standalone / Unclustered) | **Type:** Bare-Metal (Lenovo ThinkCentre M70q Gen 2)
 
-This node is the **secondary standalone Proxmox VE hypervisor** (`192.168.50.110`, `ThinkCentre M70q Gen 2` `11MY002XUK`, BIOS `M3JKT47A`, Intel Core i5-11400T 12 threads, 31 GiB RAM, `PNY CS3030 1TB` NVMe). Shared hypervisor scripts live under [`nodes/pve1/scripts/`](../pve1/scripts/) and are synced to `/opt/homelab-repo` via GitOps.
+This node is the **secondary standalone Proxmox VE hypervisor**. Shared hypervisor scripts live under [`nodes/pve1/scripts/`](../pve1/scripts/) and are synced to `/opt/homelab-repo` via GitOps.
 
 This node operates on a strict **Infrastructure as Intent** methodology. Do not treat one-off shell edits on the host as source of truth — update the repo, push to `main`, and sync via `sync-nodes.sh pve2`.
 
 **Secrets are not in Git.** Host-local credentials (`/etc/pve/priv/storage/pbs-*.{enc,pw}` and `/srv/homelab-watch/telegram.env`, `0600`) stay off the repo clone and are backed up off-repo by `scrape-configs-and-secrets.sh`.
 
-## 1. System Bootstrap & Base Configuration
+## 1. Hardware Specifications
+
+| Spec | Value |
+| :--- | :--- |
+| **Chassis / Model** | Lenovo ThinkCentre M70q Gen 2 (`11MY002XUK`) |
+| **BIOS** | `M3JKT47A` (2026-07-16) |
+| **CPU** | Intel Core i5-11400T (6 cores / 12 threads) |
+| **RAM** | 32 GB DDR4 (2× 16 GB @ 3200 MT/s) |
+| **Primary Drive** | 1 TB NVMe SSD (`PNY CS3030`) — Proxmox OS & `local-lvm` |
+| **Secondary Drive** | None (empty 2.5" SATA bay) |
+| **NIC** | Intel `I219-V (14) [8086:15fa]` (`e1000e` on `nic0` / `vmbr0`; stock defaults under observation) |
+
+## 2. System Bootstrap & Base Configuration
 
 *   Follow the **[Proxmox Installation Guide](../../docs/00_Infrastructure/proxmox/installation.md)** and **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install Proxmox VE, configure no-subscription repos, and clone `/opt/homelab-repo`.
 *   **Headless GRUB & NVMe Stability (`/etc/default/grub`):**
     *   `GRUB_TIMEOUT=0`, `GRUB_RECORDFAIL_TIMEOUT=0`, `GRUB_TERMINAL=console` (unattended headless boots).
     *   `GRUB_CMDLINE_LINUX_DEFAULT="quiet nvme_core.default_ps_max_latency_us=0"` (disables NVMe APST deep sleep to prevent controller drops).
-*   **Network (`nic0` / `vmbr0`):**
-    *   Onboard Intel `I219-V (14) [8086:15fa] rev 11` (`e1000e` driver) bridged to `vmbr0` (`192.168.50.110/24`, gateway `192.168.50.1`).
+*   **NIC Observation Note:**
     *   `tso`, `gso`, `gro`, and `EEE` are intentionally left at **stock kernel defaults** (`on` / `enabled - inactive`) to observe whether `I219-V (14)` on kernel `7.0.x` is free of the `e1000e` hang seen on `pve1`. If a hang ever occurs, apply the `ethtool` `post-up` rules from [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek).
 
-## 2. Services & Host Scripts
+## 3. Services & Host Scripts
 
 | Component | Type | Schedule / Trigger | Runbook / Config |
 | :--- | :--- | :--- | :--- |
@@ -37,7 +48,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 >
 > Do not use third-party Proxmox `/etc` backup scripts. Host-local configs and PBS keys (`/etc/pve/priv/storage/`, `storage.cfg`, `jobs.cfg`, `firewall/*.fw`, guest `.conf` files, `50-pmx-nic*.link`, `fstab`, `interfaces`, `smartd.conf`, and root crontab) are backed up on-demand by [`scrape-configs-and-secrets.sh`](../ai-tools/services/configs-and-secrets-backup/scrape-configs-and-secrets.sh).
 
-## 3. Shared Firewall & Script Deployment
+## 4. Shared Firewall & Script Deployment
 
 `firewall.sh`, `fix-network.sh`, and `proxmox-snapshot.sh` are shared across `pve1` and `pve2` without duplication:
 

@@ -1,8 +1,8 @@
 # pve1: Master Bootstrap Guide
 
-> **Hostname:** `pve1` | **IP:** `192.168.50.100` | **Proxmox:** Host (Hypervisor) | **Type:** Bare-Metal (Lenovo Tiny)
+> **Hostname:** `pve1` | **IP:** `192.168.50.100` | **Proxmox:** Host (Hypervisor, Standalone / Unclustered) | **Type:** Bare-Metal (Lenovo ThinkCentre M70q)
 
-This node is the **Proxmox VE hypervisor** (host for LXCs/VMs). Tracked scripts live in Git; host-local secrets (e.g. firewall env) stay off the disposable clone.
+This node is the **primary standalone Proxmox VE hypervisor** (host for core infrastructure LXCs and PBS storage). Tracked scripts live in Git; host-local secrets (e.g. firewall env) stay off the disposable clone.
 
 This node operates on a strict **Infrastructure as Intent** methodology. Do not treat one-off shell edits on the host as source of truth — update the repo, pull (or copy) scripts, then re-run them.
 
@@ -10,11 +10,23 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 
 If this machine ever suffers a catastrophic failure, follow the guides below in order.
 
-## 1. System Bootstrap & Scripts
+## 1. Hardware Specifications
+
+| Spec | Value |
+| :--- | :--- |
+| **Chassis / Model** | Lenovo ThinkCentre M70q (`11DUS49T00`) |
+| **BIOS** | `M2WKT63A` (2025-11-24) |
+| **CPU** | Intel Core i5-10400T (6 cores / 12 threads) |
+| **RAM** | 32 GB DDR4 (2× 16 GB @ 3200 MT/s) |
+| **Primary Drive** | 1 TB NVMe SSD (`GIGABYTE GP-GSM2NE3100TNTD`) — Proxmox OS & `local-lvm` |
+| **Secondary Drive** | 320 GB 2.5" SATA HDD (`WDC WD3200BEVT-08A23T1`) — PBS datastores (`hd-idle` 20m) |
+| **NIC** | Intel `I219-V (11) [8086:0d4d]` (`e1000e` on `nic0` / `vmbr0`; `tso`/`gso`/`gro`/`eee` off) |
+
+## 2. System Bootstrap & Scripts
 
 *   Follow the **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install prerequisites and link this node to GitOps where appropriate.
 
-## 2. Services & Host Scripts
+## 3. Services & Host Scripts
 
 | Component | Type | Schedule / Trigger | Runbook |
 | :--- | :--- | :--- | :--- |
