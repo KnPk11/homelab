@@ -3,6 +3,11 @@ nodes:
     ip: 192.168.50.100
     type: bare-metal
 
+  pve2:
+    ip: 192.168.50.110
+    type: bare-metal
+    description: Secondary standalone Proxmox VE hypervisor (ThinkCentre M70q Gen 2)
+
   docker-services:
     ip: 192.168.50.95
     proxmox_id: 100
