@@ -19,6 +19,7 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 | Component | Type | Schedule / Trigger | Runbook |
 | :--- | :--- | :--- | :--- |
 | **Thermal Safety Watchdog** | Service / Timer | Every 30s (`systemd`) | [deployment.md](services/thermal-watchdog/deployment.md) |
+| **NIC Hang Recovery** | Script | Every 1m (`cron`) | [`scripts/fix-network.sh`](scripts/fix-network.sh) ([hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
 | **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` |
 | **Cluster Firewall** | Script | On boot / network change | [`scripts/firewall.sh`](scripts/firewall.sh) *(see below)* |
 | **HDD Spindown (`hd-idle`)** | Service (`systemd`) | 20 min idle (`sda` PBS HDD) | `/etc/default/hd-idle` (`-i 1200 -c ata`) |
