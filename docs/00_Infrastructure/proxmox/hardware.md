@@ -220,3 +220,61 @@ On Lenovo ThinkCentre Tiny hosts (`pve1` and `pve2`), `systemctl poweroff` can s
 - **Observed behaviour in `journalctl -b -1`:** Logs stop cleanly at `systemd-shutdown[1]: Syncing filesystems and block devices.` → `systemd-journald: Journal stopped`, meaning the delay occurs afterwards inside late `systemd-shutdown` teardown or kernel ACPI S5 power-off (no further disk logs are written past that point).
 - **Data safety:** Once `Journal stopped` has been reached (or after explicitly stopping guests with `qm shutdown` + `sync`), root filesystems have already been synced and remounted read-only — cutting AC power after waiting a couple of minutes has booted cleanly without journal orphan errors.
 - **To diagnose live (if ever needed):** Attach a monitor during `systemctl poweroff` and temporarily remove `quiet` from `GRUB_CMDLINE_LINUX_DEFAULT` to see the exact kernel/teardown line where it pauses.
+
+## CPU Frequency & Power Throttling (Runtime / Travel Mode)
+
+When Intel Turbo Boost is enabled in BIOS, Proxmox hosts using the `intel_pstate` driver (`active` mode) can still be throttled or put into a quieter, cooler operational profile at runtime from Linux — with no BIOS changes or reboots required.
+
+### 1. Inspect Current State
+
+```bash
+cat /sys/devices/system/cpu/intel_pstate/no_turbo
+cat /sys/devices/system/cpu/intel_pstate/max_perf_pct
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+```
+
+### 2. Softer Operational Profiles (Immediate, Reverted on Reboot)
+
+- **Percentage Turbo cap (keeps moderate boost, trims peak heat/fan noise):**
+  ```bash
+  echo 75 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct
+  ```
+- **Disable Turbo Boost in Linux (pins ceiling to base clock — e.g. 2.0 GHz / 1.3 GHz):**
+  ```bash
+  echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
+  # Restore later:
+  echo 0 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
+  ```
+- **Switch to `powersave` governor with balanced EPP (drops idle/light clocks cleanly):**
+  ```bash
+  for cpu in /sys/devices/system/cpu/cpu*/cpufreq; do
+    echo powersave | sudo tee "$cpu/scaling_governor" >/dev/null
+    echo balance_power | sudo tee "$cpu/energy_performance_preference" >/dev/null
+  done
+  ```
+  *(Available governors: `performance`, `powersave`. Available EPP values: `default`, `performance`, `balance_performance`, `balance_power`, `power`.)*
+- **Explicit MHz ceiling per thread (value in kHz, e.g. `2800000` for 2.8 GHz):**
+  ```bash
+  for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
+    echo 2800000 | sudo tee "$f" >/dev/null
+  done
+  ```
+
+### 3. Making a Travel/Quiet Profile Persistent Across Reboots (Optional)
+
+Use `/etc/tmpfiles.d/cpu-power.conf` so `systemd-tmpfiles` reapplies the cap automatically at boot (delete the file and reboot, or echo defaults back, to revert):
+
+```ini
+# /etc/tmpfiles.d/cpu-power.conf
+w /sys/devices/system/cpu/intel_pstate/max_perf_pct - - - - 75
+# Or disable Turbo Boost completely without changing BIOS:
+# w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1
+```
+
+Apply immediately without rebooting:
+
+```bash
+sudo systemd-tmpfiles --prefix=/sys/devices/system/cpu --create
+```
