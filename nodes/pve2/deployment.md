@@ -34,6 +34,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 | Component | Type | Schedule / Trigger | Runbook / Config |
 | :--- | :--- | :--- | :--- |
 | **NIC Hang Recovery** | Script | Every 5m (`cron`) | [`../pve1/scripts/fix-network.sh`](../pve1/scripts/fix-network.sh) (`/usr/local/bin/fix-network.sh` symlink; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
+| **Thermal Safety Watchdog** | Service / Timer | Every 30s (`systemd`) | [`../pve1/services/thermal-watchdog/deployment.md`](../pve1/services/thermal-watchdog/deployment.md) (`Warn: 80°C`, `Crit: 90°C`) |
 | **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` (symlink to `../pve1/scripts/proxmox-snapshot.sh`) |
 | **PBS Backups** | Proxmox Job | Daily at 04:20 (`vzdump`) | `pbs-linux` (`backup-pve2-pbs-linux`); `pbs-windows` also configured in `/etc/pve/storage.cfg` |
 | **Cluster Firewall** | Script | On boot / network change | [`../pve1/scripts/firewall.sh`](../pve1/scripts/firewall.sh) (`pve-firewall` enabled/running; auto-detects `pve2`) |
