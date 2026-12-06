@@ -1,19 +1,26 @@
 #!/bin/bash
 # =============================================================================
-# lxc-emergency-backup.sh (PLACEHOLDER — NOT YET DEPLOYED)
+# lxc-emergency-backup.sh
 #
-# Creates compressed vzdump snapshots of pve1 LXCs and copies them to pve2's
-# local dump directory (/var/lib/vz/dump) for rapid disaster recovery if pve1's
-# NVMe fails before the physical PBS SATA HDD is moved across.
+# Refreshes pve1 -> pve2 disaster-recovery LXC backups directly from ai-tools
+# (using the unlocked ai-key-unlock SSH agent — no pve1 -> pve2 SSH key or
+# firewall hole required, and zero staging space needed on pve1).
 #
-# Prerequisites before enabling/scheduling:
-#   1. Passwordless SSH access from pve1 (root) to TARGET_HOST (pve2).
-#   2. pve2 firewall must allow TCP/22 from pve1 (or SSH via management LAN).
+# What it does:
+#   - Streams zstd vzdump snapshots of pve1 LXCs straight into pve2's
+#     /var/lib/vz/dump/ (skipping CT 105 ai-tools by default, since ai-tools is
+#     kept as parked CT 905 ai-tools-dr instead of an unencrypted archive).
+#   - Prunes older archives on pve2 only after each transfer succeeds (--keep 1).
+#   - Optionally refreshes parked CT 905 (ai-tools-dr, stopped, onboot: 0) on
+#     pve2 when --refresh-905 is passed.
 #
-# Usage:
-#   ./lxc-emergency-backup.sh [--dry-run] [--ctids 104,106,109] [--keep 1]
+# Usage (from ai-tools after `ai-key-unlock`):
+#   ./lxc-emergency-backup.sh [--dry-run] [--ctids 104,106,108,112] [--keep 1]
+#   ./lxc-emergency-backup.sh --refresh-905
+#   ./lxc-emergency-backup.sh --only-905 [--dry-run]
 #
 # Emergency restore examples on pve2:
+#   pct start 905   # only when pve1 / CT 105 is down (shared Telegram token)
 #   pct restore 106 /var/lib/vz/dump/vzdump-lxc-106-*.tar.zst --storage local-lvm
 #   pct restore 109 /var/lib/vz/dump/vzdump-lxc-109-*.tar.zst --storage local-lvm
 #   # For CT 109 (pbs), mount the moved SATA HDD at /mnt/newdrive first.
@@ -22,20 +29,39 @@ set -euo pipefail
 
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
+SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
+REPO_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+SSH_CFG="${SSH_CFG:-$REPO_DIR/shared/ssh/config}"
+
+# Shared agent env from ai-key-unlock
+if [[ -f "${HOME}/.ssh/ai-key-agent.sh" ]]; then
+    # shellcheck disable=SC1091
+    source "${HOME}/.ssh/ai-key-agent.sh"
+fi
+
 # Configuration (override via environment or CLI flags)
-TARGET_HOST="${TARGET_HOST:-root@192.168.50.110}"
+SOURCE_HOST="${SOURCE_HOST:-pve1}"
+TARGET_HOST="${TARGET_HOST:-pve2}"
 TARGET_DIR="${TARGET_DIR:-/var/lib/vz/dump}"
-STAGING_DIR="${STAGING_DIR:-/var/tmp/lxc-emergency-backup}"
 KEEP_COUNT="${KEEP_COUNT:-1}"
-CT_IDS="${CT_IDS:-}" # Empty = auto-discover all CTs from `pct list`
+CT_IDS="${CT_IDS:-}"                 # Empty = auto-discover on SOURCE_HOST minus EXCLUDE_CTIDS
+EXCLUDE_CTIDS="${EXCLUDE_CTIDS:-105}" # Skip CT 105 (ai-tools) by default
+DR_SOURCE_CTID="${DR_SOURCE_CTID:-105}"
+DR_TARGET_CTID="${DR_TARGET_CTID:-905}"
+DR_HOSTNAME="${DR_HOSTNAME:-ai-tools-dr}"
+DR_IP="${DR_IP:-192.168.50.115/24}"
+DR_GW="${DR_GW:-192.168.50.1}"
+
 DRY_RUN=false
+REFRESH_DR=false
+ONLY_DR=false
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') $1"
 }
 
 usage() {
-    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -48,6 +74,14 @@ while [[ $# -gt 0 ]]; do
             CT_IDS="$2"
             shift 2
             ;;
+        --exclude)
+            EXCLUDE_CTIDS="$2"
+            shift 2
+            ;;
+        --source)
+            SOURCE_HOST="$2"
+            shift 2
+            ;;
         --target)
             TARGET_HOST="$2"
             shift 2
@@ -55,6 +89,15 @@ while [[ $# -gt 0 ]]; do
         --keep)
             KEEP_COUNT="$2"
             shift 2
+            ;;
+        --refresh-905)
+            REFRESH_DR=true
+            shift
+            ;;
+        --only-905)
+            REFRESH_DR=true
+            ONLY_DR=true
+            shift
             ;;
         -h|--help)
             usage
@@ -73,25 +116,50 @@ if ! [[ "$KEEP_COUNT" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 
-cleanup() {
-    if [ -d "$STAGING_DIR" ]; then
-        rm -rf "$STAGING_DIR"
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=5 -o LogLevel=ERROR)
+if [[ -f "$SSH_CFG" ]]; then
+    SSH_OPTS=(-F "$SSH_CFG" "${SSH_OPTS[@]}")
+fi
+
+run_src() {
+    ssh "${SSH_OPTS[@]}" "$SOURCE_HOST" "$@"
+}
+
+run_dst() {
+    ssh "${SSH_OPTS[@]}" "$TARGET_HOST" "$@"
+}
+
+preflight_ssh() {
+    if ! run_src "true" >/dev/null 2>&1; then
+        log "[ERROR] Cannot SSH to $SOURCE_HOST. Run 'ai-key-unlock' first."
+        exit 1
+    fi
+    if ! run_dst "true" >/dev/null 2>&1; then
+        log "[ERROR] Cannot SSH to $TARGET_HOST. Run 'ai-key-unlock' first."
+        exit 1
     fi
 }
-trap cleanup EXIT
 
 resolve_ctids() {
-    if [ -n "$CT_IDS" ]; then
+    if [[ -n "$CT_IDS" ]]; then
         echo "$CT_IDS" | tr ',' ' '
-    else
-        pct list | awk 'NR>1 {print $1}' | xargs
+        return 0
     fi
+    local excl=" $(echo "$EXCLUDE_CTIDS" | tr ',' ' ') "
+    local all_cts ct out=()
+    all_cts="$(run_src "pct list | awk 'NR>1 {print \$1}'")"
+    for ct in $all_cts; do
+        if [[ "$excl" == *" $ct "* ]]; then
+            continue
+        fi
+        out+=("$ct")
+    done
+    echo "${out[*]:-}"
 }
 
 prune_remote_for_ct() {
-    local vmid=$1
-    # Delete older dumps only after the new transfer succeeded, keeping newest KEEP_COUNT.
-    ssh -o BatchMode=yes "$TARGET_HOST" bash -s -- "$TARGET_DIR" "$vmid" "$KEEP_COUNT" <<'EOF'
+    local vmid="$1"
+    run_dst bash -s -- "$TARGET_DIR" "$vmid" "$KEEP_COUNT" <<'EOF'
 set -euo pipefail
 dir="$1"
 vmid="$2"
@@ -107,61 +175,107 @@ done
 EOF
 }
 
-main() {
-    local cts
-    cts=$(resolve_ctids)
-    if [ -z "$cts" ]; then
-        log "[!] No LXC containers found to back up."
-        exit 0
-    fi
+refresh_dr_ct() {
+    log "--- Refreshing parked DR container CT ${DR_TARGET_CTID} (${DR_HOSTNAME}) on ${TARGET_HOST} from ${SOURCE_HOST} CT ${DR_SOURCE_CTID} ---"
 
-    log "--- Starting emergency LXC backup to ${TARGET_HOST}:${TARGET_DIR} (keep=${KEEP_COUNT}) ---"
-    log "[i] Target CTs: $cts"
-
-    if [ "$DRY_RUN" = true ]; then
-        log "[DRY-RUN] Would verify SSH to ${TARGET_HOST}, run vzdump (--compress zstd --mode snapshot), transfer to ${TARGET_DIR}, and keep ${KEEP_COUNT} per CT."
-        exit 0
-    fi
-
-    if ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$TARGET_HOST" "mkdir -p '$TARGET_DIR'"; then
-        log "[ERROR] SSH preflight to $TARGET_HOST failed. Configure root SSH key + firewall access first."
+    local status
+    status="$(run_dst "pct status ${DR_TARGET_CTID} 2>/dev/null || echo 'status: absent'")"
+    if [[ "$status" == *"running"* ]]; then
+        log "[ERROR] CT ${DR_TARGET_CTID} on ${TARGET_HOST} is currently RUNNING! Refusing to overwrite an active container."
         exit 1
     fi
 
-    mkdir -p "$STAGING_DIR"
+    local existing_mac=""
+    existing_mac="$(run_dst "pct config ${DR_TARGET_CTID} 2>/dev/null | sed -n 's/.*hwaddr=\([^,]*\).*/\1/p' | head -n 1" || true)"
 
-    for vmid in $cts; do
-        log "[+] Dumping CT $vmid..."
-        rm -f "${STAGING_DIR}/vzdump-lxc-${vmid}-"*
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log "[DRY-RUN] Would stream live snapshot of ${SOURCE_HOST} CT ${DR_SOURCE_CTID} -> ${TARGET_HOST} CT ${DR_TARGET_CTID} (${DR_HOSTNAME}, ${DR_IP}, onboot: 0, stopped, mac=${existing_mac:-<new>}) and delete temp archive."
+        return 0
+    fi
 
-        if ! vzdump "$vmid" --compress zstd --mode snapshot --dumpdir "$STAGING_DIR" --quiet 1; then
-            log "[ERROR] vzdump failed for CT $vmid; skipping transfer."
-            continue
-        fi
+    local tmp_archive="/var/tmp/ct${DR_SOURCE_CTID}-dr-refresh.tar.zst"
+    log "[+] Streaming live snapshot of CT ${DR_SOURCE_CTID} -> ${TARGET_HOST}:${tmp_archive}..."
+    if ! run_src "vzdump ${DR_SOURCE_CTID} --mode snapshot --compress zstd --stdout --quiet 1" \
+       | run_dst "cat > '${tmp_archive}'"; then
+        log "[ERROR] Failed streaming CT ${DR_SOURCE_CTID}; cleaning up temp archive."
+        run_dst "rm -f '${tmp_archive}'" || true
+        exit 1
+    fi
 
-        local archive
-        archive=$(ls -1t "${STAGING_DIR}/vzdump-lxc-${vmid}-"*.tar.zst 2>/dev/null | head -n 1 || true)
-        if [ -z "$archive" ]; then
-            log "[ERROR] No archive produced for CT $vmid."
-            continue
-        fi
+    local net0="name=eth0,bridge=vmbr0,firewall=1,gw=${DR_GW},ip=${DR_IP},type=veth"
+    if [[ -n "$existing_mac" ]]; then
+        net0="name=eth0,bridge=vmbr0,firewall=1,gw=${DR_GW},hwaddr=${existing_mac},ip=${DR_IP},type=veth"
+    fi
 
-        log "    [>] Copying $(basename "$archive") to ${TARGET_HOST}:${TARGET_DIR}/..."
-        local base="${archive%.tar.zst}"
-        local files=("$archive")
-        [ -f "${base}.log" ] && files+=("${base}.log")
-        [ -f "${archive}.notes" ] && files+=("${archive}.notes")
+    log "[+] Restoring CT ${DR_TARGET_CTID} on ${TARGET_HOST} and deleting temp archive..."
+    run_dst bash -s -- "$DR_TARGET_CTID" "$tmp_archive" "$DR_HOSTNAME" "$net0" <<'EOF'
+set -euo pipefail
+ctid="$1"
+archive="$2"
+hostname="$3"
+net0="$4"
+trap 'rm -f "$archive"' EXIT
+pct restore "$ctid" "$archive" \
+  --force 1 \
+  --storage local-lvm \
+  --unprivileged 1 \
+  --hostname "$hostname" \
+  --onboot 0 \
+  --features nesting=1 \
+  --net0 "$net0"
+pct set "$ctid" --protection 0
+rm -f "$archive"
+EOF
+    log "[OK] CT ${DR_TARGET_CTID} (${DR_HOSTNAME}) refreshed and kept stopped on ${TARGET_HOST}."
+}
 
-        if scp -q -o BatchMode=yes "${files[@]}" "${TARGET_HOST}:${TARGET_DIR}/"; then
-            prune_remote_for_ct "$vmid"
-            rm -f "${files[@]}"
-            log "    [OK] CT $vmid synced and older copies pruned (keep=${KEEP_COUNT})."
+main() {
+    preflight_ssh
+
+    if [[ "$ONLY_DR" != "true" ]]; then
+        local cts
+        cts="$(resolve_ctids)"
+        if [[ -z "$cts" ]]; then
+            log "[!] No LXC containers found to back up."
         else
-            log "[ERROR] Transfer failed for CT $vmid; existing remote copies untouched."
-        fi
-    done
+            log "--- Starting emergency LXC backup: ${SOURCE_HOST} -> ${TARGET_HOST}:${TARGET_DIR} (keep=${KEEP_COUNT}) ---"
+            log "[i] Target CTs: $cts (excluded: ${EXCLUDE_CTIDS:-none})"
 
-    log "--- Emergency LXC backup complete ---"
+            if [[ "$DRY_RUN" == "true" ]]; then
+                log "[DRY-RUN] Would stream zstd vzdump snapshots for [$cts] directly to ${TARGET_HOST}:${TARGET_DIR} and prune to keep=${KEEP_COUNT}."
+            else
+                run_dst "mkdir -p '$TARGET_DIR'"
+                local failed=0
+                for vmid in $cts; do
+                    local ts dest
+                    ts="$(date +%Y_%m_%d-%H_%M_%S)"
+                    dest="${TARGET_DIR}/vzdump-lxc-${vmid}-${ts}.tar.zst"
+                    log "[+] Streaming CT ${vmid} -> ${TARGET_HOST}:${dest}..."
+                    if run_src "vzdump ${vmid} --mode snapshot --compress zstd --stdout --quiet 1" \
+                       | run_dst "cat > '${dest}.tmp' && mv '${dest}.tmp' '${dest}'"; then
+                        prune_remote_for_ct "$vmid"
+                        local sz
+                        sz="$(run_dst "du -h '${dest}' | awk '{print \$1}'")"
+                        log "    [OK] CT ${vmid} synced (${sz}) and older copies pruned (keep=${KEEP_COUNT})."
+                    else
+                        log "[ERROR] Transfer failed for CT ${vmid}; cleaning .tmp and leaving existing copies untouched."
+                        run_dst "rm -f '${dest}.tmp'" || true
+                        failed=$((failed + 1))
+                    fi
+                done
+
+                if (( failed > 0 )); then
+                    log "[!] Completed with ${failed} failed container(s)."
+                    exit 1
+                fi
+                log "--- Emergency LXC backup complete ---"
+            fi
+        fi
+    fi
+
+    if [[ "$REFRESH_DR" == "true" ]]; then
+        refresh_dr_ct
+    fi
 }
 
 main
