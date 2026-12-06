@@ -15,7 +15,7 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 | Spec | Value |
 | :--- | :--- |
 | **Chassis / Model** | Lenovo ThinkCentre M70q (`11DUS49T00`) |
-| **BIOS** | `M2WKT63A` (2025-11-24) |
+| **BIOS** | `M2WKT65A` (2026-05-28) |
 | **CPU** | Intel Core i5-10400T (6 cores / 12 threads) |
 | **RAM** | 32 GB DDR4 (2× 16 GB @ 3200 MT/s) |
 | **Primary Drive** | 1 TB NVMe SSD (`GIGABYTE GP-GSM2NE3100TNTD`) — Proxmox OS & `local-lvm` |
