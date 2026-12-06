@@ -54,6 +54,14 @@ Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastr
 
 - **Parked `CT 905` (`ai-tools-dr`, `192.168.50.115/24`, `onboot: 0`, stopped):** Offline clone of `CT 105 (ai-tools)` with a unique VMID/IP/MAC, `ai-tools-dr` permitted in `[group ssh-adm]`, `proxmox-snapshot.sh` configured to skip `stopped` + `onboot: 0` containers, and Pulse alerts disabled via `"pve2:pve2:905": {"disabled": true}` in `/etc/pulse/alerts.json`. Do **not** start `CT 905` while `CT 105` is running on `pve1` (shared Telegram bot token).
 - **Pre-travel LXC dumps (`/var/lib/vz/dump/`):** Compressed `vzdump` `.tar.zst` archives of `pve1`'s other LXCs (`104`, `106`–`112`) for immediate `pct restore <id> /var/lib/vz/dump/vzdump-lxc-<id>-*.tar.zst --storage local-lvm` if `pve1` fails while away.
+- **Manual refresh from `ai-tools` (after `ai-key-unlock`):**
+  ```bash
+  # Refresh LXC dumps (104, 106–112) and prune previous copies
+  /opt/dev/homelab_repo/nodes/pve1/scripts/lxc-emergency-backup.sh
+
+  # Also refresh parked CT 905 (ai-tools-dr)
+  /opt/dev/homelab_repo/nodes/pve1/scripts/lxc-emergency-backup.sh --refresh-905
+  ```
 
 ## 5. Shared Firewall & Script Deployment
 
