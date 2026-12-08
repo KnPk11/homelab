@@ -35,6 +35,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 | :--- | :--- | :--- | :--- |
 | **NIC Hang Recovery** | Script | Every 5m (`cron`) | [`../pve1/scripts/fix-network.sh`](../pve1/scripts/fix-network.sh) (`/usr/local/bin/fix-network.sh` symlink; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
 | **Thermal Safety Watchdog** | Service / Timer | Every 30s (`systemd`) | [`../pve1/services/thermal-watchdog/deployment.md`](../pve1/services/thermal-watchdog/deployment.md) (`Warn: 80°C`, `Crit: 90°C`) |
+| **CPU Power Profile** | Script (`CLI`) | On-demand / optional boot persist | [`../pve1/scripts/pve-cpu-mode.sh`](../pve1/scripts/pve-cpu-mode.sh) (`/usr/local/sbin/pve-cpu-mode`; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#cpu-frequency--power-throttling-runtime--travel-mode)) |
 | **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` (symlink to `../pve1/scripts/proxmox-snapshot.sh`) |
 | **PBS Backups** | Proxmox Job | Daily at 04:20 (`vzdump`) | `pbs-linux` (`backup-pve2-pbs-linux`); `pbs-windows` also configured in `/etc/pve/storage.cfg` |
 | **Cluster Firewall** | Script | On boot / network change | [`../pve1/scripts/firewall.sh`](../pve1/scripts/firewall.sh) (`pve-firewall` enabled/running; auto-detects `pve2`) |
@@ -72,7 +73,8 @@ Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastr
 # Apply host & guest firewall rules (auto-detects hostname pve2)
 sudo /opt/homelab-repo/nodes/pve1/scripts/firewall.sh
 
-# Ensure symlinks for cron scripts
+# Ensure symlinks for cron & CLI scripts
 ln -sfn /opt/homelab-repo/nodes/pve1/scripts/proxmox-snapshot.sh /usr/local/bin/proxmox-snapshot.sh
 ln -sfn /opt/homelab-repo/nodes/pve1/scripts/fix-network.sh /usr/local/bin/fix-network.sh
+ln -sfn /opt/homelab-repo/nodes/pve1/scripts/pve-cpu-mode.sh /usr/local/sbin/pve-cpu-mode
 ```

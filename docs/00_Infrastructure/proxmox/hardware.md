@@ -225,7 +225,19 @@ On Lenovo ThinkCentre Tiny hosts (`pve1` and `pve2`), `systemctl poweroff` can s
 
 When Intel Turbo Boost is enabled in BIOS, Proxmox hosts using the `intel_pstate` driver (`active` mode) can still be throttled or put into a quieter, cooler operational profile at runtime from Linux — with no BIOS changes or reboots required.
 
-### 1. Inspect Current State
+### Quick Helper Script (`pve-cpu-mode`)
+
+Tracked at [`nodes/pve1/scripts/pve-cpu-mode.sh`](../../../nodes/pve1/scripts/pve-cpu-mode.sh) and symlinked to `/usr/local/sbin/pve-cpu-mode` on each Proxmox host (also runnable directly from `ai-tools` after `ai-key-unlock` to control both `pve1` and `pve2` at once):
+
+```bash
+pve-cpu-mode                        # show live profile, clocks, governor/EPP, temp & watts
+pve-cpu-mode balanced               # Turbo ON, powersave + balance_performance
+pve-cpu-mode quiet                  # Turbo ON, 75% max_perf_pct + balance_power
+pve-cpu-mode travel --persist       # Turbo OFF (base clock cap), persists across reboots
+pve-cpu-mode performance            # restore stock Proxmox performance (& clear persistence)
+```
+
+### 1. Inspect Current State (Manual `sysfs`)
 
 ```bash
 cat /sys/devices/system/cpu/intel_pstate/no_turbo
