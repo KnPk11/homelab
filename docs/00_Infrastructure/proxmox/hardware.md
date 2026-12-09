@@ -231,6 +231,8 @@ Tracked at [`nodes/pve1/scripts/pve-cpu-mode.sh`](../../../nodes/pve1/scripts/pv
 
 ```bash
 pve-cpu-mode                        # show live profile, clocks, governor/EPP, temp & watts
+pve-cpu-mode sample 60              # 60s RAPL watts/Wh, clocks, CPU%, intr/s & temps (parallel across pve1 & pve2)
+pve-cpu-mode sample 300 -i 10 -q    # 5-min quiet sample (summary only)
 pve-cpu-mode balanced               # Turbo ON, powersave + balance_performance
 pve-cpu-mode quiet                  # Turbo ON, 75% max_perf_pct + balance_power
 pve-cpu-mode travel --persist       # Turbo OFF (base clock cap), persists across reboots
