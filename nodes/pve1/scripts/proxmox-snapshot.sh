@@ -68,30 +68,34 @@ VMS=$(qm list | awk 'NR>1 {print $1}')
 for vmid in $VMS; do
     log "[+] Processing VM $vmid..."
 
-    # Skip parked/fallback VMs (stopped with explicit onboot: 0)
+    # Skip parked/fallback VMs (stopped with explicit onboot: 0 in active config)
     if qm status "$vmid" 2>/dev/null | grep -q "status: stopped" && \
-       grep -q "^onboot: 0" "/etc/pve/qemu-server/${vmid}.conf" 2>/dev/null; then
-        log "    [i] VM $vmid is stopped with onboot: 0 (parked fallback). Skipping snapshot."
-        cleanup_old_snapshots "$vmid" "qm"
+       qm config "$vmid" 2>/dev/null | grep -Eq "^onboot:[[:space:]]*0([[:space:]]|$)"; then
+        log "    [i] VM $vmid is stopped with onboot: 0 (parked fallback). Skipping snapshot and leaving existing snapshots in place."
         continue
     fi
     
     # Check if snapshot already exists
-    if qm listsnapshot $vmid | grep -q "$SNAP_NAME"; then
+    snap_ok=0
+    if qm listsnapshot "$vmid" | grep -q "$SNAP_NAME"; then
         log "    [!] Snapshot $SNAP_NAME already exists for VM $vmid. Skipping."
+        snap_ok=1
     else
         # Perform snapshot
-        if qm snapshot $vmid "$SNAP_NAME" --description "$DESCRIPTION" --vmstate $INCLUDE_RAM; then
+        if qm snapshot "$vmid" "$SNAP_NAME" --description "$DESCRIPTION" --vmstate "$INCLUDE_RAM"; then
             log "    [OK] VM $vmid snapshotted successfully."
+            snap_ok=1
             log "    [Wait] Sleeping for $SLEEP_DELAY seconds..."
-            sleep $SLEEP_DELAY
+            sleep "$SLEEP_DELAY"
         else
-            log "    [ERROR] Failed to snapshot VM $vmid."
+            log "    [ERROR] Failed to snapshot VM $vmid. Skipping cleanup to preserve existing snapshots."
         fi
     fi
 
-    # Cleanup old snapshots
-    cleanup_old_snapshots $vmid "qm"
+    # Cleanup old snapshots only when today's snapshot is present
+    if [ "$snap_ok" -eq 1 ]; then
+        cleanup_old_snapshots "$vmid" "qm"
+    fi
 done
 
 # 2. Snapshot Containers (LXC)
@@ -99,37 +103,41 @@ CTS=$(pct list | awk 'NR>1 {print $1}')
 for vmid in $CTS; do
     log "[+] Processing Container $vmid..."
 
-    # Skip parked/fallback containers (stopped with explicit onboot: 0)
+    # Skip parked/fallback containers (stopped with explicit onboot: 0 in active config)
     if pct status "$vmid" 2>/dev/null | grep -q "status: stopped" && \
-       grep -q "^onboot: 0" "/etc/pve/lxc/${vmid}.conf" 2>/dev/null; then
-        log "    [i] Container $vmid is stopped with onboot: 0 (parked fallback). Skipping snapshot."
-        cleanup_old_snapshots "$vmid" "pct"
+       pct config "$vmid" 2>/dev/null | grep -Eq "^onboot:[[:space:]]*0([[:space:]]|$)"; then
+        log "    [i] Container $vmid is stopped with onboot: 0 (parked fallback). Skipping snapshot and leaving existing snapshots in place."
         continue
     fi
     
     # Skip containers with raw directory bind mounts (Proxmox cannot snapshot directory bind mounts)
-    if pct config $vmid | grep -E '^mp[0-9]*: /' >/dev/null 2>&1; then
+    if pct config "$vmid" | grep -E '^mp[0-9]*: /' >/dev/null 2>&1; then
         log "    [i] Container $vmid has directory bind mounts. Skipping local snapshot (backed up via PBS)."
-        cleanup_old_snapshots $vmid "pct"
+        cleanup_old_snapshots "$vmid" "pct"
         continue
     fi
 
     # Check if snapshot already exists
-    if pct listsnapshot $vmid | grep -q "$SNAP_NAME"; then
+    snap_ok=0
+    if pct listsnapshot "$vmid" | grep -q "$SNAP_NAME"; then
         log "    [!] Snapshot $SNAP_NAME already exists for Container $vmid. Skipping."
+        snap_ok=1
     else
         # Perform snapshot
-        if pct snapshot $vmid "$SNAP_NAME" --description "$DESCRIPTION"; then
+        if pct snapshot "$vmid" "$SNAP_NAME" --description "$DESCRIPTION"; then
             log "    [OK] Container $vmid snapshotted successfully."
+            snap_ok=1
             log "    [Wait] Sleeping for $SLEEP_DELAY seconds..."
-            sleep $SLEEP_DELAY
+            sleep "$SLEEP_DELAY"
         else
-            log "    [ERROR] Failed to snapshot Container $vmid."
+            log "    [ERROR] Failed to snapshot Container $vmid. Skipping cleanup to preserve existing snapshots."
         fi
     fi
 
-    # Cleanup old snapshots
-    cleanup_old_snapshots $vmid "pct"
+    # Cleanup old snapshots only when today's snapshot is present
+    if [ "$snap_ok" -eq 1 ]; then
+        cleanup_old_snapshots "$vmid" "pct"
+    fi
 done
 
 log "--- All Snapshot Tasks Completed ---"
