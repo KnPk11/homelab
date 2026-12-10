@@ -195,9 +195,17 @@ refresh_dr_ct() {
 
     local tmp_archive="/var/tmp/ct${DR_SOURCE_CTID}-dr-refresh.tar.zst"
     log "[+] Streaming live snapshot of CT ${DR_SOURCE_CTID} -> ${TARGET_HOST}:${tmp_archive}..."
+    # Keep the stream in a temp file until vzdump exits 0. Publishing it inside
+    # the pipe would keep a truncated archive when the producer dies after cat
+    # has already finished.
     if ! run_src "vzdump ${DR_SOURCE_CTID} --mode snapshot --compress zstd --stdout --quiet 1" \
        | run_dst "cat > '${tmp_archive}'"; then
         log "[ERROR] Failed streaming CT ${DR_SOURCE_CTID}; cleaning up temp archive."
+        run_dst "rm -f '${tmp_archive}'" || true
+        exit 1
+    fi
+    if ! run_dst "zstd -t '${tmp_archive}' >/dev/null"; then
+        log "[ERROR] CT ${DR_SOURCE_CTID} archive failed zstd -t; not restoring."
         run_dst "rm -f '${tmp_archive}'" || true
         exit 1
     fi
@@ -251,14 +259,23 @@ main() {
                     ts="$(date +%Y_%m_%d-%H_%M_%S)"
                     dest="${TARGET_DIR}/vzdump-lxc-${vmid}-${ts}.tar.zst"
                     log "[+] Streaming CT ${vmid} -> ${TARGET_HOST}:${dest}..."
+                    # Rename only after vzdump exits 0 and zstd -t accepts the
+                    # temp file. A failure must not leave a newer truncated
+                    # archive for --keep 1 to treat as the good copy.
+                    local accepted=false
                     if run_src "vzdump ${vmid} --mode snapshot --compress zstd --stdout --quiet 1" \
-                       | run_dst "cat > '${dest}.tmp' && mv '${dest}.tmp' '${dest}'"; then
+                       | run_dst "cat > '${dest}.tmp'"; then
+                        if run_dst "zstd -t '${dest}.tmp' >/dev/null && mv '${dest}.tmp' '${dest}'"; then
+                            accepted=true
+                        fi
+                    fi
+                    if [[ "$accepted" == "true" ]]; then
                         prune_remote_for_ct "$vmid"
                         local sz
                         sz="$(run_dst "du -h '${dest}' | awk '{print \$1}'")"
                         log "    [OK] CT ${vmid} synced (${sz}) and older copies pruned (keep=${KEEP_COUNT})."
                     else
-                        log "[ERROR] Transfer failed for CT ${vmid}; cleaning .tmp and leaving existing copies untouched."
+                        log "[ERROR] Transfer failed for CT ${vmid}; removing the partial file and leaving existing copies untouched."
                         run_dst "rm -f '${dest}.tmp'" || true
                         failed=$((failed + 1))
                     fi
