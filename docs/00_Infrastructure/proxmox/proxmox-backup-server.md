@@ -199,7 +199,7 @@ Proxmox Backup Server supports **Client-Side AES-256-GCM Zero-Knowledge Encrypti
 > [!NOTE]
 > **SMR External HDD Caveat**
 > 
-> File-by-file syncs across `65,536` `.chunks` directories can stall on an **SMR HDD** once its write cache fills (~20-30 GB). Pause the job and allow the drive to sit powered on and idle to settle before resuming or unmounting (see the [Backup Playbook (`Offline / secondary copy of the datastore`)](../../03_Maintenance/backup-playbook.md#offline--secondary-copy-of-the-datastore)).
+> File-by-file syncs across `65,536` `.chunks` directories can stall on an **SMR HDD** once its write cache fills (~20–30 GB), and naive `tar -czf` streaming is also seek-bound on the source HDD (~3.8 MB/s). Prefer keeping **WinSCP Synchronize** but targeting an **external SSD** (or CMR HDD) for offline copies, or running a **second PBS instance on `pve2` with a PBS Pull Sync Job** onto its spare SATA SSD for on-site redundancy; see the [Backup Playbook (`Offline / secondary copy of the datastore`)](../../03_Maintenance/backup-playbook.md#offline--secondary-copy-of-the-datastore) for details.
 
 ## 🧹 Recommended Prune & Retention Policy (GFS Model)
 

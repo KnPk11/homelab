@@ -243,16 +243,21 @@ When taking an offline copy of verified PBS data:
 3. Prefer **mirror** with deletion on the destination.
 4. Optionally count files/dirs before and after sync (PBS trees are large because of `.chunks`).
 
-> [!TIP]
-> **SMR External HDDs**
+> [!WARNING]
+> **SMR External HDDs & Why Naive `tar -czf` Fails**
 > 
-> - **Let SMR drives settle**: Consumer SMR HDDs slow down sharply once their write cache fills. If a sync stalls, pause it and leave the drive powered on and idle for **20–30 minutes** so its firmware can flush the cache before resuming or unmounting.
-> 
-> - **Sequential archive fallback**: If file-by-file performance across `.chunks` becomes unbearable, stream a single compressed archive over SSH (e.g. Git Bash / WSL / Linux) instead:
+> - **Let SMR drives settle**: Consumer SMR HDDs slow down sharply once their write cache fills (~20–30 GB). If a file-by-file sync stalls, pause it and leave the drive powered on and idle for **20–30 minutes** so its firmware can flush the cache before resuming or unmounting.
+> - **Why the previous `tar -czf` fallback failed in practice (~3.8 MB/s)**:
+>   - Plain `tar` walks PBS's `65,536` `.chunks` subdirectories (`0000`–`ffff`) in hash order at queue depth 1, which makes the source 5400 RPM HDD seek-bound (~3.8 MB/s despite ~80 MB/s sequential read capability).
+>   - Adding `gzip` (`-z`) wastes CPU for virtually zero space savings because PBS chunks are already Zstd-compressed and AES-256-GCM encrypted.
+> - **Improved sequential archive workaround (inode-sorted, uncompressed `.tar`)**: Sorting files by inode reduces random seeks on the source HDD, while omitting `gzip` removes unnecessary CPU overhead and still produces a single sequential write stream for an SMR destination (run in Git Bash / WSL / Linux — avoid PowerShell `>`; expect a ~15–30s pause at startup while `find`/`sort` builds the list):
 >   
 >   ```bash
->   ssh root@[PBS-IP] "tar -czf - -C /mnt/datastore/pbs ." > "/path/to/external-drive/pbs-linux.tar.gz"
+>   ssh root@[PBS-IP] "cd /mnt/datastore/pbs && (find . -mindepth 1 -xdev -type d -printf '%P\0'; find . -mindepth 1 -xdev ! -type d -printf '%i\t%P\0' | sort -zn | cut -zf2-) | tar --no-recursion --null -T - -cf -" > "/path/to/external-drive/pbs-linux.tar"
 >   ```
+> - **Preferred long-term alternatives to SMR HDDs**: Streaming a full ~200 GB archive is only a workaround rather than a true incremental workflow. Better options:
+  1. **Offline / offsite copy (preferred):** Keep using **WinSCP Synchronize**, but target an **external SSD** (or CMR HDD) instead of the SMR HDD. Removing the SMR write-cache cliff lets WinSCP's incremental chunk sync finish in seconds–minutes while keeping the copy air-gapped.
+  2. **On-site secondary copy (`pve2` spare SATA SSD):** Prefer a **second PBS instance on `pve2` running a scheduled PBS Pull Sync Job** over a raw file-copy script or a second PVE backup job. Pull Sync transfers only new deduplicated chunks, avoids inconsistent mid-GC copies, avoids doubling PVE guest backup I/O, and keeps `pve2`'s copy isolated from `pve1` compromises. *(Note: `pve2`'s spare 256 GB SATA SSD is tight relative to the ~199 GB `pbs-linux` datastore, so pair it with tighter retention or a larger SSD; it complements rather than replaces an offline/offsite copy.)*
 
 ### Proxmox host settings (no third-party backup scripts)
 
