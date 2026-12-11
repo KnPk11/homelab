@@ -24,6 +24,9 @@
 #   COOLDOWN_SEC=600
 #   BACKOFF_COOLDOWN_SEC=1800
 #   MAX_CONSECUTIVE_RESETS=3
+#
+# Pause (maintenance, cable work, deliberate `ip link set nic0 down`):
+#   touch /run/fix-network/disabled   # resume: rm it (also cleared on reboot)
 # =============================================================================
 set -u
 
@@ -78,7 +81,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            sed -n '2,27p' "$0" | sed 's/^# //' | sed 's/^#//'
+            sed -n '2,30p' "$0" | sed 's/^# //' | sed 's/^#//'
             exit 0
             ;;
         *)
@@ -119,6 +122,15 @@ if [[ "$DRY_RUN" != "true" ]]; then
     fi
 fi
 
+# ── Maintenance pause ────────────────────────────────────────────────────────
+# Without this, the admin-DOWN rescue below would undo any deliberate
+# `ip link set $INTERFACE down` within a minute.
+DISABLED_FILE="$STATE_DIR/disabled"
+if [[ -f "$DISABLED_FILE" ]]; then
+    vlog "Paused via $DISABLED_FILE; exiting."
+    exit 0
+fi
+
 # ── Helper: build filtered list of off-host probe targets ────────────────────
 LOCAL_IPS=" $(ip -4 -o addr show 2>/dev/null | awk '{split($4,a,"/"); print a[1]}' | tr '\n' ' ') "
 PROBE_TARGETS=()
@@ -135,6 +147,14 @@ if [[ ${#PROBE_TARGETS[@]} -eq 0 ]]; then
     exit 1
 fi
 
+# ── Helper: check whether $INTERFACE is administratively UP (IFF_UP = 0x1) ───
+is_admin_up() {
+    local flags=""
+    [[ -r "/sys/class/net/$INTERFACE/flags" ]] && flags="$(cat "/sys/class/net/$INTERFACE/flags" 2>/dev/null || true)"
+    vlog "Interface $INTERFACE flags=${flags:-unknown}"
+    [[ "$flags" =~ ^0x[0-9a-fA-F]+$ ]] && (( (flags & 0x1) != 0 ))
+}
+
 # ── Helper: check physical link carrier ──────────────────────────────────────
 check_carrier() {
     local operstate="unknown"
@@ -143,6 +163,46 @@ check_carrier() {
     [[ -r "/sys/class/net/$INTERFACE/carrier" ]] && carrier="$(cat "/sys/class/net/$INTERFACE/carrier" 2>/dev/null || echo 0)"
     vlog "Interface $INTERFACE operstate=$operstate carrier=$carrier"
     [[ "$carrier" == "1" ]]
+}
+
+# ── Helper: bring $INTERFACE administratively UP with bounded retries ────────
+# Intel I219-V (e1000e) can transiently fail ndo_open (-EBUSY/-EIO) while
+# PHY/ME hardware semaphore contention clears; retry across 1s, 2s, 3s.
+bring_interface_up() {
+    local delay
+    if /usr/sbin/ip link set "$INTERFACE" up; then
+        return 0
+    fi
+    for delay in 1 2 3; do
+        log_msg "WARNING: Failed to bring $INTERFACE up; retrying in ${delay}s..."
+        sleep "$delay"
+        if /usr/sbin/ip link set "$INTERFACE" up; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# ── Helper: wait up to 10s for physical link carrier + 2s settle ─────────────
+LAST_LINK_WAIT=0
+wait_for_carrier() {
+    LAST_LINK_WAIT=0
+    while (( LAST_LINK_WAIT < 10 )); do
+        if check_carrier; then
+            break
+        fi
+        sleep 1
+        LAST_LINK_WAIT=$((LAST_LINK_WAIT + 1))
+    done
+    sleep 2
+}
+
+# ── Helper: read consecutive failed-reset counter ────────────────────────────
+read_fail_count() {
+    local count=0
+    [[ -r "$FAIL_COUNT_FILE" ]] && count="$(cat "$FAIL_COUNT_FILE" 2>/dev/null || echo 0)"
+    [[ "$count" =~ ^[0-9]+$ ]] || count=0
+    echo "$count"
 }
 
 # ── Helper: get ARP state for an IP on $BRIDGE ───────────────────────────────
@@ -220,9 +280,49 @@ kernel_hang_seen() {
     fi
 }
 
-# ── Step 1: Verify physical carrier first ────────────────────────────────────
-# An e1000e TX hang keeps carrier=1. If carrier=0 (unplugged cable or switch
-# powered off), bouncing the NIC cannot help and would only create noise.
+# ── Step 1: Ensure $INTERFACE exists, is administratively UP, and has carrier ─
+if [[ ! -d "/sys/class/net/$INTERFACE" ]]; then
+    log_msg "ERROR: Interface $INTERFACE does not exist in /sys/class/net; aborting."
+    exit 1
+fi
+
+# When an interface is administratively DOWN (IFF_UP unset — e.g. a previous
+# bounce failed its `up` step or was killed mid-sleep), Linux returns -EINVAL
+# for /sys/class/net/$INTERFACE/carrier. Rescue it here before check_carrier()
+# can misdiagnose it as an unplugged cable and leave the host offline forever.
+if ! is_admin_up; then
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_msg "Interface $INTERFACE is administratively DOWN; would run: ip link set $INTERFACE up"
+        exit 0
+    fi
+    log_msg "WARNING: $INTERFACE found administratively DOWN; bringing it back up."
+    if ! bring_interface_up; then
+        log_msg "ERROR: $INTERFACE is still administratively DOWN after retries; next run will try again."
+        exit 1
+    fi
+    wait_for_carrier
+    if ! check_carrier; then
+        if [[ ! -f "$CARRIER_WARN_FILE" ]]; then
+            touch "$CARRIER_WARN_FILE"
+            log_msg "Interface $INTERFACE brought back UP, but physical carrier is down (cable unplugged or switch offline)."
+        fi
+        exit 0
+    fi
+    rm -f "$CARRIER_WARN_FILE"
+    echo "$(date +%s)" > "$LAST_RESET_FILE"
+    if any_target_reachable "false"; then
+        rm -f "$FAIL_COUNT_FILE"
+        log_msg "Recovery succeeded on $INTERFACE after bringing interface up (carrier back in ${LAST_LINK_WAIT}s; off-host reachability restored)."
+    else
+        FAIL_COUNT="$(read_fail_count)"
+        echo $(( FAIL_COUNT + 1 )) > "$FAIL_COUNT_FILE"
+        log_msg "Interface $INTERFACE brought back UP (carrier wait ${LAST_LINK_WAIT}s), but off-host probes still failing (consecutive_resets=$((FAIL_COUNT + 1)))."
+    fi
+    exit 0
+fi
+
+# An e1000e TX hang keeps carrier=1. If carrier=0 while administratively UP
+# (unplugged cable or switch powered off), bouncing the NIC cannot help.
 if ! check_carrier; then
     if [[ "$DRY_RUN" == "true" ]]; then
         log_msg "Carrier is down on $INTERFACE (cable unplugged or switch offline); skipping bounce."
@@ -267,9 +367,7 @@ fi
 
 # ── Step 4: Cooldown & circuit-breaker check ─────────────────────────────────
 NOW="$(date +%s)"
-FAIL_COUNT=0
-[[ -r "$FAIL_COUNT_FILE" ]] && FAIL_COUNT="$(cat "$FAIL_COUNT_FILE" 2>/dev/null || echo 0)"
-[[ "$FAIL_COUNT" =~ ^[0-9]+$ ]] || FAIL_COUNT=0
+FAIL_COUNT="$(read_fail_count)"
 
 ACTIVE_COOLDOWN="$COOLDOWN_SEC"
 if (( FAIL_COUNT >= MAX_CONSECUTIVE_RESETS )); then
@@ -303,27 +401,47 @@ if [[ "$DRY_RUN" == "true" ]]; then
     exit 0
 fi
 
-echo "$NOW" > "$LAST_RESET_FILE"
-echo $(( FAIL_COUNT + 1 )) > "$FAIL_COUNT_FILE"
+# Record cooldown/counter state only after the bounce. If "up" still fails
+# after retries, the next cron run's Step 1 admin-DOWN rescue retries it.
+# Guard the link-down window with a signal/exit trap so an interrupted sleep
+# still attempts to restore administrative UP before exiting.
+NIC_MARKED_DOWN=false
+ensure_nic_up_on_exit() {
+    if [[ "$NIC_MARKED_DOWN" == "true" ]]; then
+        NIC_MARKED_DOWN=false
+        /usr/sbin/ip link set "$INTERFACE" up 2>/dev/null || true
+    fi
+}
+trap ensure_nic_up_on_exit EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 129' HUP
 
-/usr/sbin/ip link set "$INTERFACE" down
+NIC_MARKED_DOWN=true
+if ! /usr/sbin/ip link set "$INTERFACE" down; then
+    NIC_MARKED_DOWN=false
+    trap - EXIT TERM INT HUP
+    log_msg "ERROR: Failed to set $INTERFACE down. Cooldown not started, so the next run can try again."
+    exit 1
+fi
 sleep 3
-/usr/sbin/ip link set "$INTERFACE" up
+if ! bring_interface_up; then
+    NIC_MARKED_DOWN=false
+    trap - EXIT TERM INT HUP
+    log_msg "ERROR: $INTERFACE is still down after retries. Cooldown was not started, so the next run can try again."
+    exit 1
+fi
+NIC_MARKED_DOWN=false
+trap - EXIT TERM INT HUP
 
 # Wait up to 10s for physical link carrier to return, then verify recovery
-link_wait=0
-while (( link_wait < 10 )); do
-    if check_carrier; then
-        break
-    fi
-    sleep 1
-    link_wait=$((link_wait + 1))
-done
-sleep 2
+wait_for_carrier
 
+echo "$(date +%s)" > "$LAST_RESET_FILE"
 if any_target_reachable "false"; then
     rm -f "$FAIL_COUNT_FILE"
-    log_msg "Recovery succeeded on $INTERFACE (carrier back in ${link_wait}s; off-host reachability restored)."
+    log_msg "Recovery succeeded on $INTERFACE (carrier back in ${LAST_LINK_WAIT}s; off-host reachability restored)."
 else
-    log_msg "Recovery bounce completed on $INTERFACE (carrier wait ${link_wait}s), but off-host probes still failing (consecutive_resets=$((FAIL_COUNT + 1)))."
+    echo $(( FAIL_COUNT + 1 )) > "$FAIL_COUNT_FILE"
+    log_msg "Recovery bounce completed on $INTERFACE (carrier wait ${LAST_LINK_WAIT}s), but off-host probes still failing (consecutive_resets=$((FAIL_COUNT + 1)))."
 fi
