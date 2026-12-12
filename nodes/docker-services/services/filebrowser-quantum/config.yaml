@@ -6,6 +6,11 @@ server:
   
   cacheDir: /home/filebrowser/tmp
 
+  # Group-writable so Windows user k and NFS identity srv-media can both edit new files.
+  filesystem:
+    createFilePermission: "664"
+    createDirectoryPermission: "2775"
+
   sources:
     - path: /home/filebrowser/public
       name: "Shared Files"
