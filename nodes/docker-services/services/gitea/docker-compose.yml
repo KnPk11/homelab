@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+      - "2222:2222"
     env_file:
       - ${GITEA_ENV_PATH:-/srv/gitea/.env}
     environment:
@@ -12,8 +13,10 @@ services:
       - USER_GID=1000
       - TZ=Europe/London
       - GITEA__server__HTTP_PORT=3000
-      - GITEA__server__DISABLE_SSH=true
-      - GITEA__server__START_SSH_SERVER=false
+      - GITEA__server__DISABLE_SSH=false
+      - GITEA__server__START_SSH_SERVER=true
+      - GITEA__server__SSH_PORT=2222
+      - GITEA__server__SSH_LISTEN_PORT=2222
       - GITEA__service__DISABLE_REGISTRATION=true
       - GITEA__service__REQUIRE_SIGNIN_VIEW=true
       - GITEA__session__COOKIE_SECURE=true

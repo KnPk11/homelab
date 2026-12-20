@@ -10,6 +10,14 @@ Host github.com
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
 
+# Gitea — LAN-only built-in SSH on docker-services:2222 (Git SSH key only, not God Mode)
+Host gitea
+    HostName 192.168.50.95
+    Port 2222
+    User git
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
 # MikroTik Router (God Mode — interactive / AI)
 Host router mikrotik 192.168.50.1 192.168.88.1
     User svc_ai

@@ -48,6 +48,7 @@ VPN_NETS=""$VPN_NETS""
 
 for subnet in $VPN_NETS; do
     ufw allow from $subnet to any port 22 proto tcp comment 'SSH (VPN)'
+    ufw allow from $subnet to any port 2222 proto tcp comment 'Gitea SSH (VPN)'
     ufw allow from $subnet to any port 9090 proto tcp comment 'Cockpit (VPN)'
     ufw allow from $subnet to any port 8384 proto tcp comment 'Syncthing UI (VPN)'
     ufw allow from $subnet to any port 22000 comment 'Syncthing Sync (VPN)'

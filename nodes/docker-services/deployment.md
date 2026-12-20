@@ -63,6 +63,7 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
   - Docker Internal Subnet (`172.16.0.0/12`)
 - **Restricted VPN Zones (`10.5.0.0/24`, `10.6.0.0/24`, `10.8.0.0/24`, `100.64.0.0/10`):**
   - SSH (`22/tcp`)
+  - Gitea SSH (`2222/tcp`)
   - Cockpit Web Console (`9090/tcp`)
   - Syncthing Web UI (`8384/tcp`)
   - Syncthing Sync Protocol (`22000`)
@@ -112,7 +113,7 @@ All services hosted on `docker-services` are catalogued below:
 | **DBT** | CLI / Container | `services/dbt/docker-compose.yml` | `/srv/dbt/.env`, `/srv/dbt/.secrets/` | [Section 6.2](#62-dbt-service) |
 | **Dozzle** | `9105:8080`, `caddy_public` | `services/dozzle/docker-compose.yml` | `/srv/dozzle/dozzle.env` → `users.yml` | [services/dozzle/deployment.md](services/dozzle/deployment.md) |
 | **FileBrowser Quantum** | `9101:8080` | `services/filebrowser-quantum/docker-compose.yml` | `/srv/filebrowser-quantum/filebrowser_password.secret` | [docs/02_Services/filebrowser-quantum](../../docs/02_Services/filebrowser-quantum/setup.md) |
-| **Gitea** | `3000:3000`, `2222:22`, `caddy_private` | `services/gitea/docker-compose.yml` | `/srv/gitea/.env` | [services/gitea/deployment.md](services/gitea/deployment.md) |
+| **Gitea** | `3000:3000`, `2222:2222` (LAN SSH), `caddy_private` | `services/gitea/docker-compose.yml` | `/srv/gitea/.env` | [services/gitea/deployment.md](services/gitea/deployment.md) |
 | **GitHub Backup** | Host systemd timer (`03:00 UTC`) | `services/github-backup/github-backup.service` | `/srv/github-backup/.env` | [services/github-backup/deployment.md](services/github-backup/deployment.md) |
 | **Glances** | `61208:61208`, `caddy_private` | `services/glances/docker-compose.yml` | `/srv/glances/glances.pwd`, `glances_influx_token.secret` | [docs/02_Services/glances](../../docs/02_Services/glances/setup.md) |
 | **Grafana** | `3005:3000`, `3100:3100` (Loki), `caddy_private` | `services/grafana/docker-compose.yml` | `/srv/grafana/.env`, `grafana_password.secret` | [docs/02_Services/grafana](../../docs/02_Services/grafana/setup.md) |

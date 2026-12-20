@@ -1,7 +1,7 @@
 # Gitea Deployment
 
 ## Overview
-Gitea is deployed on `docker-services` (`192.168.50.95`) as a hardened Docker Compose stack managed via Portainer, reverse-proxied exclusively over LAN and VPN by Caddy (`192.168.50.101`).
+Gitea is deployed on `docker-services` (`192.168.50.95`) as a hardened Docker Compose stack managed via Portainer, reverse-proxied exclusively over LAN and VPN by Caddy (`192.168.50.101`). Built-in Go SSH runs unprivileged on LAN port `2222` (`START_SSH_SERVER=true`) so Git clients on trusted LAN/VPN subnets can push using the TTL-gated Git SSH key (`~/.ssh/id_ed25519`) without standing HTTPS tokens.
 
 ## Directory Structure
 - **Persistent Data & Repositories**: `/srv/gitea` (mapped to `/data` in container, owned by `1000:1000`)
