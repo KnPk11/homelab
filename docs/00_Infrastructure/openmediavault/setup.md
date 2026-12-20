@@ -125,12 +125,16 @@ notify:inotify = yes
 | Public               | ❌ No                                            |
 | Transport encryption | ✅ Optional                                      |
 | Recycle bin          | ✅ Optional; BTRFS snapshots can substitute this |
-| Hosts allow          | `127.0.0.1 192.168.88. 10.5.0.`                 |
+| Hosts allow          | `127.0.0.1 192.168.88. 10.5.0. [VPNS-IP]` *(plus any trusted homelab clients)* |
 
 > [!TIP]
 > **The space trick**
 > 
 > In Samba config, ending an IP with a dot (e.g., `192.168.88.`) acts as a wildcard for that entire subnet.
+
+**Tailscale subnet router caveat (SNAT / masquerading):**
+
+Unlike router-hosted WireGuard (`10.5.0.0/24`), which preserves client IPs because the router is already OMV's default gateway, a Tailscale subnet router running inside the homelab LAN enables SNAT (`--snat-subnet-routes=true`) by default to prevent asymmetric routing. As a result, all Tailscale client traffic arrives at OMV with the subnet router's LAN IP (`[VPNS-IP]`) rather than `100.64.0.0/10`. Ensure `[VPNS-IP]` is allowed in **both** OMV's local firewall (`firewall.sh`) and Samba's `Hosts allow` (enforcing per-device access control in Tailscale ACLs).
 
 **Windows Access:**
 
