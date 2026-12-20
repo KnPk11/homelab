@@ -16,7 +16,7 @@ The thermal safety watchdog continuously monitors the CPU package temperature vi
 
 ## 2. Secrets & Dependencies
 
-* **Script:** [`../../scripts/thermal-safety-watchdog.sh`](../../scripts/thermal-safety-watchdog.sh)
+* **Script:** [`../../../../shared/proxmox/thermal-safety-watchdog.sh`](../../../../shared/proxmox/thermal-safety-watchdog.sh)
 * **Telegram Secrets:** Reuses the host-local `/etc/ssh/telegram.env` provisioned by the [SSH doorbell](../../../../shared/observability/ssh-doorbell/deployment.md) (falling back to `/srv/homelab-watch/telegram.env`). Expects `BOT_TOKEN` and `CHAT_ID`.
 
 ---
@@ -26,8 +26,8 @@ The thermal safety watchdog continuously monitors the CPU package temperature vi
 1. Link the script to PATH:
    ```bash
    REPO=/opt/homelab-repo/nodes/pve1
-   sudo chmod +x "$REPO/scripts/thermal-safety-watchdog.sh"
-   sudo ln -sfn "$REPO/scripts/thermal-safety-watchdog.sh" /usr/local/bin/thermal-safety-watchdog.sh
+   sudo chmod +x /opt/homelab-repo/shared/proxmox/thermal-safety-watchdog.sh
+   sudo ln -sfn /opt/homelab-repo/shared/proxmox/thermal-safety-watchdog.sh /usr/local/bin/thermal-safety-watchdog.sh
    ```
 
 2. Install and enable the systemd units:

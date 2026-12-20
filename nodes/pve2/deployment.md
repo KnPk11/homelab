@@ -2,7 +2,7 @@
 
 > **Hostname:** `pve2` | **IP:** `192.168.50.110` | **Proxmox:** Host (Hypervisor, Standalone / Unclustered) | **Type:** Bare-Metal (Lenovo ThinkCentre M70q Gen 2)
 
-This node is the **secondary standalone Proxmox VE hypervisor**. Shared hypervisor scripts live under [`nodes/pve1/scripts/`](../pve1/scripts/) and are synced to `/opt/homelab-repo` via GitOps.
+This node is the **secondary standalone Proxmox VE hypervisor**. Shared hypervisor scripts live under [`shared/proxmox/`](../../shared/proxmox/) and are synced to `/opt/homelab-repo` via GitOps.
 
 This node operates on a strict **Infrastructure as Intent** methodology. Do not treat one-off shell edits on the host as source of truth — update the repo, push to `main`, and sync via `sync-nodes.sh pve2`.
 
@@ -33,12 +33,12 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 
 | Component | Type | Schedule / Trigger | Runbook / Config |
 | :--- | :--- | :--- | :--- |
-| **NIC Hang Recovery** | Script | Every 5m (`cron`) | [`../pve1/scripts/fix-network.sh`](../pve1/scripts/fix-network.sh) (`/usr/local/bin/fix-network.sh` symlink; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
+| **NIC Hang Recovery** | Script | Every 5m (`cron`) | [`shared/proxmox/fix-network.sh`](../../shared/proxmox/fix-network.sh) (`/usr/local/bin/fix-network.sh` symlink; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
 | **Thermal Safety Watchdog** | Service / Timer | Every 30s (`systemd`) | [`../pve1/services/thermal-watchdog/deployment.md`](../pve1/services/thermal-watchdog/deployment.md) (`Warn: 80°C`, `Crit: 90°C`) |
-| **CPU Power Profile** | Script (`CLI`) | On-demand / optional boot persist | [`../pve1/scripts/pve-cpu-mode.sh`](../pve1/scripts/pve-cpu-mode.sh) (`/usr/local/sbin/pve-cpu-mode`; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#cpu-frequency--power-throttling-runtime--travel-mode)) |
-| **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` (symlink to `../pve1/scripts/proxmox-snapshot.sh`) |
+| **CPU Power Profile** | Script (`CLI`) | On-demand / optional boot persist | [`shared/proxmox/pve-cpu-mode.sh`](../../shared/proxmox/pve-cpu-mode.sh) (`/usr/local/sbin/pve-cpu-mode`; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#cpu-frequency--power-throttling-runtime--travel-mode)) |
+| **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` (symlink to `shared/proxmox/proxmox-snapshot.sh`) |
 | **PBS Backups** | Proxmox Job | Daily at 04:20 (`vzdump`) | `pbs-linux` (`backup-pve2-pbs-linux`); `pbs-windows` also configured in `/etc/pve/storage.cfg` |
-| **Cluster Firewall** | Script | On boot / network change | [`../pve1/scripts/firewall.sh`](../pve1/scripts/firewall.sh) (`pve-firewall` enabled/running; auto-detects `pve2`) |
+| **Cluster Firewall** | Script | On boot / network change | [`shared/proxmox/firewall.sh`](../../shared/proxmox/firewall.sh) (`pve-firewall` enabled/running; auto-detects `pve2`) |
 | **Pulse Host Agent** | Service (`systemd`) | Continuous | `pulse-agent.service` ([setup.md](../../docs/02_Services/pulse/setup.md)) |
 | **SSH Doorbell** | Observability | PAM `sshd` login | [deployment.md](../../shared/observability/ssh-doorbell/deployment.md) |
 | **Auth Log Shipping** | Service / Timer | Continuous + 5m heartbeat | `rsyslog` + `auth-ship-heartbeat.timer` → `syslog` ([rollout.sh](../../shared/observability/auth-ship/rollout.sh)) |
@@ -59,10 +59,10 @@ Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastr
 - **Manual refresh from `ai-tools` (after `ai-key-unlock`):**
   ```bash
   # Refresh LXC dumps (104, 106–112) and prune previous copies
-  /opt/dev/homelab_repo/nodes/pve1/scripts/lxc-emergency-backup.sh
+  /opt/dev/homelab_repo/shared/proxmox/lxc-emergency-backup.sh
 
   # Also refresh parked CT 905 (ai-tools-dr)
-  /opt/dev/homelab_repo/nodes/pve1/scripts/lxc-emergency-backup.sh --refresh-905
+  /opt/dev/homelab_repo/shared/proxmox/lxc-emergency-backup.sh --refresh-905
   ```
 
 ## 5. Shared Firewall & Script Deployment
@@ -71,10 +71,10 @@ Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastr
 
 ```bash
 # Apply host & guest firewall rules (auto-detects hostname pve2)
-sudo /opt/homelab-repo/nodes/pve1/scripts/firewall.sh
+sudo /opt/homelab-repo/shared/proxmox/firewall.sh
 
 # Ensure symlinks for cron & CLI scripts
-ln -sfn /opt/homelab-repo/nodes/pve1/scripts/proxmox-snapshot.sh /usr/local/bin/proxmox-snapshot.sh
-ln -sfn /opt/homelab-repo/nodes/pve1/scripts/fix-network.sh /usr/local/bin/fix-network.sh
-ln -sfn /opt/homelab-repo/nodes/pve1/scripts/pve-cpu-mode.sh /usr/local/sbin/pve-cpu-mode
+ln -sfn /opt/homelab-repo/shared/proxmox/proxmox-snapshot.sh /usr/local/bin/proxmox-snapshot.sh
+ln -sfn /opt/homelab-repo/shared/proxmox/fix-network.sh /usr/local/bin/fix-network.sh
+ln -sfn /opt/homelab-repo/shared/proxmox/pve-cpu-mode.sh /usr/local/sbin/pve-cpu-mode
 ```

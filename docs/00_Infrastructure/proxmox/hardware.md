@@ -162,17 +162,17 @@ iface vmbr0 inet static
 
 ### Auto-Heal Script
 
-The auto-heal script is tracked in Git under [`nodes/pve1/scripts/fix-network.sh`](../../../nodes/pve1/scripts/fix-network.sh) and symlinked on the Proxmox host. It uses **active multi-target probing** (never passive ARP cache checks, which false-trigger once idle entries expire after `gc_stale_time`), verifies physical link carrier (`carrier=1`), requires two consecutive failed rounds across off-host physical peers (`192.168.50.1` + peer Proxmox host), and enforces a 10-minute cooldown with 30-minute circuit-breaker backoff.
+The auto-heal script is tracked in Git under [`shared/proxmox/fix-network.sh`](../../../shared/proxmox/fix-network.sh) and symlinked on the Proxmox host. It uses **active multi-target probing** (never passive ARP cache checks, which false-trigger once idle entries expire after `gc_stale_time`), verifies physical link carrier (`carrier=1`), requires two consecutive failed rounds across off-host physical peers (`192.168.50.1` + peer Proxmox host), and enforces a 10-minute cooldown with 30-minute circuit-breaker backoff.
 
 1. **Deploy Symlink & Permissions**:
    ```bash
-   chmod +x /opt/homelab-repo/nodes/pve1/scripts/fix-network.sh
-   ln -sfn /opt/homelab-repo/nodes/pve1/scripts/fix-network.sh /usr/local/bin/fix-network.sh
+   chmod +x /opt/homelab-repo/shared/proxmox/fix-network.sh
+   ln -sfn /opt/homelab-repo/shared/proxmox/fix-network.sh /usr/local/bin/fix-network.sh
    ```
 
 2. **Schedule via Crontab**:
    ```text
-   * * * * * /opt/homelab-repo/nodes/pve1/scripts/fix-network.sh
+   * * * * * /usr/local/bin/fix-network.sh
    ```
 
 ### Verification & Testing
@@ -185,7 +185,7 @@ The auto-heal script is tracked in Git under [`nodes/pve1/scripts/fix-network.sh
 Ensure the script confirms reachability without touching the NIC:
 
 ```bash
-/opt/homelab-repo/nodes/pve1/scripts/fix-network.sh --dry-run --verbose
+/opt/homelab-repo/shared/proxmox/fix-network.sh --dry-run --verbose
 ```
 
 - **Success**: Exits `0` after confirming active ICMP or `REACHABLE` L2 ARP on at least one off-host peer.
@@ -195,7 +195,7 @@ Ensure the script confirms reachability without touching the NIC:
 Verify that an unreachable target triggers the two-strike confirmation and logs the planned bounce without actually dropping the link:
 
 ```bash
-/opt/homelab-repo/nodes/pve1/scripts/fix-network.sh --dry-run --verbose --targets "192.168.50.253"
+/opt/homelab-repo/shared/proxmox/fix-network.sh --dry-run --verbose --targets "192.168.50.253"
 ```
 
 - **Success**: Runs two rounds 10 seconds apart and prints `[DRY-RUN] ... Would run: ip link set nic0 down && sleep 3 && ip link set nic0 up`.
@@ -227,7 +227,7 @@ When Intel Turbo Boost is enabled in BIOS, Proxmox hosts using the `intel_pstate
 
 ### Quick Helper Script (`pve-cpu-mode`)
 
-Tracked at [`nodes/pve1/scripts/pve-cpu-mode.sh`](../../../nodes/pve1/scripts/pve-cpu-mode.sh) and symlinked to `/usr/local/sbin/pve-cpu-mode` on each Proxmox host (also runnable directly from `ai-tools` after `ai-key-unlock` to control both `pve1` and `pve2` at once):
+Tracked at [`shared/proxmox/pve-cpu-mode.sh`](../../../shared/proxmox/pve-cpu-mode.sh) and symlinked to `/usr/local/sbin/pve-cpu-mode` on each Proxmox host (also runnable directly from `ai-tools` after `ai-key-unlock` to control both `pve1` and `pve2` at once):
 
 ```bash
 pve-cpu-mode                        # show live profile, clocks, governor/EPP, temp & watts

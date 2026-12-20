@@ -15,7 +15,7 @@
 #   fix-network.sh [--dry-run] [--verbose] [--targets "ip1 ip2"]
 #
 # Cron:
-#   * * * * * /opt/homelab-repo/nodes/pve1/scripts/fix-network.sh
+#   * * * * * /opt/homelab-repo/shared/proxmox/fix-network.sh
 #
 # Optional host overrides: /etc/default/fix-network
 #   INTERFACE="nic0"

@@ -54,7 +54,7 @@ SSH_CFG="${SSH_CFG:-${REPO_DIR:+$REPO_DIR/shared/ssh/config}}"
 PSTATE_DIR="/sys/devices/system/cpu/intel_pstate"
 CPU_GLOB="/sys/devices/system/cpu/cpu[0-9]*/cpufreq"
 TMPFILES_CONF="/etc/tmpfiles.d/cpu-power.conf"
-REMOTE_SCRIPT_PATH="/opt/homelab-repo/nodes/pve1/scripts/pve-cpu-mode.sh"
+REMOTE_SCRIPT_PATH="/opt/homelab-repo/shared/proxmox/pve-cpu-mode.sh"
 
 MODE=""
 PERSIST=false

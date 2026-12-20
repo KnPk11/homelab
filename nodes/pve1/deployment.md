@@ -31,10 +31,10 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 | Component | Type | Schedule / Trigger | Runbook |
 | :--- | :--- | :--- | :--- |
 | **Thermal Safety Watchdog** | Service / Timer | Every 30s (`systemd`) | [deployment.md](services/thermal-watchdog/deployment.md) |
-| **CPU Power Profile** | Script (`CLI`) | On-demand / optional boot persist | [`scripts/pve-cpu-mode.sh`](scripts/pve-cpu-mode.sh) (`/usr/local/sbin/pve-cpu-mode`; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#cpu-frequency--power-throttling-runtime--travel-mode)) |
-| **NIC Hang Recovery** | Script | Every 1m (`cron`) | [`scripts/fix-network.sh`](scripts/fix-network.sh) ([hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
+| **CPU Power Profile** | Script (`CLI`) | On-demand / optional boot persist | [`shared/proxmox/pve-cpu-mode.sh`](../../shared/proxmox/pve-cpu-mode.sh) (`/usr/local/sbin/pve-cpu-mode`; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#cpu-frequency--power-throttling-runtime--travel-mode)) |
+| **NIC Hang Recovery** | Script | Every 1m (`cron`) | [`shared/proxmox/fix-network.sh`](../../shared/proxmox/fix-network.sh) ([hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
 | **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` |
-| **Cluster Firewall** | Script | On boot / network change | [`scripts/firewall.sh`](scripts/firewall.sh) *(see below)* |
+| **Cluster Firewall** | Script | On boot / network change | [`shared/proxmox/firewall.sh`](../../shared/proxmox/firewall.sh) *(see below)* |
 | **HDD Spindown (`hd-idle`)** | Service (`systemd`) | 20 min idle (`sda` PBS HDD) | `/etc/default/hd-idle` (`-i 1200 -c ata`) |
 | **SSH Doorbell** | Observability | PAM `sshd` login | [deployment.md](../../shared/observability/ssh-doorbell/deployment.md) |
 | **Intel TCO Hardware Watchdog** | Hardware | Autonomous PCH reset | [intel-hardware-watchdog.md](../../docs/00_Infrastructure/proxmox/intel-hardware-watchdog.md) |
@@ -48,11 +48,11 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 
 ```bash
 # On pve1, next to the script (or after symlink layout you prefer):
-sudo cp /opt/homelab-repo/nodes/pve1/scripts/firewall.env.example \
-  /opt/homelab-repo/nodes/pve1/scripts/firewall.env
-sudo chmod 600 /opt/homelab-repo/nodes/pve1/scripts/firewall.env
+sudo cp /opt/homelab-repo/shared/proxmox/firewall.env.example \
+  /opt/homelab-repo/shared/proxmox/firewall.env
+sudo chmod 600 /opt/homelab-repo/shared/proxmox/firewall.env
 # edit firewall.env — then:
-sudo /opt/homelab-repo/nodes/pve1/scripts/firewall.sh
+sudo /opt/homelab-repo/shared/proxmox/firewall.sh
 ```
 
 > Prefer moving `firewall.env` out of the clone later (same pattern as UFW on `.95`) if you want the GitOps tree fully free of host secrets.
