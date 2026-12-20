@@ -36,6 +36,12 @@ Authenticate over LAN/VPN SSH on port `2222` using a dedicated passphrase-protec
    ```
 3. On `ai-tools`, unlock the key with `ai-key-unlock` (2-hour `ssh-agent` TTL) before pushing.
 
+### Issue & API Automation on `ai-tools` (Split-Credential Model)
+Gitea's SSH server only handles Git transport commands (`clone`, `fetch`, `push`) and does not expose REST API endpoints such as issue management. Rather than widening a standing Personal Access Token to include `write:repository` or `all`, `ai-tools` separates code pushes from issue tracking:
+
+- **Git pushes**: Remain gated behind the passphrase-protected SSH key (`~/.ssh/id_ed25519`) unlocked on demand via `ai-key-unlock` (2-hour TTL), keeping a human in the loop before code is pushed.
+- **Issue management**: Uses a dedicated, narrowly scoped Personal Access Token (`issue: Read and Write`, optionally `repository: Read`) stored outside `/opt/dev` at `/root/.config/gitea/issue-token.env` (`GITEA_ISSUE_TOKEN=...`, directory `chmod 700`, file `chmod 600`). This keeps the blast radius of a standing on-disk token confined to issue metadata rather than repository code or admin settings.
+
 ### Unattended Single-Repo Jobs & Desktop HTTPS
 - **Automated single-repo jobs** (e.g. `ops` CT 112): Use a repo-scoped Personal Access Token (stored in a `mode 600` host env file) or a per-repo Gitea **Deploy Key** so blast radius stays confined to that single repository.
 - **Windows / macOS desktops** (if preferring HTTPS over SSH): Generate a scoped PAT under **Settings → Applications** and store it in Windows Credential Manager or macOS Keychain rather than plaintext `credential.helper store`.
