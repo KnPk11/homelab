@@ -24,7 +24,7 @@ To maintain strict privilege separation and minimise the blast radius of any los
 | :--- | :--- | :--- | :--- |
 | **1. Client Ingress Keys** | `~/.ssh/id_ed25519_<device>` | `<user>@<device>` | Generated locally on each phone, tablet, or workstation. Authorised for inbound access to specific hosts (`ai-tools`, `lab-vm`). |
 | **2. God Mode Lab Key** | `~/.ssh/id_ed25519_ai` | `svc_ai` | Privileged administrative key on `ai-tools`. Passphrase-protected; loaded into `ssh-agent` with a 2-hour TTL via `ai-key-unlock`. |
-| **3. Git Identity Key** | `~/.ssh/id_ed25519` | `git` | Dedicated exclusively to GitHub (`git@github.com`). Passphrase-protected; never reused for homelab infrastructure logins. |
+| **3. Git Identity Key** | `~/.ssh/id_ed25519` | `git` | Dedicated exclusively to Git forges (GitHub `git@github.com` and LAN/VPN Gitea `git@gitea` on port `2222`). Passphrase-protected; never reused for homelab infrastructure logins. |
 | **4. Automation / Job Keys** | `~/.ssh/id_ed25519_<job>` | `svc_backup` | Highly restricted, unprivileged, passwordless keys utilised strictly by automated background tasks (e.g. MikroTik router config backups). |
 
 ---

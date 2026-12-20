@@ -13,25 +13,29 @@ Gitea is a lightweight, self-hosted Git service providing code hosting, code rev
 - **Deployment**: Hardened Docker Compose container orchestrated via Portainer
 - **Reverse Proxy**: Caddy (`[REVERSE-PROXY-IP]`) terminating TLS 1.3
 - **Access Policy**: LAN & VPN only (`access_policy_lan`), enforcing strict 403 blocks against WAN requests
-- **Git Transport**: Smart HTTP/HTTPS with Personal Access Tokens (PAT); external SSH disabled for maximum isolation
+- **Git Transport**:
+  - **Built-in Go SSH (`port 2222`)**: Unprivileged (`UID 1000`, `START_SSH_SERVER=true`, no `sshd`, no shell access), restricted at both the Proxmox VM 100 firewall and UFW strictly to `main-lan`, VPN subnets, `vpns`, and `ai-tools` (never exposed to WAN).
+  - **Smart HTTP/HTTPS**: Available over LAN/VPN for desktop clients (using OS keychain credential managers) and unattended single-repo automation (`ops` CT 112).
 
 ## 3. Storage & Persistence
 
 | Path | Purpose | Backup Policy |
 | :--- | :--- | :--- |
-| `/srv/gitea` | Persistent data root (repositories, SQLite database, custom templates) | Daily Proxmox Backup Server (PBS) & Kopia `/srv` snapshots |
+| `/srv/gitea` | Persistent data root (repositories, SQLite database, SSH host keys, custom templates) | Nightly atomic `gitea dump` to OMV NFS (`/mnt/nas/Apps/gitea_backups`) & daily Proxmox Backup Server (PBS) |
 | `/srv/gitea/.env` | Runtime environment secrets (mode `600`) | Managed via SOPS age encryption in GitOps |
 
 ## 4. Git Client Authentication
 
-Client machines on the local network (`lab-vm`, `scratch-pc`, `ai-tools`, workstations) authenticate over HTTPS:
+### Interactive Hosts (`ai-tools` & Workstations — Recommended)
+Authenticate over LAN/VPN SSH on port `2222` using a dedicated passphrase-protected Git SSH key (avoiding plaintext `~/.git-credentials` files on Linux hosts):
 
-1. Generate a Personal Access Token (PAT) within the Gitea Web UI under **Settings → Applications**.
-2. Store the credentials using the Git credential helper:
+1. Register your public Git key (e.g. `~/.ssh/id_ed25519.pub` on `ai-tools`) in the Gitea Web UI under **Settings → SSH / GPG Keys**.
+2. Use the shared `Host gitea` alias from `shared/ssh/config` (`HostName 192.168.50.95`, `Port 2222`, `User git`, `IdentityFile ~/.ssh/id_ed25519`, `IdentitiesOnly yes`):
    ```bash
-   git config --global credential.helper store
+   git clone git@gitea:<username>/<repository>.git
    ```
-3. Clone or push repositories using the standard HTTPS URL:
-   ```bash
-   git clone https://gitea.[DOMAIN]/username/repository.git
-   ```
+3. On `ai-tools`, unlock the key with `ai-key-unlock` (2-hour `ssh-agent` TTL) before pushing.
+
+### Unattended Single-Repo Jobs & Desktop HTTPS
+- **Automated single-repo jobs** (e.g. `ops` CT 112): Use a repo-scoped Personal Access Token (stored in a `mode 600` host env file) or a per-repo Gitea **Deploy Key** so blast radius stays confined to that single repository.
+- **Windows / macOS desktops** (if preferring HTTPS over SSH): Generate a scoped PAT under **Settings → Applications** and store it in Windows Credential Manager or macOS Keychain rather than plaintext `credential.helper store`.

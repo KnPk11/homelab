@@ -19,6 +19,9 @@ Gitea is deployed on `docker-services` (`192.168.50.95`) as a hardened Docker Co
    - **Name**: `gitea`
    - **Repository URL**: `https://github.com/KnPk11/homelab`
    - **Compose path**: `nodes/docker-services/services/gitea/docker-compose.yml`
+3. Verify SSH access on a fresh install (existing `gitea dump` / `/srv/gitea` restores already preserve registered public keys and `/data/gitea/ssh/` host keys):
+   - Register the `ai-tools` Git public key (`~/.ssh/id_ed25519.pub`) in Gitea under **Settings → SSH / GPG Keys**.
+   - Test from `ai-tools` after `ai-key-unlock`: `ssh -T gitea`.
 
 ## Automated Backups
 
