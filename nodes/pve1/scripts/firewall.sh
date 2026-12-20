@@ -279,6 +279,13 @@ GROUP nc-talk-pub
 IN ACCEPT -p tcp -dport 8091 -source main-lan -log nolog
 IN ACCEPT -p tcp -dport 8091 -source vpn-net -log nolog
 IN ACCEPT -p tcp -dport 8091 -source homelab-lan -log nolog
+
+# Gitea built-in SSH (LAN, VPN, and AI Tools only)
+IN ACCEPT -p tcp -dport 2222 -source main-lan -log nolog
+IN ACCEPT -p tcp -dport 2222 -source vpn-net -log nolog
+IN ACCEPT -p tcp -dport 2222 -source vpns -log nolog
+IN ACCEPT -p tcp -dport 2222 -source ai-tools -log nolog
+IN ACCEPT -p tcp -dport 2222 -source ai-tools-dr -log nolog
 EOC
 
 # 4. Guest 101: Open-Media-Vault VM (.90)
