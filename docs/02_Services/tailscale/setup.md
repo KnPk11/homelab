@@ -84,6 +84,12 @@ Hardening, ACLs, and firewall notes: [security.md](security.md).
 
    On mobile/desktop apps: enable **Accept routes** / **Use subnet routes** (wording varies) for that network profile. Exit-node use is selected separately (“Exit node” → this machine).
 
+> [!TIP]
+> **Split DNS for internal domains (without an exit node)**:
+> Subnet routes match by **destination IP**, not port. Direct LAN IP connections (e.g. SSH to `192.168.50.x`) traverse the Tailscale tunnel without an exit node, whereas browsing to `*.example.com` still queries public DNS, resolves to your public WAN IP, and hits your router externally (so Caddy sees your remote public IP rather than a LAN/VPN address).
+>
+> To route internal domains over the subnet route without enabling an exit node, configure **Split DNS** in [Admin Console → DNS](https://login.tailscale.com/admin/dns): add a restricted nameserver for your domain pointing to AdGuard Home (`192.168.50.102`). Internal hostnames then resolve to Caddy's LAN IP (`192.168.50.101`) and tunnel automatically, whilst all other internet traffic stays direct.
+
 6. **UDP GRO Forwarding** (optional performance tweak)
 
 > [!NOTE]
