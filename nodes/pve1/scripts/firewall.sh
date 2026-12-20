@@ -301,8 +301,10 @@ GROUP ping-trusted
 # OMV Web UI: Allow from Main LAN and VPN
 IN ACCEPT -p tcp -dport 80 -source main-lan -log nolog
 IN ACCEPT -p tcp -dport 80 -source vpn-net -log nolog
+IN ACCEPT -p tcp -dport 80 -source vpns -log nolog
 IN ACCEPT -p tcp -dport 443 -source main-lan -log nolog
 IN ACCEPT -p tcp -dport 443 -source vpn-net -log nolog
+IN ACCEPT -p tcp -dport 443 -source vpns -log nolog
 
 # Allow all from new node
 IN ACCEPT -source win11-vm -log nolog
