@@ -30,7 +30,7 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 
 | Component | Type | Schedule / Trigger | Runbook |
 | :--- | :--- | :--- | :--- |
-| **Thermal Safety Watchdog** | Service / Timer | Every 30s (`systemd`) | [deployment.md](services/thermal-watchdog/deployment.md) |
+| **Thermal Safety Watchdog** | Service / Timer | Every 30s (`systemd`) | [`shared/proxmox/thermal-watchdog/deployment.md`](../../shared/proxmox/thermal-watchdog/deployment.md) |
 | **CPU Power Profile** | Script (`CLI`) | On-demand / optional boot persist | [`shared/proxmox/pve-cpu-mode.sh`](../../shared/proxmox/pve-cpu-mode.sh) (`/usr/local/sbin/pve-cpu-mode`; [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#cpu-frequency--power-throttling-runtime--travel-mode)) |
 | **NIC Hang Recovery** | Script | Every 1m (`cron`) | [`shared/proxmox/fix-network.sh`](../../shared/proxmox/fix-network.sh) ([hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek)) |
 | **Guest Snapshots** | Script | Daily at 02:00 (`cron`) | `0 2 * * * /usr/local/bin/proxmox-snapshot.sh` |

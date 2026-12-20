@@ -1,7 +1,7 @@
 # Thermal Safety Watchdog Deployment
 
-> **Location:** `nodes/pve1/services/thermal-watchdog/deployment.md`  
-> **Node:** `pve1` (`192.168.50.100`)
+> **Location:** `shared/proxmox/thermal-watchdog/deployment.md`  
+> **Nodes:** `pve1` (`192.168.50.100`), `pve2` (`192.168.50.110`)
 
 ## 1. Overview & Architecture
 
@@ -16,8 +16,8 @@ The thermal safety watchdog continuously monitors the CPU package temperature vi
 
 ## 2. Secrets & Dependencies
 
-* **Script:** [`../../../../shared/proxmox/thermal-safety-watchdog.sh`](../../../../shared/proxmox/thermal-safety-watchdog.sh)
-* **Telegram Secrets:** Reuses the host-local `/etc/ssh/telegram.env` provisioned by the [SSH doorbell](../../../../shared/observability/ssh-doorbell/deployment.md) (falling back to `/srv/homelab-watch/telegram.env`). Expects `BOT_TOKEN` and `CHAT_ID`.
+* **Script:** [`../thermal-safety-watchdog.sh`](../thermal-safety-watchdog.sh)
+* **Telegram Secrets:** Reuses the host-local `/etc/ssh/telegram.env` provisioned by the [SSH doorbell](../../observability/ssh-doorbell/deployment.md) (falling back to `/srv/homelab-watch/telegram.env`). Expects `BOT_TOKEN` and `CHAT_ID`.
 
 ---
 
@@ -25,15 +25,15 @@ The thermal safety watchdog continuously monitors the CPU package temperature vi
 
 1. Link the script to PATH:
    ```bash
-   REPO=/opt/homelab-repo/nodes/pve1
-   sudo chmod +x /opt/homelab-repo/shared/proxmox/thermal-safety-watchdog.sh
-   sudo ln -sfn /opt/homelab-repo/shared/proxmox/thermal-safety-watchdog.sh /usr/local/bin/thermal-safety-watchdog.sh
+   REPO=/opt/homelab-repo/shared/proxmox
+   sudo chmod +x "$REPO/thermal-safety-watchdog.sh"
+   sudo ln -sfn "$REPO/thermal-safety-watchdog.sh" /usr/local/bin/thermal-safety-watchdog.sh
    ```
 
 2. Install and enable the systemd units:
    ```bash
-   sudo cp "$REPO/services/thermal-watchdog/thermal-watchdog.service" /etc/systemd/system/
-   sudo cp "$REPO/services/thermal-watchdog/thermal-watchdog.timer" /etc/systemd/system/
+   sudo cp "$REPO/thermal-watchdog/thermal-watchdog.service" /etc/systemd/system/
+   sudo cp "$REPO/thermal-watchdog/thermal-watchdog.timer" /etc/systemd/system/
    sudo systemctl daemon-reload
    sudo systemctl enable --now thermal-watchdog.timer
    ```
