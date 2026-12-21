@@ -8,7 +8,7 @@ services:
       - "127.0.0.1:9443:9443"
       - "192.168.50.95:9443:9443"
     environment:
-      - TRUSTED_ORIGINS=${PORTAINER_DOMAIN:-portainer.example.com}
+      - TRUSTED_ORIGINS=https://${PORTAINER_DOMAIN:-portainer.example.com}
     expose:
       - 9443
     networks:
