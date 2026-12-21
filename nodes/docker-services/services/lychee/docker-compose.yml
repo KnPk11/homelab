@@ -1,6 +1,6 @@
 services:
   lychee:
-    image: lycheeorg/lychee:v7.7.2
+    image: lycheeorg/lychee:v7.13.2
     container_name: lychee
     ports:
       - "8183:8000"
