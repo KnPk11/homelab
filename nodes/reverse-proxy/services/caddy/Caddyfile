@@ -279,9 +279,9 @@ media.{$DOMAIN_NAME} {
     import common-logging-plaintext media
     import common-logging media
 
-    # Playback links stay public. Streaming players GET and range-read the file
-    # without credentials. The UI, directory listings, and uploads do not match
-    # this and fall through to the login rules below.
+    # Playback links stay public via copyparty's anonymous get-only (g: *)
+    # permission. Streaming players GET and range-read files without
+    # credentials; missing media URLs return a plain 404 instead of the UI.
     @public_media {
         method GET HEAD
         path_regexp (?i)\.(mp3|mp4|m4a|aac|flac|ogg|opus|wav|mkv|webm|mov|avi|m4v|jpg|jpeg|png|gif|webp)$
@@ -291,49 +291,21 @@ media.{$DOMAIN_NAME} {
         reverse_proxy 192.168.50.85:3923 {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
-            header_up -Authorization
-            header_up -X-Auth-User
-            header_up -{$MEDIA_IDP_HEADER}
 
             # A missing media URL must not fall back to the file browser.
-            @missing status 404
+            @missing status 403 404
             handle_response @missing {
                 respond "Not found" 404
             }
         }
     }
 
-    # Home LAN, homelab, and VPNs. These addresses skip Basic auth. Caddy
-    # still sends X-Auth-User owner and the IdP header, so copyparty treats
-    # them as owner. 192.168.88.0/24 is the house LAN, 192.168.50.0/24 is the
-    # homelab, 10.5/10.6/10.8 are WireGuard, 100.64/10 and fd7a:115c:a1e0::/48
-    # are Tailscale, and IPV6_PREFIX is this house. Any other address must
-    # pass Basic auth and is user pub.
-    @trusted_client {
-        remote_ip 192.168.88.0/24 192.168.50.0/24 10.5.0.0/24 10.6.0.0/24 10.8.0.0/24 100.64.0.0/10 fd7a:115c:a1e0::/48 {$IPV6_PREFIX}
-    }
-
-    handle @trusted_client {
-        reverse_proxy 192.168.50.85:3923 {
-            header_up Host {host}
-            header_up X-Real-IP {remote_host}
-            header_up -Authorization
-            header_up X-Auth-User owner
-            header_up {$MEDIA_IDP_HEADER} 1
-        }
-    }
-
+    # All UI, directory listings, uploads, and admin actions are authenticated
+    # by copyparty's native accounts (owner / pub) with persistent cookie login.
     handle {
-        basic_auth {
-            media {$MEDIA_PASS_HASH}
-        }
-
         reverse_proxy 192.168.50.85:3923 {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
-            header_up -Authorization
-            header_up X-Auth-User pub
-            header_up {$MEDIA_IDP_HEADER} 1
         }
     }
 }
