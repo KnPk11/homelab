@@ -19,7 +19,13 @@ Host gitea
     IdentitiesOnly yes
 
 # MikroTik Router (God Mode — interactive / AI)
-Host router mikrotik 192.168.50.1 192.168.88.1
+Host router mikrotik
+    HostName 192.168.50.1
+    User svc_ai
+    IdentityFile ~/.ssh/id_ed25519_ai
+    IdentitiesOnly yes
+
+Host 192.168.50.1 192.168.88.1
     User svc_ai
     IdentityFile ~/.ssh/id_ed25519_ai
     IdentitiesOnly yes
