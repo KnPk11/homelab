@@ -23,6 +23,11 @@ services:
       - no-new-privileges:true
     labels:
       - "wud.tag.include=^v\\d+\\.\\d+\\.\\d+$"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/__webdav__/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     deploy:
       resources:
         limits:
