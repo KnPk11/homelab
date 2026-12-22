@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   privatebin:
-    image: privatebin/nginx-fpm-alpine
+    image: privatebin/nginx-fpm-alpine:2.1.1
     container_name: privatebin
     read_only: true
     user: "1000:1000"
@@ -22,6 +22,8 @@ services:
     environment:
       - TZ=Europe/London
     restart: unless-stopped
+    labels:
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
     security_opt:
       - no-new-privileges:true                              # don't allow privilege escalation
     cap_drop:                                               # drop all Linux capabilities
