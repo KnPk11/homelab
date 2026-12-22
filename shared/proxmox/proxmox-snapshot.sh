@@ -3,6 +3,8 @@
 # Proxmox Scheduled Snapshot Script
 #
 # Scheduled snapshots for all VMs and CTs (name S-YYYY-MM-DD) with retention.
+# Cleanup removes any snapshot older than RETENTION_DAYS by creation date,
+# except snapshots prefixed with "keep-".
 # PATH set for cron; include-RAM off by default.
 #
 # Usage:
@@ -32,33 +34,52 @@ cleanup_old_snapshots() {
     log "[-] Checking for old snapshots for $vmid..."
 
     # Parse "qm listsnapshot" / "pct listsnapshot" output.
-    # Real format:
-    #   `-> S-2026-05-01    2026-05-01 ... description
+    # Real format (linear or branched tree):
+    #   `-> S-2026-05-01    2026-05-01 02:00:03 description
+    #   |   `-> pre-upgrade 2026-05-02 10:15:00 manual checkpoint
     #   `-> current                             You are here!
-    # Snapshot name is in field $2. Match S-YYYY-MM-DD and any optional _N suffix (e.g. _2).
+    # Locate the "`->" marker to handle indented/branched trees, then read
+    # snapshot name ($(i+1)) and creation date YYYY-MM-DD ($(i+2)).
     local snaps
     snaps=$($type listsnapshot "$vmid" 2>/dev/null | \
-            awk 'NF >= 2 && $2 ~ /^S-[0-9]{4}-[0-9]{2}-[0-9]{2}(_[0-9]+)?$/ { print $2 }') || true
+            awk '{
+                for (i = 1; i <= NF - 2; i++) {
+                    if ($i == "`->") {
+                        name = $(i + 1)
+                        dt = $(i + 2)
+                        if (name != "current" && dt ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) {
+                            print name "\t" dt
+                        }
+                        break
+                    }
+                }
+            }') || true
 
     if [ -z "$snaps" ]; then
-        log "    [i] No S- snapshots found (or none matching our naming)."
+        log "    [i] No dated snapshots found."
         return 0
     fi
 
-    for snap in $snaps; do
-        # Strip optional _N suffix, then convert S-YYYY-MM-DD to YYYYMMDD for comparison
-        local snap_date_str
-        snap_date_str=$(echo "${snap%%_*}" | cut -d'-' -f2-4 | tr -d '-')
+    local snap snap_date snap_date_str
+    while IFS=$'\t' read -r snap snap_date; do
+        [ -z "$snap" ] && continue
+
+        if [[ "$snap" == keep-* ]]; then
+            log "    [i] Preserving pinned snapshot $snap ($snap_date)."
+            continue
+        fi
+
+        snap_date_str="${snap_date//-/}"
 
         if [[ "$snap_date_str" =~ ^[0-9]{8}$ ]] && [ "$snap_date_str" -lt "$cutoff_date" ]; then
-            log "    [!] Snapshot $snap is older than $RETENTION_DAYS days (~14 days). Deleting..."
+            log "    [!] Snapshot $snap ($snap_date) is older than $RETENTION_DAYS days. Deleting..."
             if $type delsnapshot "$vmid" "$snap"; then
                 log "    [OK] Deleted $snap."
             else
                 log "    [ERROR] Failed to delete $snap."
             fi
         fi
-    done
+    done <<< "$snaps"
 }
 
 log "--- Starting Automated Snapshots (Safe Mode: ${SLEEP_DELAY}s delay) ---"
