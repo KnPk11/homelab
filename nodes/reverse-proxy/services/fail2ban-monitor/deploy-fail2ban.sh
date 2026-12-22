@@ -20,8 +20,9 @@ export HOMELAB_SUBNETS
 # Deploy jail.local via envsubst
 envsubst < "$SCRIPT_DIR/jail.local" > /etc/fail2ban/jail.local
 
-# Symlink the action config
+# Symlink the action & filter configs
 ln -sf "$SCRIPT_DIR/crowdsec_action.conf" /etc/fail2ban/action.d/crowdsec.conf
+ln -sf "$SCRIPT_DIR/caddy-authcodes.conf" /etc/fail2ban/filter.d/caddy-authcodes.conf
 
 # Symlink the python monitor (tracked code; stays in clone)
 mkdir -p /srv/fail2ban-monitor
