@@ -118,7 +118,7 @@ services:
       resources:
         limits:
           cpus: "0.5"
-          memory: 512M
+          memory: 1024M
         reservations:
           memory: 128M
 
@@ -176,6 +176,19 @@ services:
 
   netcheck:
     <<: *hardening
+    # Atomic write avoids the upstream tee-truncation race with the healthcheck grep.
+    command:
+      - |
+        while true; do
+          echo "$$(date): Running netcheck..."
+          any-sync-netcheck -c /conf/nodes.yml 2>&1 | tee /tmp/netcheck-last.log.tmp
+          mv -f /tmp/netcheck-last.log.tmp /tmp/netcheck-last.log
+          echo "$$(date): Netcheck completed, waiting 5 seconds..."
+          sleep 5
+        done
+    healthcheck:
+      interval: 10s
+      retries: 5
     deploy:
       resources:
         limits:
