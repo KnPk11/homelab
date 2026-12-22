@@ -77,7 +77,7 @@ services:
           memory: 128M
 
   nextcloud_db:
-    image: mariadb:11.8.5
+    image: mariadb:11.8.10
     container_name: nextcloud_db
     command: >
       --transaction-isolation=READ-COMMITTED 
