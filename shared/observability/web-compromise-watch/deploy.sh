@@ -41,6 +41,7 @@ EOF
       cat >"$dest" <<'EOF'
 WATCH_CGROUP_REGEX=docker
 WATCH_COMMS=nc,ncat,netcat,socat
+IGNORE_CMDLINE_REGEX='^nc -z localhost [0-9]+$'
 INTERVAL=10
 RATE_SEC=60
 TELEGRAM_ENV=/srv/homelab-watch/telegram.env

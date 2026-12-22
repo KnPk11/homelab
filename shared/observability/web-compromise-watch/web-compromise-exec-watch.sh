@@ -21,6 +21,7 @@ IFS=',' read -r -a COMM_ARR <<< "${WATCH_COMMS:-sh,bash,dash,nc,ncat,netcat,soca
 IFS=',' read -r -a UID_ARR <<< "${WATCH_UIDS:-}"
 CGROUP_REGEX="${WATCH_CGROUP_REGEX:-}"
 RATE_SEC="${RATE_SEC:-60}"
+IGNORE_CMDLINE_REGEX="${IGNORE_CMDLINE_REGEX:-}"
 
 if [[ ${#COMM_ARR[@]} -eq 0 ]]; then
   echo "exec-watch: WATCH_COMMS is empty" >&2
@@ -42,10 +43,11 @@ for u in "${UID_ARR[@]}"; do
   [[ -n "$u" ]] && UID_OK["$u"]=1
 done
 
-in_list() { [[ -n "${COMM_OK[$1]:-}" ]]; }
+in_list() { [[ -n "${1:-}" && -n "${COMM_OK[$1]:-}" ]]; }
 
 match_uid() {
-  local uid="$1"
+  local uid="${1:-}"
+  [[ -n "$uid" ]] || return 1
   [[ ${#UID_OK[@]} -eq 0 ]] && return 0
   [[ -n "${UID_OK[$uid]:-}" ]]
 }
@@ -57,17 +59,25 @@ match_cgroup() {
 }
 
 scan() {
-  local pid uid comm cg now last
+  local pid uid comm cg now last cmdline
   now="$(date +%s)"
   for proc in /proc/[0-9]*; do
     pid="${proc#/proc/}"
     [[ -r "$proc/comm" && -r "$proc/status" ]] || continue
-    comm="$(tr -d '\n' < "$proc/comm" 2>/dev/null || true)"
+    comm="$(cat "$proc/comm" 2>/dev/null | tr -d '\n' || true)"
+    [[ -n "$comm" ]] || continue
     in_list "$comm" || continue
     uid="$(awk '/^Uid:/{print $2; exit}' "$proc/status" 2>/dev/null || true)"
     [[ -n "$uid" ]] || continue
     match_uid "$uid" || continue
     match_cgroup "$proc/cgroup" || continue
+    if [[ -n "$IGNORE_CMDLINE_REGEX" && -r "$proc/cmdline" ]]; then
+      cmdline="$(tr '\0' ' ' < "$proc/cmdline" 2>/dev/null || true)"
+      cmdline="${cmdline% }"
+      if [[ -n "$cmdline" ]] && grep -Eq "$IGNORE_CMDLINE_REGEX" <<< "$cmdline"; then
+        continue
+      fi
+    fi
     last="${STATE_DIR}/${comm}.${uid}.${pid}"
     if [[ -f "$last" ]]; then
       continue
