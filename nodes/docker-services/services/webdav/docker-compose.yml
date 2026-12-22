@@ -2,7 +2,7 @@ version: '3.8'
 
 services:    
   webdav:
-    image: hacdias/webdav:v5.14.2
+    image: hacdias/webdav:v6.0.0
     container_name: media-webdav
     restart: unless-stopped
     user: "1000:1000"
