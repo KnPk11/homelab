@@ -48,6 +48,18 @@ API token ≠ host agent. Temperature / SMART needs **`pulse-agent`** on the hyp
 
 Caddy **308s HTTP → HTTPS**. If the snippet uses `http://pulse.example.com`, the agent never reports (`use the final Pulse URL explicitly`). After install, set `--url https://pulse.example.com` and `PULSE_URL` in `/var/lib/pulse-agent/connection.env`, then restart `pulse-agent`. Keep `--insecure` if the UI set it. Leave **command execution off**.
 
+From **Pulse `v6.11.0`**, APT package update reporting is **opt-in** per host (agents upgraded to `v6.11.0+` turn it off by default until explicitly enabled). It only runs a read-only `apt-get -s -o Debug::NoLocking=1 upgrade` simulation at most every 30 minutes (no index refresh, install, or restart). To re-enable it on any host running `pulse-agent`:
+
+```bash
+# Opt in to read-only APT update checks (Pulse v6.11.0+, off by default):
+install -d -m 755 /etc/systemd/system/pulse-agent.service.d
+cat <<'EOF' > /etc/systemd/system/pulse-agent.service.d/apt-checks.conf
+[Service]
+Environment="PULSE_ENABLE_APT_UPDATE_CHECKS=true"
+EOF
+systemctl daemon-reload && systemctl restart pulse-agent
+```
+
 Uninstall: `bash /var/lib/pulse-agent/install.sh --uninstall`.
 
 ### Physical disk health (SMART) & HDD spindown
@@ -79,6 +91,9 @@ export PULSE_VERSION=[LATEST-PULSE-VERSION]   # from GitHub Releases /latest
 # Preferred when present (created by the installer):
 /bin/update --version "${PULSE_VERSION}"
 ```
+
+> [!NOTE]
+> **Minimum RAM for server updates:** Give the Pulse LXC at least **`1024 MiB` RAM**. A `512 MiB` LXC swap-thrashes and can stall SSH/UI when unpacking ~790 MB of release and agent binaries during an upgrade.
 
 Data/config (inside CT): `/etc/pulse/` (`nodes.enc`, `system.json`, `.env`, metrics DB).
 
