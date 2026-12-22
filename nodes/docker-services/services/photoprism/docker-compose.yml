@@ -30,6 +30,8 @@ services:
       - /srv/photoprism/storage:/photoprism/storage
       - "/mnt/nas/Shared/Content/Space photos:/photoprism/originals/space:ro"
     restart: unless-stopped
+    labels:
+      - "wud.tag.include=^\\d{6}$"
     cap_drop:
       - ALL
     cap_add:
@@ -71,6 +73,9 @@ services:
     volumes:
       - /srv/photoprism/database:/var/lib/mysql
     restart: unless-stopped
+    labels:
+      - "wud.tag.include=^10\\.11$"
+      - "wud.watch.digest=true"
     cap_drop:
       - ALL
     cap_add:

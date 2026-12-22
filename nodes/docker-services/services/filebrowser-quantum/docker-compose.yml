@@ -37,7 +37,7 @@ services:
       # Shared storage
       - /mnt/nas/Shared:/home/filebrowser/public
     labels:
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+-stable$"
     read_only: true
     cap_drop:
       - ALL

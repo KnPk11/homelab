@@ -21,6 +21,8 @@ services:
     devices:
       - /dev/dri:/dev/dri              # Required for VAAPI/OpenGL hardware accel
     restart: unless-stopped
+    labels:
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
     cap_drop:
       - AUDIT_CONTROL
       - MKNOD

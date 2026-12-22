@@ -35,6 +35,8 @@ services:
     networks:
       - nextcloud_internal
     restart: unless-stopped
+    labels:
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
     cap_drop:
       - AUDIT_CONTROL
       - MKNOD
@@ -63,6 +65,8 @@ services:
     networks:
       - nextcloud_internal
     entrypoint: /cron.sh
+    labels:
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
     deploy:
       resources:
         limits:
@@ -96,7 +100,7 @@ services:
       - nextcloud_internal
     restart: unless-stopped
     labels:
-      - "wud.tag.include=^11\\..\\..*" # Prevent WUD alerts as db needs to be a compatible version
+      - "wud.tag.include=^11\\.\\d+\\.\\d+$" # Prevent WUD alerts as db needs to be a compatible version
     cap_drop:
       - ALL
     cap_add:
@@ -129,6 +133,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    labels:
+      - "wud.tag.include=^8\\.\\d+-bookworm$"
     deploy:
       resources:
         limits:

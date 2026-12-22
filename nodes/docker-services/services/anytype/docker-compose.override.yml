@@ -84,6 +84,9 @@ services:
   # ---------------------------------------------------------------------------
   mongo-1:
     <<: *hardening
+    # Pinned via upstream .env (any-sync-dockercompose bundle)
+    labels:
+      wud.watch: "false"
     # Upstream already binds 127.0.0.1 — keep metrics of success via compose config
     deploy:
       resources:
@@ -95,6 +98,9 @@ services:
 
   redis:
     <<: *hardening
+    # Pinned via upstream .env (any-sync-dockercompose bundle)
+    labels:
+      wud.watch: "false"
     deploy:
       resources:
         limits:

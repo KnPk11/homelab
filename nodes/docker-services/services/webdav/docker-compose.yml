@@ -21,6 +21,8 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    labels:
+      - "wud.tag.include=^v\\d+\\.\\d+\\.\\d+$"
     deploy:
       resources:
         limits:

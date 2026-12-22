@@ -26,6 +26,8 @@ services:
       - uptime-kuma-data:/app/data
     environment:
       - TZ=Europe/London
+    labels:
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
     deploy:
       resources:
         limits:

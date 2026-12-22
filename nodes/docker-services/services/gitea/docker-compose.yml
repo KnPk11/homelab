@@ -26,7 +26,7 @@ services:
     networks:
       - caddy_private
     labels:
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
+      - "wud.tag.include=^1\\.\\d+\\.\\d+$"
     cap_drop:
       - ALL
     cap_add:

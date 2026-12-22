@@ -21,6 +21,8 @@ services:
       - /srv/lychee/sym:/app/public/sym
       - "/mnt/nas/Shared/Content/Space photos:/space-photos:ro"
     restart: unless-stopped
+    labels:
+      - "wud.tag.include=^v\\d+\\.\\d+\\.\\d+$"
     cap_drop:
       - ALL
     cap_add:
