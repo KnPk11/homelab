@@ -50,11 +50,12 @@ cat <<'EOF' > /etc/systemd/system/OliveTin.service.d/override.conf
 User=olivetin
 Group=olivetin
 WorkingDirectory=/var/lib/olivetin
+ExecStart=
+ExecStart=/usr/local/bin/OliveTin -configdir /etc/OliveTin
 EOF
 
 # 7. Validate config before restarting
-su -s /bin/sh olivetin -c '/usr/local/bin/OliveTin -config /etc/OliveTin/config.yaml -checkConfig' || \
-    /usr/local/bin/OliveTin -config /etc/OliveTin/config.yaml -checkConfig
+su -s /bin/sh olivetin -c '/usr/local/bin/OliveTin -configdir /etc/OliveTin -syntaxcheck'
 
 systemctl daemon-reload
 systemctl enable --now OliveTin.service
