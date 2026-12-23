@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   whatsupdocker:
-    image: getwud/wud:8.4.0
+    image: getwud/wud:9.11.0
     container_name: whats-up-docker
     restart: unless-stopped
     ports:
@@ -17,12 +17,14 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - wud_store:/store
+    env_file:
+      - ${WUD_ENV_PATH:-/srv/whats-up-docker/.env}
     environment:
       - WUD_LOG_LEVEL=INFO
       - WUD_SERVER_PORT=3001
       # - WUD_WATCHER_LOCAL_CRON=0 * * * * # Optional: Checks every hour (Default is varies)
     labels:
-      - "wud.tag.include=^8\\.\\d+\\.\\d+$"
+      - "wud.tag.include=^9\\.\\d+\\.\\d+$"
     deploy:
       resources:
         limits:
