@@ -37,6 +37,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 # --- CONFIGURATION ---
 PORT = 9002
 HISTORY_FILE = "/srv/fail2ban-monitor/banned-history.jsonl"
+SCRUB_FILE = "/srv/fail2ban-monitor/scrubbed-ips.json"
 WINDOW = timedelta(hours=24)
 HISTORY_KEEP = timedelta(hours=48)
 INGEST_INTERVAL_SEC = 30
@@ -124,11 +125,86 @@ def locked_history(mode: str):
                     pass
 
 
+def load_scrubbed_unlocked(now: datetime | None = None) -> dict[str, datetime]:
+    """Read scrubbed IP cutoffs (call while holding locked_history)."""
+    if not os.path.exists(SCRUB_FILE):
+        return {}
+    now = now or utcnow()
+    cutoff = now - HISTORY_KEEP
+    try:
+        with open(SCRUB_FILE, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    result: dict[str, datetime] = {}
+    for ip, ts_str in raw.items():
+        dt = parse_cs_timestamp(str(ts_str))
+        if dt is not None and dt >= cutoff:
+            result[ip] = dt
+    return result
+
+
+def save_scrubbed_unlocked(scrubbed: dict[str, datetime]) -> None:
+    """Atomically write scrubbed IP cutoffs (call while holding locked_history)."""
+    os.makedirs(os.path.dirname(SCRUB_FILE), exist_ok=True)
+    tmp_path = SCRUB_FILE + ".tmp"
+    payload = {ip: iso(dt) for ip, dt in sorted(scrubbed.items())}
+    with open(tmp_path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.chmod(tmp_path, 0o644)
+    os.replace(tmp_path, SCRUB_FILE)
+
+
+def is_scrubbed(event: dict, scrubbed: dict[str, datetime]) -> bool:
+    scrub_dt = scrubbed.get(event.get("ip", ""))
+    if scrub_dt is None:
+        return False
+    event_dt = parse_cs_timestamp(str(event.get("ts", "")))
+    return event_dt is None or event_dt <= scrub_dt
+
+
+def scrub_ip(ip: str) -> int:
+    """Remove all history entries for ip and suppress re-ingestion of prior bans."""
+    removed = 0
+    with locked_history("r+") as fh:
+        now = utcnow()
+        scrubbed = load_scrubbed_unlocked(now)
+        scrubbed[ip] = now
+        save_scrubbed_unlocked(scrubbed)
+
+        kept = []
+        for line in fh:
+            raw = line.strip()
+            if not raw:
+                continue
+            try:
+                item = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+            if item.get("ip") == ip:
+                removed += 1
+            else:
+                kept.append(raw + "\n")
+        if removed:
+            fh.seek(0)
+            fh.truncate()
+            fh.writelines(kept)
+            fh.flush()
+            os.fsync(fh.fileno())
+    return removed
+
+
 def append_new_events(events: list[dict]) -> int:
     if not events:
         return 0
     added = 0
     with locked_history("a+") as fh:
+        scrubbed = load_scrubbed_unlocked()
         fh.seek(0)
         existing = set()
         for line in fh:
@@ -140,6 +216,8 @@ def append_new_events(events: list[dict]) -> int:
             except json.JSONDecodeError:
                 continue
         for event in events:
+            if is_scrubbed(event, scrubbed):
+                continue
             key = event_key(event)
             if key in existing:
                 continue
@@ -437,12 +515,20 @@ def run() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fail2Ban & CrowdSec intrusion monitor")
     parser.add_argument("--record", action="store_true", help="Append one ban event and exit")
-    parser.add_argument("--ip", help="IP for --record")
+    parser.add_argument("--scrub", action="store_true", help="Remove an IP from widget history and suppress re-ingestion of past events")
+    parser.add_argument("--ip", help="IP for --record or --scrub")
     parser.add_argument("--jail", default="", help="Jail/scenario for --record")
     parser.add_argument("--source", default="F2B", help="F2B or CS (default F2B)")
     parser.add_argument("--ingest-once", action="store_true", help="Ingest sources into the history file and exit")
     args = parser.parse_args()
 
+    if args.scrub:
+        if not args.ip:
+            print("--scrub requires --ip", file=sys.stderr)
+            sys.exit(2)
+        removed = scrub_ip(args.ip)
+        print(f"Scrubbed {args.ip} from widget history ({removed} record(s) removed).")
+        return
     if args.record:
         if not args.ip:
             print("--record requires --ip", file=sys.stderr)

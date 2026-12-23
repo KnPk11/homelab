@@ -22,6 +22,7 @@ Per-service guides cover `/srv/...` secrets, templates in the clone, and deploy/
 *   [Caddy Reverse Proxy](services/caddy/deployment.md) — `/srv/caddy/`
 *   [CrowdSec IPS](services/crowdsec/deployment.md) — `/srv/crowdsec/`
 *   [Fail2Ban Monitor](services/fail2ban-monitor/deployment.md) — `/srv/fail2ban-monitor/`
+*   [OliveTin Unban Console](services/olivetin/deployment.md) — `/etc/OliveTin/` (`127.0.0.1:1337`)
 *   [Web-compromise watch](services/web-compromise-watch/deployment.md) — Caddy uid shells → Homelab Watch
 *   [SSH doorbell](../../shared/observability/ssh-doorbell/deployment.md) — PAM successful SSH → Homelab Watch
 

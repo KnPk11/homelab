@@ -729,4 +729,17 @@ board.{$DOMAIN_NAME} {
     reverse_proxy 192.168.50.85:8096
 }
 
+olivetin.{$DOMAIN_NAME} {
+    import common-headers
+    import common-robots
+    import access_policy_lan
+    import common-logging-plaintext olivetin
+    import common-logging olivetin
+    import honeypots-and-traps
+
+    reverse_proxy 127.0.0.1:1337 {
+        flush_interval -1
+    }
+}
+
 import Caddyfile.experimental*

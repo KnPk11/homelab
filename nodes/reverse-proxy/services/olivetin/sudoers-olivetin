@@ -1,0 +1,2 @@
+# Least-privilege sudoers rules for OliveTin on reverse-proxy
+olivetin ALL=(root) NOPASSWD: /usr/local/bin/unban-ip.sh *, /usr/local/bin/list-banned.sh

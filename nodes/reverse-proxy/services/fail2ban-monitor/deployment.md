@@ -12,8 +12,9 @@ Templates and the deploy script stay in the repo. Network topology (ignoreip sub
 | `.../fail2ban-monitor/fail2ban_bans.py` | Ban dashboard script |
 | `/srv/fail2ban-monitor/fail2ban_bans.py` | Symlink → tracked script in clone |
 | `/srv/fail2ban-monitor/banned-history.jsonl` | Append-only rolling ban log (runtime, not in git) |
+| `/srv/fail2ban-monitor/scrubbed-ips.json` | Tombstones for manually unbanned/scrubbed IPs (runtime, 48h TTL) |
 
-The widget reads **only** `banned-history.jsonl` over a rolling 24h window. Fail2Ban `actionban` appends immediately; a background thread also ingests CrowdSec via `cscli alerts list --limit 0` so CrowdSec's default 50-row cap and nightly `process-logs.sh` truncation cannot shrink the history.
+The widget reads **only** `banned-history.jsonl` over a rolling 24h window. Fail2Ban `actionban` appends immediately; a background thread also ingests CrowdSec via `cscli alerts list --limit 0` so CrowdSec's default 50-row cap and nightly `process-logs.sh` truncation cannot shrink the history. Passing `--scrub --ip <IP>` removes that IP from `banned-history.jsonl` and records a timestamp in `scrubbed-ips.json` so existing Fail2Ban/CrowdSec log lines cannot re-ingest it.
 
 ### Deployment Strategy
 

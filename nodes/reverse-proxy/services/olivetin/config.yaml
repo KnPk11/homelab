@@ -1,0 +1,44 @@
+# OliveTin configuration for reverse-proxy (LAN/VPN-only via Caddy)
+# Bind loopback only — access is enforced by Caddy (access_policy_lan).
+listenAddressSingleHTTPFrontend: 127.0.0.1:1337
+logLevel: "INFO"
+
+pageTitle: "Homelab Unban Console"
+
+# Access is restricted at the reverse proxy (LAN / WireGuard / Tailscale only).
+authRequireGuestsToLogin: false
+
+defaultPolicy:
+  showDiagnostics: false
+  showLogList: true
+
+defaultPermissions:
+  view: true
+  exec: true
+  logs: true
+  kill: false
+
+actions:
+  - title: List Banned IPs
+    id: list_banned_ips
+    icon: "&#128269;"
+    onclick: execution-dialog
+    timeout: 30
+    exec:
+      - /usr/bin/sudo
+      - /usr/local/bin/list-banned.sh
+
+  - title: Unban & Scrub IP
+    id: unban_scrub_ip
+    icon: "&#128275;"
+    onclick: execution-dialog
+    timeout: 30
+    exec:
+      - /usr/bin/sudo
+      - /usr/local/bin/unban-ip.sh
+      - "{{ ip_address }}"
+    arguments:
+      - name: ip_address
+        title: IP Address (IPv4 or IPv6)
+        description: Unbans from CrowdSec and Fail2Ban and removes from the public banned-IPs widget.
+        type: 'regex:^[0-9a-fA-F:.]+$'
