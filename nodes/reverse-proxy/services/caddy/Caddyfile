@@ -458,10 +458,6 @@ wud.{$DOMAIN_NAME} {
     import honeypots-and-traps
 
     handle {
-        basic_auth {
-            k {$WUD_HASH}
-        }
-
         reverse_proxy 192.168.50.95:3001
     }
 }
