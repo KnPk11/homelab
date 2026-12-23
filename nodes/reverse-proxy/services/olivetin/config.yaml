@@ -1,22 +1,45 @@
-# OliveTin configuration for reverse-proxy (LAN/VPN-only via Caddy)
-# Bind loopback only — access is enforced by Caddy (access_policy_lan).
+# OliveTin configuration template for reverse-proxy (LAN/VPN-only via Caddy)
+# Rendered into /etc/OliveTin/config.yaml by deploy-olivetin.sh using envsubst
+# with secrets from /srv/olivetin/olivetin.env.
+#
+# Bind loopback only — network access is enforced by Caddy (access_policy_lan).
 listenAddressSingleHTTPFrontend: 127.0.0.1:1337
 logLevel: "INFO"
 
 pageTitle: "Homelab Unban Console"
 
-# Access is restricted at the reverse proxy (LAN / WireGuard / Tailscale only).
-authRequireGuestsToLogin: false
+# Require local login even over LAN/VPN (defence-in-depth against untrusted LAN devices).
+authRequireGuestsToLogin: true
+
+authLocalUsers:
+  enabled: true
+  users:
+    - username: '${OLIVETIN_ADMIN_USER}'
+      usergroup: admins
+      password: '${OLIVETIN_ADMIN_PASSWORD_HASH}'
 
 defaultPolicy:
   showDiagnostics: false
-  showLogList: true
+  showLogList: false
 
 defaultPermissions:
-  view: true
-  exec: true
-  logs: true
+  view: false
+  exec: false
+  logs: false
   kill: false
+
+accessControlLists:
+  - name: admin_acl
+    matchUsergroups: ["admins"]
+    addToEveryAction: true
+    policy:
+      showDiagnostics: false
+      showLogList: true
+    permissions:
+      view: true
+      exec: true
+      logs: true
+      kill: false
 
 actions:
   - title: List Banned IPs

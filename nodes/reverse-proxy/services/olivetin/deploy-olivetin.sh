@@ -3,8 +3,9 @@
 # deploy-olivetin.sh
 #
 # Install/update OliveTin bare-metal on reverse-proxy as an unprivileged
-# system user (`olivetin`), deploy least-privilege sudoers and unban scripts,
-# link tracked config.yaml, and restart OliveTin.service.
+# system user (`olivetin`), render config.yaml with local auth credentials from
+# /srv/olivetin/olivetin.env, deploy least-privilege sudoers and unban scripts,
+# validate config syntax, and restart OliveTin.service.
 #
 # Usage:
 #   sudo ./deploy-olivetin.sh
@@ -13,8 +14,38 @@ set -euo pipefail
 
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 OLIVETIN_VERSION="${OLIVETIN_VERSION:-3000.24.3}"
+ENV_FILE="/srv/olivetin/olivetin.env"
 
-# 1. Install OliveTin .deb if binary is missing
+if [[ $EUID -ne 0 ]]; then
+    echo "Error: run as root (use sudo)." >&2
+    exit 1
+fi
+
+if [[ ! -f "$ENV_FILE" ]]; then
+    echo "Error: $ENV_FILE does not exist." >&2
+    echo "Run the interactive password setup script first:" >&2
+    echo "  sudo $SCRIPT_DIR/set-olivetin-password.sh" >&2
+    exit 1
+fi
+
+# 1. Source secrets (username + Argon2id password hash)
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+
+if [[ -z "${OLIVETIN_ADMIN_USER:-}" || -z "${OLIVETIN_ADMIN_PASSWORD_HASH:-}" ]]; then
+    echo "Error: OLIVETIN_ADMIN_USER and OLIVETIN_ADMIN_PASSWORD_HASH must be set in $ENV_FILE." >&2
+    exit 1
+fi
+if [[ "$OLIVETIN_ADMIN_PASSWORD_HASH" != \$argon2id\$* ]]; then
+    echo "Error: OLIVETIN_ADMIN_PASSWORD_HASH does not look like an Argon2id hash (did you single-quote it in $ENV_FILE?)." >&2
+    exit 1
+fi
+
+export OLIVETIN_ADMIN_USER OLIVETIN_ADMIN_PASSWORD_HASH
+
+# 2. Install OliveTin .deb if binary is missing
 if [[ ! -x /usr/local/bin/OliveTin ]]; then
     echo "Installing OliveTin ${OLIVETIN_VERSION}..."
     TMP_DEB="$(mktemp /tmp/OliveTin_XXXXXX.deb)"
@@ -24,26 +55,32 @@ if [[ ! -x /usr/local/bin/OliveTin ]]; then
     dpkg -i "$TMP_DEB"
 fi
 
-# 2. Create dedicated unprivileged system user if absent
+# 3. Create dedicated unprivileged system user if absent
 if ! id -u olivetin >/dev/null 2>&1; then
     useradd --system --no-create-home --shell /usr/sbin/nologin olivetin
 fi
 
-# 3. Install root-owned unban & list scripts (copied, not writable by olivetin)
+# 4. Install root-owned unban & list scripts (not writable by olivetin)
 install -o root -g root -m 0755 "$SCRIPT_DIR/unban-ip.sh" /usr/local/bin/unban-ip.sh
 install -o root -g root -m 0755 "$SCRIPT_DIR/list-banned.sh" /usr/local/bin/list-banned.sh
 
-# 4. Install and validate least-privilege sudoers drop-in
+# 5. Install and validate least-privilege sudoers drop-in
 install -o root -g root -m 0440 "$SCRIPT_DIR/sudoers-olivetin" /etc/sudoers.d/olivetin-unban
 visudo -cf /etc/sudoers.d/olivetin-unban
 
-# 5. Deploy OliveTin config (owned by root, readable by olivetin)
-mkdir -p /etc/OliveTin /var/lib/olivetin
-install -o root -g olivetin -m 0640 "$SCRIPT_DIR/config.yaml" /etc/OliveTin/config.yaml
+# 6. Render OliveTin config (owned by root, readable only by root + olivetin)
+mkdir -p /etc/OliveTin /var/lib/olivetin /srv/olivetin
+TMP_CFG="$(mktemp /etc/OliveTin/config.yaml.XXXXXX)"
+trap 'rm -f "$TMP_CFG"' EXIT
+envsubst '${OLIVETIN_ADMIN_USER} ${OLIVETIN_ADMIN_PASSWORD_HASH}' < "$SCRIPT_DIR/config.yaml" > "$TMP_CFG"
+chown root:olivetin "$TMP_CFG"
+chmod 0640 "$TMP_CFG"
+mv "$TMP_CFG" /etc/OliveTin/config.yaml
+
 chown olivetin:olivetin /var/lib/olivetin
 chmod 0750 /var/lib/olivetin
 
-# 6. Harden systemd unit via drop-in so OliveTin never runs as root
+# 7. Harden systemd unit via drop-in so OliveTin never runs as root
 mkdir -p /etc/systemd/system/OliveTin.service.d
 cat <<'EOF' > /etc/systemd/system/OliveTin.service.d/override.conf
 [Service]
@@ -54,11 +91,11 @@ ExecStart=
 ExecStart=/usr/local/bin/OliveTin -configdir /etc/OliveTin
 EOF
 
-# 7. Validate config before restarting
+# 8. Validate config before restarting
 su -s /bin/sh olivetin -c '/usr/local/bin/OliveTin -configdir /etc/OliveTin -syntaxcheck'
 
 systemctl daemon-reload
 systemctl enable --now OliveTin.service
 systemctl restart OliveTin.service
 
-echo "OliveTin deployment complete."
+echo "OliveTin deployment complete (local authentication enabled for '${OLIVETIN_ADMIN_USER}')."
