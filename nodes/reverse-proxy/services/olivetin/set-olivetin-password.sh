@@ -43,10 +43,13 @@ fi
 
 # Generate Argon2id hash without exposing plaintext in argv:
 # Prefer OliveTin's local /api/PasswordHash, fall back to `argon2` CLI.
+# Note: use `python3 -c` (never a heredoc) so stdin stays attached to the pipe.
 HASH=""
-if HASH="$(printf '%s' "$PASS1" | /usr/bin/python3 - <<'PY' 2>/dev/null
+if HASH="$(printf '%s' "$PASS1" | /usr/bin/python3 -c '
 import json, sys, urllib.request
 pw = sys.stdin.read()
+if not pw:
+    sys.exit(1)
 req = urllib.request.Request(
     "http://127.0.0.1:1337/api/PasswordHash",
     data=json.dumps({"password": pw}).encode("utf-8"),
@@ -59,8 +62,7 @@ with urllib.request.urlopen(req, timeout=5) as resp:
     if not h.startswith("$argon2id$"):
         sys.exit(1)
     print(h)
-PY
-)"; then
+' 2>/dev/null)"; then
     :
 elif command -v argon2 >/dev/null 2>&1; then
     SALT="$(openssl rand -hex 16)"

@@ -69,13 +69,18 @@ install -o root -g root -m 0440 "$SCRIPT_DIR/sudoers-olivetin" /etc/sudoers.d/ol
 visudo -cf /etc/sudoers.d/olivetin-unban
 
 # 6. Render OliveTin config (owned by root, readable only by root + olivetin)
-mkdir -p /etc/OliveTin /var/lib/olivetin /srv/olivetin
+mkdir -p /etc/OliveTin /etc/OliveTin/custom-webui /var/lib/olivetin /srv/olivetin
 TMP_CFG="$(mktemp /etc/OliveTin/config.yaml.XXXXXX)"
 trap 'rm -f "$TMP_CFG"' EXIT
 envsubst '${OLIVETIN_ADMIN_USER} ${OLIVETIN_ADMIN_PASSWORD_HASH}' < "$SCRIPT_DIR/config.yaml" > "$TMP_CFG"
 chown root:olivetin "$TMP_CFG"
 chmod 0640 "$TMP_CFG"
 mv "$TMP_CFG" /etc/OliveTin/config.yaml
+
+# Allow OliveTin to persist sessions without making /etc/OliveTin writable
+touch /etc/OliveTin/sessions.yaml
+chown olivetin:olivetin /etc/OliveTin/sessions.yaml
+chmod 0600 /etc/OliveTin/sessions.yaml
 
 chown olivetin:olivetin /var/lib/olivetin
 chmod 0750 /var/lib/olivetin
