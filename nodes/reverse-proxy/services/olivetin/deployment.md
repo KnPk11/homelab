@@ -1,6 +1,6 @@
 # OliveTin Deployment Notes
 
-Lightweight bare-metal web console on **`reverse-proxy`** (`127.0.0.1:1337`, proxied by Caddy at `https://olivetin.<domain>` behind `access_policy_lan`) for quickly viewing banned IPs, unbanning them across CrowdSec and Fail2Ban, and scrubbing them from the public `banned.<domain>` widget.
+Lightweight bare-metal web console on **`reverse-proxy`** (`127.0.0.1:1337`, proxied by Caddy at `https://ctrl.<domain>` behind `access_policy_lan`) for quickly viewing banned IPs, unbanning them across CrowdSec and Fail2Ban, and scrubbing them from the public `banned.<domain>` widget.
 
 ### Layout
 
