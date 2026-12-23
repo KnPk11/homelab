@@ -681,6 +681,16 @@ sys-stats.{$DOMAIN_NAME} {
     reverse_proxy 192.168.50.85:10482
 }
 
+homelab-dash.{$DOMAIN_NAME} {
+    import common-headers
+    import common-robots
+    import access_policy_lan
+    import common-logging-plaintext pages
+    import common-logging pages
+
+    reverse_proxy 192.168.50.85:8088
+}
+
 storycards.{$DOMAIN_NAME} {
     import common-headers
     import common-robots
