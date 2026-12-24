@@ -636,8 +636,12 @@ syncthing.{$DOMAIN_NAME} {
     import common-logging syncthing
     import honeypots-and-traps
 
-    reverse_proxy 192.168.50.105:8384 {
+    reverse_proxy https://192.168.50.105:8384 {
         header_up Host 127.0.0.1
+        transport http {
+            tls_trust_pool file /srv/caddy/syncthing-upstream.pem
+            tls_server_name ai-tools
+        }
     }
 }
 

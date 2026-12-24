@@ -12,6 +12,7 @@ Network topology (backend node IPs and trusted LAN CIDRs) is **hardcoded in the 
 | `.../caddy/Caddyfile.env.example` | Secrets template only |
 | `/srv/caddy/caddy.env` | Real secrets (not in clone) |
 | `/srv/caddy/Caddyfile.experimental` | Local/experimental sites (not in clone) |
+| `/srv/caddy/syncthing-upstream.pem` | Trusted public certificate for the Syncthing GUI upstream |
 | `/srv/caddy/Caddyfile` | Symlink → tracked Caddyfile |
 
 ### Secrets (`/srv/caddy/caddy.env`)
@@ -24,6 +25,21 @@ Network topology (backend node IPs and trusted LAN CIDRs) is **hardcoded in the 
 | `IPV6_PREFIX` | Trusted IPv6 prefix in private-only matchers |
 
 Authentication for `media.{$DOMAIN_NAME}` is handled natively by Copyparty (`owner` and `pub` accounts with `scrypt` hashes and persistent cookies); anonymous `g: *` playback for media extensions remains open with missing files normalised to `404`.
+
+### Syncthing upstream TLS
+
+Caddy connects to the Syncthing GUI on `ai-tools` over HTTPS and verifies the `ai-tools` hostname. Before validating or starting Caddy, copy the public GUI certificate from `/var/lib/syncthing/.local/state/syncthing/https-cert.pem` on `ai-tools` to an administrator-controlled location on `reverse-proxy`. Keep the GUI private key on `ai-tools`.
+
+Install the copied certificate on `reverse-proxy` and test the connection using that certificate for verification.
+
+```bash
+sudo install -o root -g root -m 0644 [COPIED-CERTIFICATE-PATH] /srv/caddy/syncthing-upstream.pem
+curl --fail --show-error --silent --output /dev/null \
+    --cacert /srv/caddy/syncthing-upstream.pem \
+    --resolve ai-tools:8384:192.168.50.105 https://ai-tools:8384/
+```
+
+Refresh Caddy's copy if Syncthing renews or regenerates its GUI certificate. Repeat the connection check and reload Caddy to load the new certificate.
 
 ### Deployment Strategy
 
@@ -49,11 +65,12 @@ Authentication for `media.{$DOMAIN_NAME}` is handled natively by Copyparty (`own
    EnvironmentFile=/srv/caddy/caddy.env
    EOF
    ```
-4. **Symlink tracked Caddyfile only**:
+4. **Install the [Syncthing upstream certificate](#syncthing-upstream-tls)** before loading the tracked Caddyfile.
+5. **Symlink tracked Caddyfile only**:
    ```bash
    sudo ln -sfn /opt/homelab-repo/nodes/reverse-proxy/services/caddy/Caddyfile /srv/caddy/Caddyfile
    ```
-5. **Apply**:
+6. **Apply**:
    ```bash
    sudo systemctl daemon-reload
    sudo systemctl restart caddy
