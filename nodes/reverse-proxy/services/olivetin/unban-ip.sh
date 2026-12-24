@@ -19,12 +19,13 @@ if [[ ! "$IP" =~ ^[0-9a-fA-F:.]+$ ]]; then
     exit 2
 fi
 
+# NOTE: Do NOT run `cscli alerts delete` here — deleting the alert row
+# cascade-purges the expired decision from CrowdSec's DB before bouncers poll
+# /v1/decisions/stream, leaving the IP stuck in ipset and MikroTik.
+# `fail2ban_bans.py --scrub` already prevents the alert from reappearing on the
+# public banned-IPs widget.
 echo "=== CrowdSec Decisions ==="
 cscli decisions delete --ip "$IP" || true
-
-echo ""
-echo "=== CrowdSec Alerts ==="
-cscli alerts delete --ip "$IP" || true
 
 echo ""
 echo "=== Fail2Ban ==="
@@ -36,4 +37,4 @@ echo "=== Banned IPs Widget ==="
 
 echo ""
 echo "Done: $IP has been unbanned and scrubbed from the widget."
-echo "(Firewall and MikroTik bouncers sync deletions automatically within a few seconds.)"
+echo "(Firewall and MikroTik bouncers clear the IP automatically within ~10–15 seconds.)"

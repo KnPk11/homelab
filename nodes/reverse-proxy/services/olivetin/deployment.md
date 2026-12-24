@@ -11,7 +11,7 @@ Secrets (admin username and Argon2id password hash) live outside Git under **`/s
 | `.../olivetin/config.yaml` | Tracked OliveTin template (binds `127.0.0.1:1337`, local auth + `exec:` + `regex:` IP validation) |
 | `.../olivetin/olivetin.env` | SOPS `age`-encrypted admin credentials (Master Admin + `reverse-proxy` node key) |
 | `.../olivetin/olivetin.env.example` | Credentials template (`OLIVETIN_ADMIN_USER`, `OLIVETIN_ADMIN_PASSWORD_HASH`) |
-| `.../olivetin/unban-ip.sh` | Unbans IP from CrowdSec (decisions + alerts), Fail2Ban, and scrubs `fail2ban-monitor` |
+| `.../olivetin/unban-ip.sh` | Unbans IP from CrowdSec decisions and Fail2Ban, and scrubs `fail2ban-monitor` |
 | `.../olivetin/list-banned.sh` | Displays current 24h widget IPs, CrowdSec decisions, and Fail2Ban active bans |
 | `.../olivetin/sudoers-olivetin` | Narrow `NOPASSWD` sudoers rule for `/usr/local/bin/unban-ip.sh` and `list-banned.sh` |
 | `.../olivetin/set-olivetin-password.sh` | Interactive Argon2id password setup/rotation script (writes `/srv/olivetin/olivetin.env` + deploys) |

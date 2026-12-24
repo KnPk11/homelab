@@ -21,7 +21,7 @@ OliveTin exposes two predefined actions backed by root-owned scripts under `/usr
 | Action | Purpose |
 | :--- | :--- |
 | **List Banned IPs** | Displays IPs currently visible on the rolling 24-hour public widget, active CrowdSec decisions, and active Fail2Ban bans. |
-| **Unban & Scrub IP** | Validates the submitted IPv4/IPv6 address, deletes CrowdSec active decisions and alert history (firewall and router bouncers sync automatically), unbans across all Fail2Ban jails, and invokes `fail2ban_bans.py --scrub` so existing log entries cannot re-populate the public widget. |
+| **Unban & Scrub IP** | Validates the submitted IPv4/IPv6 address, deletes active CrowdSec decisions (leaving alert rows intact so firewall and router bouncers receive stream deletions cleanly), unbans across all Fail2Ban jails, and invokes `fail2ban_bans.py --scrub` so existing alerts and log entries cannot re-populate the public widget. |
 
 ## 4. Storage, Secrets & Persistence
 
