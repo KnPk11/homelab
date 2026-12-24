@@ -2,7 +2,9 @@ version: '3.8'
 
 services:  
   influxdb:
-    image: influxdb:latest
+    image: influxdb:2.10.3
+    labels:
+      - "wud.tag.include=^2[.][0-9]+[.][0-9]+$"
     container_name: influxdb
     restart: unless-stopped
     ports:

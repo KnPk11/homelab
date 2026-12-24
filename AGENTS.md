@@ -38,6 +38,12 @@ This repository (`github.com:KnPk11/homelab.git`) is live across the homelab fle
 - **SSH Access**: Prefer dedicated service users where configured (`svc_ai` / `svc_backup` on MikroTik; root or node-specific users on LXCs/VMs per [`shared/ssh/config`](./shared/ssh/config)).
 - **God Mode key (`~/.ssh/id_ed25519_ai`)**: Passphrase-protected identity for **privileged** AI/admin SSH across the homelab (MikroTik, LXCs, VMs — not router-only). On ai-tools: unlock with `ai-key-unlock` (default 1h TTL), check `ai-key-status`, unload with `ai-key-lock`. Before SSH that needs this key, `source ~/.ssh/ai-key-agent.sh`. See [`nodes/ai-tools/services/ai-ssh-key/deployment.md`](./nodes/ai-tools/services/ai-ssh-key/deployment.md) and [`docs/05_AI_Tools/security.md`](./docs/05_AI_Tools/security.md).
 
+### 5. Docker Image Versions
+
+Pin homelab-managed images to explicit release tags or digests. When replacing a floating tag, verify the installed digest against the registry and preserve the image variant. Review upgrades separately. For WUD-monitored containers, match the upstream release format and exclude unrelated variants.
+
+Keep Anytype's upstream checkout and version selections intact. Reserve its Compose override for necessary local settings and hardening.
+
 ## 🎨 Standards & Conventions
 All documentation must adhere to the formatting and linguistic rules defined in:
 👉 **[Homelab Documentation Style Guide](./docs/style-guide.md)**

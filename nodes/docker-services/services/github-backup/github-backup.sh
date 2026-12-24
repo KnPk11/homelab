@@ -9,7 +9,7 @@ BACKUP_ROOT="/mnt/nas/Apps/github_backups"
 CONF_FILE="/srv/github-backup/conf.yml"
 ENV_FILE="/srv/github-backup/.env"
 LOG_TAG="github-backup"
-IMAGE_NAME="buddyspencer/gickup:latest"
+IMAGE_NAME="buddyspencer/gickup:ubuntu-0.10.47"
 
 logger -t "$LOG_TAG" "Starting GitHub backup to $BACKUP_ROOT..."
 echo "[$(date -u +'%Y-%m-%d %H:%M:%SZ')] Starting GitHub backup to $BACKUP_ROOT..."

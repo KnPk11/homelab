@@ -2,7 +2,9 @@ version: '3.8'
 
 services:
   mediamtx:
-    image: bluenviron/mediamtx:latest-ffmpeg
+    image: bluenviron/mediamtx:1.23.0-ffmpeg
+    labels:
+      - "wud.tag.include=^[0-9]+[.][0-9]+[.][0-9]+-ffmpeg$"
     container_name: mediamtx
     user: 1000:1000
     env_file:
