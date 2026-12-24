@@ -67,6 +67,16 @@ sudo systemctl enable --now fail2ban-monitor
 >
 > **CrowdSec/Fail2Ban logs empty after midnight**: `process-logs.sh` truncates `/var/log/fail2ban.log` and `/var/log/crowdsec.log` nightly. That is expected and is why the widget uses the JSONL history file instead of those logs.
 
+### Manual Scrubbing
+
+To remove a specific IP (e.g. an accidental self-lockout) from the widget without modifying system audit logs, run:
+
+```bash
+sudo /usr/bin/python3 /srv/fail2ban-monitor/fail2ban_bans.py --scrub --ip [IP]
+```
+
+This atomically removes matching entries from `/srv/fail2ban-monitor/banned-history.jsonl` and records a 48-hour cutoff timestamp in `/srv/fail2ban-monitor/scrubbed-ips.json` so periodic log ingestion and startup backfill cannot re-add past ban events for that IP (any new bans occurring after the scrub timestamp are still recorded normally).
+
 ## 4. Security
 
 - **Isolation**: Best to keep separate from Caddy. Do not run these kinds of scripts inside dedicated containers as it increases the likelihood of compromise, especially for an important service and considering the simplicity of the custom app.

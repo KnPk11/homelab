@@ -15,31 +15,54 @@ set -euo pipefail
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 OLIVETIN_VERSION="${OLIVETIN_VERSION:-3000.24.3}"
 ENV_FILE="/srv/olivetin/olivetin.env"
+SOPS_ENV_FILE="$SCRIPT_DIR/olivetin.env"
 
 if [[ $EUID -ne 0 ]]; then
     echo "Error: run as root (use sudo)." >&2
     exit 1
 fi
 
+# Auto-decrypt SOPS-encrypted olivetin.env on fresh rebuilds if runtime file is absent
 if [[ ! -f "$ENV_FILE" ]]; then
-    echo "Error: $ENV_FILE does not exist." >&2
-    echo "Run the interactive password setup script first:" >&2
-    echo "  sudo $SCRIPT_DIR/set-olivetin-password.sh" >&2
-    exit 1
+    if [[ -f "$SOPS_ENV_FILE" ]] && command -v sops >/dev/null 2>&1; then
+        echo "Decrypting $SOPS_ENV_FILE -> $ENV_FILE via SOPS..."
+        mkdir -p /srv/olivetin
+        umask 077
+        sops -d "$SOPS_ENV_FILE" > "$ENV_FILE"
+        chmod 600 "$ENV_FILE"
+        chown root:root "$ENV_FILE"
+    else
+        echo "Error: $ENV_FILE does not exist." >&2
+        echo "Decrypt $SOPS_ENV_FILE with sops or run the interactive password setup script:" >&2
+        echo "  sudo $SCRIPT_DIR/set-olivetin-password.sh" >&2
+        exit 1
+    fi
 fi
 
-# 1. Source secrets (username + Argon2id password hash)
-set -a
-# shellcheck disable=SC1090
-source "$ENV_FILE"
-set +a
+# 1. Parse secrets safely without shell expansion (handles both quoted and unquoted $argon2id$ hashes)
+OLIVETIN_ADMIN_USER=""
+OLIVETIN_ADMIN_PASSWORD_HASH=""
+while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+    key="${line%%=*}"
+    val="${line#*=}"
+    if [[ "$val" =~ ^\'(.*)\'$ ]]; then
+        val="${BASH_REMATCH[1]}"
+    elif [[ "$val" =~ ^\"(.*)\"$ ]]; then
+        val="${BASH_REMATCH[1]}"
+    fi
+    case "$key" in
+        OLIVETIN_ADMIN_USER) OLIVETIN_ADMIN_USER="$val" ;;
+        OLIVETIN_ADMIN_PASSWORD_HASH) OLIVETIN_ADMIN_PASSWORD_HASH="$val" ;;
+    esac
+done < "$ENV_FILE"
 
-if [[ -z "${OLIVETIN_ADMIN_USER:-}" || -z "${OLIVETIN_ADMIN_PASSWORD_HASH:-}" ]]; then
+if [[ -z "$OLIVETIN_ADMIN_USER" || -z "$OLIVETIN_ADMIN_PASSWORD_HASH" ]]; then
     echo "Error: OLIVETIN_ADMIN_USER and OLIVETIN_ADMIN_PASSWORD_HASH must be set in $ENV_FILE." >&2
     exit 1
 fi
 if [[ "$OLIVETIN_ADMIN_PASSWORD_HASH" != \$argon2id\$* ]]; then
-    echo "Error: OLIVETIN_ADMIN_PASSWORD_HASH does not look like an Argon2id hash (did you single-quote it in $ENV_FILE?)." >&2
+    echo "Error: OLIVETIN_ADMIN_PASSWORD_HASH does not look like an Argon2id hash." >&2
     exit 1
 fi
 

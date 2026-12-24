@@ -5,7 +5,7 @@ This document serves as the primary instruction set for all AI agents (Antigravi
 ## 🚀 Repository Model: GitOps & Documentation
 This repository (`github.com:KnPk11/homelab.git`) is live across the homelab fleet via on-demand GitOps (`sync-nodes` → `auto-pull-repo.sh`).
 
-1. **Sanitised Documentation (`docs/`)**: All files in `docs/` MUST be sanitised (public domains, public IPs, secrets, host secrets paths) according to the [Style Guide](./docs/style-guide.md).
+1. **Sanitised Documentation (`docs/`)**: All files in `docs/` MUST be sanitised (public domains, public IPs, secrets, host secrets paths) according to the [Style Guide](./docs/style-guide.md). Standalone applications/web services get high-level sanitised docs in `docs/02_Services/<service>/` (avoiding duplicated low-level deploy snippets to prevent drift; see `docs/02_Services/gitea/setup.md`), whereas small host-specific ops/automation scripts are documented only in `nodes/<host>/services/<service>/deployment.md`.
 2. **Infrastructure as Intent (`nodes/` & `shared/`)**: Operational scripts, Compose stacks, systemd units, and concrete node runbooks live in `nodes/` and `shared/`. Do not edit tracked files directly on target nodes; commit on `ai-tools`, push to `main`, and sync via `sync-nodes`.
 3. **Git History**: Use normal Git commits for versioning. Do NOT create duplicate `_v1`/`_v2` script or config copies alongside active files.
 

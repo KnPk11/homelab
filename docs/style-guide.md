@@ -98,7 +98,13 @@ Prefer keeping extended testing and verification notes to ensure configurations 
   - *Examples*: `utilise` (not utilize), `organise` (not organize), `colour` (not color), `centre` (not center).
 
 ## 10. Service Documentation
-- **File Separation**: Keep `setup.md` and `security.md` as separate files for each service.
+- **Placement Decision Rule (`docs/02_Services/` vs `nodes/`)**:
+  - **Standalone applications & web services** (services with a UI, API, authentication model, or cross-host architecture — e.g. Gitea, CrowdSec, OliveTin, Vaultwarden) MUST have **both**:
+    1. `docs/02_Services/<service>/setup.md` (and optional `security.md`): sanitised, high-level architecture, network/auth model, and storage/backup policy. Avoid duplicating low-level config files or deploy commands that live in `nodes/` so documentation does not drift (see `docs/02_Services/gitea/setup.md` as the reference example).
+    2. `nodes/<host>/services/<service>/deployment.md`: concrete, host-specific disaster-recovery runbook (real RFC 1918 IPs, `/srv/<service>/` secrets, deploy command, verification).
+  - **Small host-specific ops/automation glue** (cron/timer scripts, alert relays, DDNS updaters, log processors — e.g. `namecheap-ddns`, `homelab-watch`, `web-compromise-watch`) belong **only** under `nodes/<host>/services/<service>/deployment.md` — do not create a `docs/02_Services/` directory for them.
+  - **Directory Name Alignment**: Use the same lowercase `kebab-case` directory name under `docs/02_Services/` and `nodes/<host>/services/` whenever practical.
+- **File Separation**: Keep `setup.md` and `security.md` as separate files for each service when the security model warrants dedicated detail.
 - **Required Sections**: Every service setup guide MUST include a `## 1. Description` section immediately after the Tags callout to provide a concise overview of the service's functionality.
 - **Exception**: If the security section is very small and simple, it may be included within the `setup.md` file to avoid unnecessary file clutter.
 
