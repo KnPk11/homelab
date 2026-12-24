@@ -106,6 +106,16 @@ Shared fleet daemons deployed on `scratch-pc` via central rollout scripts. Becau
 * Managed via [`scripts/ufw.sh`](scripts/ufw.sh).
 * Reverse proxy routes through LAN Caddy (`reverse-proxy`, `192.168.50.101`).
 
+### Dormant K3s worker
+
+`scratch-pc` keeps its K3s agent disabled until worker capacity is needed. The [cluster runbook](../k8s/deployment.md#2-cluster-topology--compute-workers) covers joining the node. Outbound TCP `6443` to the control plane is covered by the default outbound policy.
+
+The firewall script permits Flannel VXLAN (`8472/udp`) and kubelet metrics (`10250/tcp`) from the configured cluster peers (`k8s` and `lab-vm`). It blocks other sources before the broad LAN allows and blocks inbound access to the Kubernetes API port on this worker.
+
+If the node rejoins and UFW drops pod-to-pod forwards, confirm the cluster pod CIDR before restoring a routed allow scoped to that CIDR on both ends. The former StoryCards NodePort `30363` has been retired. StoryCards runs directly on this host behind Caddy.
+
+Review any host-local rules before applying `ufw.sh`, which resets the firewall.
+
 ---
 
 ## 6. Storage & Automated Backups to OpenMediaVault (PBS Protected)
