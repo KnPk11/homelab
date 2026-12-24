@@ -112,9 +112,9 @@ Shared fleet daemons deployed on `scratch-pc` via central rollout scripts. Becau
 
 The firewall script permits Flannel VXLAN (`8472/udp`) and kubelet metrics (`10250/tcp`) from the configured cluster peers (`k8s` and `lab-vm`). It blocks other sources before the broad LAN allows and blocks inbound access to the Kubernetes API port on this worker.
 
-If the node rejoins and UFW drops pod-to-pod forwards, confirm the cluster pod CIDR before restoring a routed allow scoped to that CIDR on both ends. The former StoryCards NodePort `30363` has been retired. StoryCards runs directly on this host behind Caddy.
+The script preserves the existing routed allowance between addresses in the K3s pod CIDR (`10.42.0.0/16`). The former StoryCards NodePort `30363` has been retired. StoryCards runs directly on this host behind Caddy.
 
-Review any host-local rules before applying `ufw.sh`, which resets the firewall.
+Run `sudo ./scripts/ufw.sh` from the node directory to apply the tracked firewall rules. On an active firewall, the script keeps the current default policies. It preserves unrelated host-local firewall rules and replaces the old broad Kubernetes allows with the peer rules. A fresh firewall starts with deny defaults for incoming and routed traffic, with the trusted LANs and K3s pod routing allowed explicitly.
 
 ---
 
