@@ -1,6 +1,6 @@
 # Homelab Repository: Project Mandates
 
-This document serves as the primary instruction set for all AI agents (Antigravity, Grok, OpenCode) and any human contributors. It defines the current project phase, deployment philosophy, and technical standards.
+This document serves as the primary instruction set for all AI agents (Antigravity, Codex CLI, Grok, OpenCode) and any human contributors. It defines the current project phase, deployment philosophy, and technical standards.
 
 ## 🚀 Repository Model: GitOps & Documentation
 This repository (`github.com:KnPk11/homelab.git`) is live across the homelab fleet via on-demand GitOps (`sync-nodes` → `auto-pull-repo.sh`).

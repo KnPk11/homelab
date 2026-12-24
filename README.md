@@ -18,7 +18,7 @@ Sanitised views of the Dashy control surfaces — public entrypoint vs private s
 *   **DNS:** AdGuard Home (Network-wide)
 *   **Ingress:** Caddy (Automated TLS)
 *   **GitOps:** Gitea (Private code & config hosting) + GitHub (Public blueprint)
-*   **AI & Agents:** Antigravity (CLI / IDE), Grok Build, Paperclip, OpenClaw, Hermes
+*   **AI & Agents:** Antigravity, Codex, Grok Build, Paperclip, OpenClaw, Hermes
 
 ---
 

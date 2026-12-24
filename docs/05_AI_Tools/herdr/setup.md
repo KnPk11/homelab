@@ -60,6 +60,15 @@ herdr --version
 
 ## 4. Usage & Lifecycle Management
 
+To run [Codex CLI](../codex/setup.md) alongside Grok or Antigravity, open a separate Herdr pane under the Linux account used for sign-in. Start Codex in the project directory.
+
+```bash
+cd /opt/dev/homelab_repo
+codex
+```
+
+Panes in the same checkout share uncommitted changes. Use separate Git worktrees if agents need to edit the same files concurrently.
+
 ### 4.1 Commands Reference
 
 | Operation | Command | Description |

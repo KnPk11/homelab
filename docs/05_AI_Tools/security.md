@@ -51,6 +51,7 @@ ai-key-lock             # unload both early when done
 When deploying autonomous AI agents, it is crucial to establish strict boundaries to prevent unintended access to sensitive information. Tool-specific secret ignore rules and permission configurations are documented alongside each agent's setup guide:
 
 - **Antigravity (`.agignore`)**: Refer to [Antigravity Setup](antigravity/setup.md#5-safeguards--context-boundaries).
+- **Codex CLI**: Keep device codes and cached credentials private. Use [read-only mode](codex/setup.md#safeguards) for reviews and check approval requests before granting wider access.
 - **Grok CLI (`~/.grok/config.toml`)**: Refer to [Grok CLI Setup](grok/setup.md#4-safeguards--permission-rules).
 - **NVIDIA Build free key**: Do not attach it to an agent on this node. See [NVIDIA Build data boundary](nvidia-build.md).
 - **LM Studio on the gaming PC**: Options for calling it from a CLI. See [LM Studio on the gaming PC](lm-studio/setup.md).
