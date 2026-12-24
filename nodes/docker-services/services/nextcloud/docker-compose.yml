@@ -120,7 +120,7 @@ services:
           memory: 512M
 
   nextcloud_redis:
-    image: redis:8.4-bookworm
+    image: redis:8.4.0-bookworm
     container_name: nextcloud_redis
     restart: unless-stopped
     command: redis-server --maxmemory 192mb --maxmemory-policy allkeys-lru
@@ -134,7 +134,7 @@ services:
       timeout: 5s
       retries: 5
     labels:
-      - "wud.tag.include=^8\\.\\d+-bookworm$"
+      - "wud.tag.include=^8[.]4[.][0-9]+-bookworm$"
     deploy:
       resources:
         limits:

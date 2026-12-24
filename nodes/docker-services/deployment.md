@@ -145,6 +145,10 @@ All services hosted on `docker-services` are catalogued below:
 
 ## 6. Service-Specific Deployment Runbooks
 
+Before reactivating a dormant service, check its data format and release notes, then pin a compatible build. The cached Grafana OSS image matched 12.4.0. Verify support before exposing it. No exact prior build was confirmed for dbt, Glances (both variants), Kafka, n8n, TubeSync, yt-dlp WebUI or the Airflow database and cache. Preserve existing data and plan a PostgreSQL 13 migration before restarting Airflow.
+
+For Gitea and Vaultwarden, update the release tag and digest together. Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. UPSTREAM identifies the Anytype Netcheck exception. The check does not query registries or determine support status.
+
 ### 6.1 Airflow Service
 
 > Architectural Reference: [docs/02_Services/airflow](../../docs/02_Services/airflow/setup.md)

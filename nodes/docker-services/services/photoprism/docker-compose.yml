@@ -53,7 +53,7 @@ services:
 
 
   photoprism_db:
-    image: mariadb:10.11
+    image: mariadb:10.11.20
     container_name: photoprism_db
     environment:
       - MARIADB_AUTO_UPGRADE=1
@@ -74,7 +74,7 @@ services:
       - /srv/photoprism/database:/var/lib/mysql
     restart: unless-stopped
     labels:
-      - "wud.tag.include=^10\\.11$"
+      - "wud.tag.include=^10[.]11[.][0-9]+$"
       - "wud.watch.digest=true"
     cap_drop:
       - ALL
