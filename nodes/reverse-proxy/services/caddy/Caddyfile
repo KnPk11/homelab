@@ -743,3 +743,13 @@ ctrl.{$DOMAIN_NAME} {
 }
 
 import Caddyfile.experimental*
+
+ai-bench.{$DOMAIN_NAME} {
+    import common-headers
+    import common-robots
+    import access_policy_lan
+    import common-logging-plaintext pages
+    import common-logging pages
+
+    reverse_proxy 192.168.50.85:8585
+}
