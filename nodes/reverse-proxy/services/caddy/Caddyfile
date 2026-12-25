@@ -553,7 +553,7 @@ vaultwarden.{$DOMAIN_NAME} {
     # Block external access to the Admin panel (allow trusted LAN/VPN subnets only)
     @admin {
         path /admin*
-        not remote_ip 192.168.88.0/24 192.168.50.0/24 10.0.0.0/8 100.64.0.0/10 ::1 fe80::/10 {$IPV6_PREFIX}
+        not remote_ip 192.168.88.0/24 192.168.50.0/24 10.5.0.0/24 100.64.0.0/10 ::1 fe80::/10 {$IPV6_PREFIX}
     }
     respond @admin "Unauthorized" 403
 
