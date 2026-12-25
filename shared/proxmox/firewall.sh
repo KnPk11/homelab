@@ -402,8 +402,6 @@ enable: 1
 GROUP ssh-adm
 GROUP ping-trusted
 GROUP proxy-back
-IN ACCEPT -source homelab-lan -p tcp -dport 7655 -log nolog
-IN ACCEPT -source main-lan -p tcp -dport 7655 -log nolog
 EOC
 
 # 11. Guest 108: VPN / Tailscale LXC (.87)
