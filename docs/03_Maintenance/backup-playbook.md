@@ -72,11 +72,27 @@ ls -lt ~/.vscode-server | head
 
 ### 3.3 Docker clean-up
 
-Optional hygiene in Portainer (or CLI):
+**Automated weekly prune (`docker-services`):**
 
-- **Images** — prune unused images; keep large tags for stacks you stop often (e.g. Airflow) to avoid rebuilds.
-- **Volumes** — only remove named volumes you are sure are disposable; even if shown as inactive due to a stack being offline.
-- **Test DBs** — drop large throwaway PostgreSQL (or similar) volumes when finished.
+A systemd timer (`docker-prune.timer`, weekly on Sunday at `03:30` ahead of the `04:20` PBS window) runs `nodes/docker-services/scripts/docker-prune.sh` to reclaim unused images and build cache older than 7 days (`until=168h`), followed by `fstrim` on `/mnt/appdata`:
+
+```bash
+# Check timer & last run
+systemctl list-timers docker-prune.timer --no-pager
+journalctl -u docker-prune.service -n 50 --no-pager
+
+# Run manually on demand (or pass PRUNE_UNTIL=0s to clear everything unused)
+sudo systemctl start docker-prune.service
+```
+
+> [!IMPORTANT]
+> The automated script **never** prunes Docker volumes or stopped containers, so named volumes belonging to offline stacks remain protected.
+
+**Manual / optional hygiene in Portainer (or CLI):**
+
+- **Images** — automated weekly (`until=168h`). Note that dormant stacks whose custom images are built locally (e.g. Airflow) will need a local rebuild (`docker build`) if pruned while stopped.
+- **Volumes** — **never** bulk-prune blindly; only remove named volumes you are sure are disposable, even if Portainer shows them as inactive because a stack is offline.
+- **Test DBs** — drop large throwaway PostgreSQL (or similar) volumes manually when finished.
 
 ### 3.4 Nextcloud `occ` janitor (optional)
 

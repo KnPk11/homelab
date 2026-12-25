@@ -85,6 +85,15 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
   ```
 - **Network Wait Helper (`scripts/wait-for-network.sh`):**
   Blocks execution until `ens18` receives static IP `192.168.50.95`. Installed via the tracked systemd drop-in [`scripts/docker-service-override.conf`](scripts/docker-service-override.conf) at `/etc/systemd/system/docker.service.d/override.conf`.
+- **Weekly Docker Prune (`scripts/docker-prune.sh` + `docker-prune.timer`):**
+  Prunes unused Docker images and build cache older than 7 days (`until=168h`) every Sunday at `03:30` (before the `04:20` PBS backup) and runs `fstrim` on `/mnt/appdata`. Never touches Docker volumes or stopped containers.
+  ```bash
+  sudo chmod +x /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.sh
+  sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.sh /usr/local/sbin/docker-prune.sh
+  sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.service /etc/systemd/system/docker-prune.service
+  sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.timer /etc/systemd/system/docker-prune.timer
+  sudo systemctl daemon-reload && sudo systemctl enable --now docker-prune.timer
+  ```
 - **Web-Compromise Watchdog:**
   Monitors Docker daemon socket events and `/proc` cgroups for unauthorised reverse shells or privileged container creation. See **[Web Compromise Watch Guide](../../shared/observability/web-compromise-watch/deployment.md)**.
 

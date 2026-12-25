@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly Docker Image and Build Cache Prune Timer (Sun 03:30, before PBS)
+After=docker.service
+
+[Timer]
+OnCalendar=Sun *-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

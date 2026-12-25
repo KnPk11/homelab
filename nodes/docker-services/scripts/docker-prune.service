@@ -1,0 +1,13 @@
+[Unit]
+Description=Weekly Docker Image and Build Cache Prune (volumes untouched)
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/docker-prune.sh
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
