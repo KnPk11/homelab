@@ -114,7 +114,7 @@ The firewall script permits Flannel VXLAN (`8472/udp`) and kubelet metrics (`102
 
 The script preserves the existing routed allowance between addresses in the K3s pod CIDR (`10.42.0.0/16`). The former StoryCards NodePort `30363` has been retired. StoryCards runs directly on this host behind Caddy.
 
-Run `sudo ./scripts/ufw.sh` from the node directory to apply the tracked firewall rules. On an active firewall, the script keeps the current default policies. It preserves unrelated host-local firewall rules and replaces the old broad Kubernetes allows with the peer rules. A fresh firewall starts with deny defaults for incoming and routed traffic, with the trusted LANs and K3s pod routing allowed explicitly.
+Run `sudo ./scripts/ufw.sh` from the node directory to reset and rebuild the firewall declaratively (matching the `docker-services` pattern). It sets deny defaults for incoming and routed traffic, restricts web backend ports to Caddy and K3s ports to cluster peers ahead of the broad trusted LAN, VPN, and Tailscale rules, and allows routed traffic within the K3s pod CIDR (`10.42.0.0/16`).
 
 ---
 
