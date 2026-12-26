@@ -25,7 +25,7 @@ Gitea is deployed on `docker-services` (`192.168.50.95`) as a hardened Docker Co
 
 ## Automated Backups
 
-Gitea organises an atomic `gitea dump` pipeline targeting OMV NFS storage (`/mnt/nas/Apps/gitea_backups`).
+The [backup runner](backup/README.md) encrypts each `gitea dump` with age before publication to OMV NFS storage (`/mnt/nas/Apps/gitea_backups`).
 To install or refresh the backup timer:
 ```bash
 cd /opt/homelab-repo/nodes/docker-services/services/gitea/backup

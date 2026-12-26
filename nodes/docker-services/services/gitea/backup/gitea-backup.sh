@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
 BACKUP_ROOT="/mnt/nas/Apps/gitea_backups"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 LOG_TAG="gitea-backup"
 CONTAINER_NAME="gitea"
-TEMP_DUMP="/tmp/gitea-dump-${TIMESTAMP}.zip"
+# Master Admin public recipient from the fallback rule in .sops.yaml
+readonly RECIPIENT="age1kr7vgr0zfnfkxrll08vdnheezfyd8nxdsv8suays42q5jfwedc9qn6c895"
+DEST_FILE="$BACKUP_ROOT/gitea_dump_${TIMESTAMP}.zip.age"
 
 logger -t "$LOG_TAG" "Starting Gitea backup to $BACKUP_ROOT..."
 echo "[$(date -u +'%Y-%m-%d %H:%M:%SZ')] Starting Gitea backup to $BACKUP_ROOT..."
@@ -28,32 +31,41 @@ if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
     exit 1
 fi
 
-# 3. Execute atomic gitea dump inside the container
+# Keep plaintext in private temporary directories on the source host.
+for tool in age unzip cmp; do command -v "$tool" >/dev/null; done
+DEST_TMP=""
+DUMP_DIR=""
+WORK_DIR=$(mktemp -d /tmp/gitea-backup.XXXXXXXX)
 cleanup() {
-    docker exec -u git "$CONTAINER_NAME" rm -f "$TEMP_DUMP" >/dev/null 2>&1 || true
+    rm -f -- "$WORK_DIR/dump.zip" "$WORK_DIR/dump.zip.age"
+    rmdir "$WORK_DIR"
+    if [[ -n "$DUMP_DIR" ]]; then
+        docker exec -u git "$CONTAINER_NAME" rm -f "$DUMP_DIR/dump.zip"
+        docker exec -u git "$CONTAINER_NAME" rmdir "$DUMP_DIR"
+    fi
+    if [[ -n "$DEST_TMP" ]]; then rm -f -- "$DEST_TMP"; fi
 }
 trap cleanup EXIT
-
-echo "Running atomic 'gitea dump' inside container '${CONTAINER_NAME}'..."
+DUMP_DIR=$(docker exec -u git "$CONTAINER_NAME" mktemp -d /tmp/gitea-backup.XXXXXXXX)
+TEMP_DUMP="$DUMP_DIR/dump.zip"
 docker exec -u git -w /tmp "$CONTAINER_NAME" gitea dump \
     --work-path /data/gitea \
     --config /data/gitea/conf/app.ini \
     --file "$TEMP_DUMP"
 
-# 4. Copy dump archive from container to OMV storage
-DEST_FILE="$BACKUP_ROOT/gitea_dump_${TIMESTAMP}.zip"
+docker cp "$CONTAINER_NAME:$TEMP_DUMP" "$WORK_DIR/dump.zip"
+unzip -tq "$WORK_DIR/dump.zip" >/dev/null
+age -r "$RECIPIENT" -o "$WORK_DIR/dump.zip.age" "$WORK_DIR/dump.zip"
 
-echo "Copying dump archive to $DEST_FILE..."
-docker cp "${CONTAINER_NAME}:${TEMP_DUMP}" "$DEST_FILE"
-chmod 600 "$DEST_FILE"
+# Publish only after verifying the staged ciphertext on OMV.
+DEST_TMP=$(mktemp "$BACKUP_ROOT/.gitea-backup.XXXXXXXX")
+cp "$WORK_DIR/dump.zip.age" "$DEST_TMP"
+chmod 600 "$DEST_TMP"
+cmp "$WORK_DIR/dump.zip.age" "$DEST_TMP"
+mv -T "$DEST_TMP" "$DEST_FILE"
+DEST_TMP=""
 
-# Clean up temp file inside container
-cleanup
-trap - EXIT
-
-# 5. Prune backups older than 7 days
-echo "Pruning snapshots older than 7 days in $BACKUP_ROOT..."
-find "$BACKUP_ROOT" -name "gitea_dump_*.zip" -type f -mtime +7 -delete || true
+find "$BACKUP_ROOT" -maxdepth 1 \( -name "gitea_dump_*.zip.age" -o -name "gitea_dump_*.zip" \) -type f -mtime +7 -delete
 
 BACKUP_SIZE=$(ls -lh "$DEST_FILE" | awk '{print $5}')
 logger -t "$LOG_TAG" "Gitea backup completed successfully. File: $DEST_FILE ($BACKUP_SIZE)"
