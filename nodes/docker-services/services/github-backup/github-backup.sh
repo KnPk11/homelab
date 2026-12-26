@@ -2,9 +2,10 @@
 # =============================================================================
 # github-backup.sh
 # Description: Automated GitHub backup runner using Gickup (local mirror) +
-#              rotating timestamped zip archives to OMV NFS storage
+#              rotating encrypted ZIP archives to OMV NFS storage
 # =============================================================================
 set -euo pipefail
+umask 077
 
 BACKUP_ROOT="/mnt/nas/Apps/github_backups"
 MIRROR_DIR="/srv/github-backup/mirror"
@@ -14,12 +15,17 @@ LOG_TAG="github-backup"
 IMAGE_NAME="buddyspencer/gickup:ubuntu-0.10.47"
 KEEP_ARCHIVES="${KEEP_ARCHIVES:-7}"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-TEMP_ZIP="/tmp/github_backup_${TIMESTAMP}.zip"
-DEST_FILE="$BACKUP_ROOT/github_backup_${TIMESTAMP}.zip"
-DEST_TMP="${DEST_FILE}.tmp"
+# Master Admin public recipient from the fallback rule in .sops.yaml
+readonly RECIPIENT="age1kr7vgr0zfnfkxrll08vdnheezfyd8nxdsv8suays42q5jfwedc9qn6c895"
+DEST_FILE="$BACKUP_ROOT/github_backup_${TIMESTAMP}.zip.age"
+DEST_TMP=""
+WORK_DIR=$(mktemp -d /tmp/github-backup.XXXXXXXX)
+TEMP_ZIP="$WORK_DIR/backup.zip"
 
 cleanup() {
-    rm -f "$TEMP_ZIP" "$DEST_TMP"
+    rm -f -- "$TEMP_ZIP" "$TEMP_ZIP.age"
+    rmdir "$WORK_DIR"
+    if [[ -n "$DEST_TMP" ]]; then rm -f -- "$DEST_TMP"; fi
 }
 trap cleanup EXIT
 
@@ -56,7 +62,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
     exit 1
 fi
 
-for tool in zip unzip; do
+for tool in zip unzip age cmp; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         logger -s -t "$LOG_TAG" "ERROR: Required command '$tool' not found."
         echo "ERROR: Required command '$tool' not found." >&2
@@ -84,14 +90,18 @@ echo "Creating zip archive $TEMP_ZIP from $MIRROR_DIR..."
 (cd "$MIRROR_DIR" && zip -rq "$TEMP_ZIP" .)
 unzip -tq "$TEMP_ZIP" >/dev/null
 
-echo "Copying verified archive to $DEST_FILE..."
-cp "$TEMP_ZIP" "$DEST_TMP"
-chmod 644 "$DEST_TMP"
-mv -f "$DEST_TMP" "$DEST_FILE"
-rm -f "$TEMP_ZIP"
+# Only ciphertext crosses NFS. Compare the staged copy before publication.
+age -r "$RECIPIENT" -o "$TEMP_ZIP.age" "$TEMP_ZIP"
+rm -f -- "$TEMP_ZIP"
+DEST_TMP=$(mktemp "$BACKUP_ROOT/.github-backup.XXXXXXXX")
+cp "$TEMP_ZIP.age" "$DEST_TMP"
+chmod 600 "$DEST_TMP"
+cmp "$TEMP_ZIP.age" "$DEST_TMP"
+mv -T "$DEST_TMP" "$DEST_FILE"
+DEST_TMP=""
 
-# 5. Rotate archives (keep last KEEP_ARCHIVES matching github_backup_*.zip)
-mapfile -t ARCHIVES < <(find "$BACKUP_ROOT" -maxdepth 1 -type f -name 'github_backup_*.zip' | sort -r)
+# 5. Rotate encrypted backups only. Preserve legacy ZIPs for recovery.
+mapfile -t ARCHIVES < <(find "$BACKUP_ROOT" -maxdepth 1 -type f -name 'github_backup_*.zip.age' | sort -r)
 if (( ${#ARCHIVES[@]} > KEEP_ARCHIVES )); then
     for old_archive in "${ARCHIVES[@]:KEEP_ARCHIVES}"; do
         echo "Removing old archive: $old_archive"
