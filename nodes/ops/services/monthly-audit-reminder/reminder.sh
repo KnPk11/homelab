@@ -31,6 +31,10 @@ DEEP
   monthly-audit --deep --llm grok
   Everything in light, plus Lynis on guests and Docker Bench on docker-services
 
+CLEANUP (routine / post-upgrade)
+  Follow docs/03_Maintenance/cleanup-playbook.md on ai-tools
+  Leftover upgrade backups, journald/APT caches, VS Code prune, fstrim
+
 The digest lands here:
 
   FIX NOW / TRACK / NEEDS BASELINE UPDATE / ACCEPTED

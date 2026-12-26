@@ -46,7 +46,7 @@ Keep Anytype's upstream checkout and version selections intact. Reserve its Comp
 
 ### 6. Pre-Upgrade Rollback Points
 
-Prefer a Proxmox VM/LXC snapshot (taken after briefly quiescing/stopping the service or database) over ad-hoc in-guest tarballs, `.bak` copies, or one-off DB dumps before routine service upgrades. Reserve in-guest logical dumps for major database engine upgrades or risky migrations and remove them once verified; `shared/proxmox/proxmox-snapshot.sh` automatically prunes snapshots after 14 days unless prefixed with `keep-` (see [`docs/03_Maintenance/backup-playbook.md`](./docs/03_Maintenance/backup-playbook.md)).
+Prefer a Proxmox VM/LXC snapshot (taken after briefly quiescing/stopping the service or database) over ad-hoc in-guest tarballs, `.bak` copies, or one-off DB dumps before routine service upgrades. Reserve in-guest logical dumps for major database engine upgrades or risky migrations and remove them once verified; `shared/proxmox/proxmox-snapshot.sh` automatically prunes snapshots after 14 days unless prefixed with `keep-` (see [`docs/03_Maintenance/cleanup-playbook.md`](./docs/03_Maintenance/cleanup-playbook.md)).
 
 ## 🎨 Standards & Conventions
 All documentation must adhere to the formatting and linguistic rules defined in:

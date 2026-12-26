@@ -110,7 +110,7 @@ The repository is organised following standard DevOps chapters. This structure a
 - **[00_Infrastructure](./docs/00_Infrastructure/)**: Bare-metal specs, Inventory, and Hypervisor/OS setup guides.
 - **[01_Network](./docs/01_Network/)**: Routing logic, VLAN segmentation, and VPN configs.
 - **[02_Services](./docs/02_Services/)**: Modular runbooks for self-hosted applications.
-- **[03_Maintenance](./docs/03_Maintenance/)**: Tiered backup strategy and exclusion rules.
+- **[03_Maintenance](./docs/03_Maintenance/)**: Backup, cleanup, and security audit playbooks.
 - **[04_Resources](./docs/04_Resources/)**: Linux CLI cheat sheets and external documentation links.
 - **[05_AI_Tools](./docs/05_AI_Tools/)**: Agentic AI setup and IDE integrations.
 - **[99_Archive](./docs/99_Archive/)**: Historical research and deprecated setups.

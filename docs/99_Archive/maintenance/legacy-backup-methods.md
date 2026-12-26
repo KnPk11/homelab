@@ -1,7 +1,7 @@
 # Legacy Backup Methods
 
 > [!NOTE]
-> #Archive #Backup #Rsync #Restic #RaspberryPi
+> #Archive #Backup #Kopia #Rsync #Restic #RaspberryPi
 
 ## 1. Description
 
@@ -137,3 +137,89 @@ A physical cloning method.
 1. Read the source drive and save the image locally using Win32DiskImager.
 2. Write the newly created image to the target drive.
 3. Swap the drives in the Raspberry Pi and boot it.
+
+## 6. Kopia (Archived Docker Host Backup)
+
+Previously ran on **docker-services** before standardising on Proxmox Backup Server. Retired scripts and configs are archived under `archive/scripts/kopia/`. If revived, initialise fresh host credentials under `/opt/scripts/Backups/Kopia/config/` rather than reusing legacy config.
+
+| Path | Role |
+| :--- | :--- |
+| `/opt/scripts/Backups/Kopia/homelab-backup-kopia.sh` | Backup runner (symlink) |
+| `/opt/scripts/Backups/Kopia/config/main-repo.config` | Client config (secret) |
+| `/opt/scripts/Backups/Kopia/config/main-repo.config.kopia-password` | Repo password (secret) |
+| `/opt/scripts/Backups/Kopia/global.kopiaignore` | Exclusion list |
+| `/mnt/nas/Apps/Kopia/homelab-backup` | Repository data |
+
+### Snapshot Sets & Typical Window
+
+Stop Docker if consistent volume snapshots are needed for write-heavy stacks:
+
+```bash
+sudo /opt/homelab-repo/nodes/docker-services/scripts/docker-ctl.sh stop
+
+sudo kopia-backup data        # /data
+sudo kopia-backup srv         # /srv
+sudo kopia-backup docker      # /var/lib/docker/volumes
+sudo kopia-backup maintenance
+
+sudo /opt/homelab-repo/nodes/docker-services/scripts/docker-ctl.sh start
+```
+
+### Verify & Restore Outline
+
+```bash
+CFG=/opt/scripts/Backups/Kopia/config/main-repo.config
+
+sudo kopia --config-file "$CFG" repository status
+sudo kopia --config-file "$CFG" snapshot list
+sudo kopia --config-file "$CFG" content stats
+sudo kopia --config-file "$CFG" snapshot restore [SNAPSHOT-ID] /tmp/restore-staging/
+```
+
+> [!WARNING]
+> Restoring directly over a live volume with the stack running can corrupt databases. Stop the stack (or the single service) first.
+
+### Archived Exclusions (`archive/scripts/kopia/global.kopiaignore`)
+
+```cfg
+# Data exclusions
+scripts/Downloads/Old/yt-dlp/logs
+
+# SRV exclusions
+pinchflat/config/
+adguard/work/data/querylog.json.*
+pihole/etc-pihole/pihole-FTL.db
+jellyfin/config/data/metadata
+loki/data/chunks/fake
+filebrowser-quantum/tmp
+qbittorrentvpn/supervisord.log.*
+
+# Docker volume exclusions
+influxdb_influxdb-data/_data/engine/
+nextcloud_nextcloud_data/_data/data/appdata_oc4oguxacss8/preview
+nextcloud_nextcloud_data/_data/data/nextcloud.log.*
+open-webui_openwebui_data/_data/uploads
+
+# Common
+**/cache/**
+**/preview/**
+**/*.tmp
+**/*.temp
+**/*.swp
+**/*.log.*
+```
+
+| Service            | Target Path / File                      | Rationale                                                                         |
+| :----------------- | :-------------------------------------- | :-------------------------------------------------------------------------------- |
+| **Pinchflat**      | `pinchflat/config/db/pinchflat.db`      | ⚠️ Large database; contains settings but grows significantly.                     |
+| **AdGuard**        | `querylog.json.*`                       | ✅ Rotated logs; safe to exclude.                                                  |
+| **Pi-hole**        | `pihole-FTL.db`                         | ✅ Query history; non-essential for restoration.                                   |
+| **Jellyfin**       | `.../data/metadata`                     | ℹ️ Posters and NFOs; excluding forces a full library rescan.                      |
+| **InfluxDB**       | `.../_data/engine/`                     | ✅ Historical logs; safe if `.bolt` and `.sqlite` are kept.                        |
+| **Loki**           | `.../chunks/fake`                       | ✅ Historical logs; dashboard history will be lost.                                |
+| **File Browser**   | `.../tmp`                               | ✅ Temporary staging area; 100% safe to exclude.                                   |
+| **qBittorrentVPN** | `.../supervisord.log.*`                 | ✅ Rotated logs; safe to exclude.                                                  |
+| **Uptime Kuma**    | `.../ib_logfile0`<br>`.../ibdata1`      | 🛑 **Critical**: Mutually dependent. Exclude both or neither to avoid corruption. |
+| **Open WebUI**     | `.../_data/uploads`                     | ℹ️ AI analysis uploads; only exclude if originals exist elsewhere.                |
+| **Nextcloud**      | `.../mariadb/ib_logfile0`               | 🛑 **Critical**: Redo Log; required for database integrity.                       |
+| **Nextcloud**      | `.../preview/`<br>`.../nextcloud.log.*` | ✅ Thumbnails and rotated logs; safe to exclude.                                   |
