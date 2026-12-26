@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   metube:
-    image: ghcr.io/alexta69/metube:2026.12.24
+    image: ghcr.io/alexta69/metube:2026.12.25
     labels:
       - "wud.tag.include=^[0-9]{4}[.][0-9]{2}[.][0-9]{2}$"
     container_name: metube

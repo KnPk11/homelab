@@ -37,6 +37,7 @@ services:
     restart: unless-stopped
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
+      - "wud.watch.digest=true"
     cap_drop:
       - AUDIT_CONTROL
       - MKNOD
@@ -67,6 +68,7 @@ services:
     entrypoint: /cron.sh
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
+      - "wud.watch.digest=true"
     deploy:
       resources:
         limits:
@@ -120,7 +122,7 @@ services:
           memory: 512M
 
   nextcloud_redis:
-    image: redis:8.4.0-bookworm
+    image: redis:8.4.10
     container_name: nextcloud_redis
     restart: unless-stopped
     command: redis-server --maxmemory 192mb --maxmemory-policy allkeys-lru
@@ -134,7 +136,7 @@ services:
       timeout: 5s
       retries: 5
     labels:
-      - "wud.tag.include=^8[.]4[.][0-9]+-bookworm$"
+      - "wud.tag.include=^8\\.4\\.\\d+$"
     deploy:
       resources:
         limits:
@@ -147,6 +149,7 @@ services:
   talk_hpb:
     image: ghcr.io/nextcloud-releases/aio-talk:20261218_164617
     labels:
+      - "wud.watch=true"
       - "wud.tag.include=^[0-9]{8}_[0-9]{6}$"
     container_name: nextcloud_talk_hpb
     restart: always
