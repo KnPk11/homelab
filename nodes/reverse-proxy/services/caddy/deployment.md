@@ -72,7 +72,7 @@ Ensure `/srv/caddy/auth` exists and is writable by the `caddy` user before start
 sudo install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
 ```
 
-- **Bootstrap behaviour**: `AUTHP_ADMIN_USER`, `AUTHP_ADMIN_EMAIL`, and `AUTHP_ADMIN_SECRET` are only read when `/srv/caddy/auth/users.json` does not yet exist. Local usernames must be 3–50 lowercase alphanumeric characters (e.g. `admin`). Running `caddy validate` as `root` creates `root`-owned files under `/srv/caddy/auth`, so run `sudo chown -R caddy:caddy /srv/caddy/auth` (or delete the generated DB files before starting `caddy.service`). Password rotation and optional TOTP MFA enrolment are managed afterwards via `https://auth.{$DOMAIN_NAME}/settings`.
+- **Bootstrap behaviour**: `AUTHP_ADMIN_USER`, `AUTHP_ADMIN_EMAIL`, and `AUTHP_ADMIN_SECRET` are only read when `/srv/caddy/auth/users.json` does not yet exist. Local usernames must be 3–50 lowercase alphanumeric characters (e.g. `admin`). Running `caddy validate` as `root` creates `root`-owned files under `/srv/caddy/auth` and any new log files under `/mnt/logs/current/caddy/{json,plaintext}/`, so restore `caddy:caddy` ownership on both (or delete the generated DB files) before starting `caddy.service`. Password rotation and optional TOTP MFA enrolment are managed afterwards via `https://auth.{$DOMAIN_NAME}/settings`.
 - **Protecting internal apps**: Pair `import access_policy_lan` with `import require_sso` inside any LAN-only site block.
 - **Portal ordering**: Keep `authenticate with homelab_portal` wrapped inside `handle { ... }` on `auth.{$DOMAIN_NAME}` so `access_policy_lan` evaluates first and rejects non-LAN clients with `403`.
 - **Backups**: `/srv/caddy/auth/users.json` is pulled on-demand by `scrape-configs-and-secrets.sh` on `ai-tools`.
@@ -101,6 +101,7 @@ sudo install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
    EnvironmentFile=/srv/caddy/caddy.env
    EOF
    ```
+   > **Warning:** Do not pass `--environ` to `caddy run` in `caddy.service` — it dumps every `EnvironmentFile` secret to `journald` on startup.
 4. **Install the [Syncthing upstream certificate](#syncthing-upstream-tls)** before loading the tracked Caddyfile.
 5. **Symlink tracked Caddyfile only**:
    ```bash
