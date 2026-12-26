@@ -125,7 +125,8 @@ Because `scratch-pc` is physical hardware not directly snapshotted by Proxmox Ba
 * **Backup Destination**: `/mnt/nas/` (`Apps/webapp_backups/` on OMV).
 * **Backup Script**: `/usr/local/bin/homelab-scratch-backup.sh`.
   - Performs a clean non-blocking SQLite hot backup (`.backup`) of `storycards` (`stories.db`).
-  - Packages non-secret web app state and encrypted configs (e.g. `stories.db`, encrypted `secrets.sops.env`, media and images (`uploads/`), `podcasts/`, `metadata.json`, `pending/`, `bookings.json`, `applications.json`, `services.json`, `events.log`) into a CRC-verified timestamped archive `webapp_backup_<TIMESTAMP>.zip` (`0644`). Plaintext `.env` secrets are excluded and backed up on-demand by `scrape-configs-and-secrets.sh`.
+  - Checks app state and runtime configuration from both web app trees, Copyparty and Soundboard in a local ZIP. The runner uses `age` with the Master Admin public recipient and verifies the encrypted copy before publishing `webapp_backup_<TIMESTAMP>.zip.age` (`0600`).
+  - Decrypt on a trusted recovery machine with `age -d -i keys.txt -o apps.zip webapp_backup_YYYYMMDD_HHMMSS.zip.age`. Restore configuration from `config/` using the original paths, ownership and permissions.
   - Rotates archives to keep the last **28** snapshots (7 days at 6-hourly intervals).
 * **Systemd Timer**: `scratch-apps-backup.timer` triggers `scratch-apps-backup.service` every 6 hours (`00:00`, `06:00`, `12:00`, `18:00`; `Persistent=true`).
 

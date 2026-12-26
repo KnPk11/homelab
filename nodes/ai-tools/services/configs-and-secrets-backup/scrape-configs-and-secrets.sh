@@ -68,10 +68,7 @@ PATH_SWEEPS=(
     "scratch-pc:/srv"
     "docker-services:/srv"
     "docker-services:/opt/scripts/Security"
-    # Public & private web-apps clones (story-cards/.env, markpress/.env, etc.)
     "lab-vm:/opt/web-apps"
-    "scratch-pc:/opt/web-apps"
-    "scratch-pc:/opt/web-apps-private"
     "nas:/opt/scripts/Security"
     "pve1:/opt/scripts/Security"
 )
