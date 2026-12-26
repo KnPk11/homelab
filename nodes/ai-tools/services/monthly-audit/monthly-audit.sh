@@ -29,7 +29,7 @@ SNAP_ROOT=/var/lib/monthly-audit
 PRIVATE_DOCS=/opt/dev/docs_private/security
 
 LIGHT_HOSTS=(
-  pve1 docker-services nas lab-vm reverse-proxy dns
+  pve1 pve2 docker-services nas lab-vm reverse-proxy dns
   pulse vpns pbs k8s scratch-pc syslog ops
 )
 LYNIS_HOSTS=(
@@ -235,7 +235,7 @@ command -v needrestart >/dev/null && needrestart -b 2>/dev/null | grep NEEDRESTA
 if command -v pveversion >/dev/null; then pveversion -v 2>/dev/null | head -n 8; fi
 apt-get -s upgrade 2>/dev/null | tail -n 12 || true
 echo "=== native ==="
-for u in caddy crowdsec fail2ban adguardhome openclaw hermes-gateway pulse smbd; do
+for u in caddy crowdsec fail2ban OliveTin adguardhome openclaw hermes-gateway pulse smbd; do
   systemctl is-active "$u" >/dev/null 2>&1 && echo "$u: $(systemctl is-active "$u")"
 done
 EOS

@@ -21,6 +21,7 @@ Host lists live **here**, not in `nodes/*/deployment.md`. Same idea as the [SSH 
 | :--- | :--- |
 | `ai-tools` | dstnat, reboot |
 | `pve1` | reboot, planted files |
+| `pve2` | reboot |
 | `reverse-proxy` | reboot, crowdsec, planted files |
 | `docker-services` | reboot, planted files |
 | `dns`, `k8s`, `lab-vm`, `nas`, `ops`, `pbs`, `pulse`, `scratch-pc`, `vpns` | reboot, planted files |
