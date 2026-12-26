@@ -21,10 +21,9 @@ Network topology (backend node IPs and trusted LAN CIDRs) is **hardcoded in the 
 | :--- | :--- |
 | `DOMAIN_NAME` | Public base domain for site blocks |
 | `GLANCES_HASH` | Basic-auth hash for glances |
-| `WUD_HASH` | Basic-auth hash for WUD |
 | `IPV6_PREFIX` | Trusted IPv6 prefix in private-only matchers |
 
-Authentication for `media.{$DOMAIN_NAME}` is handled natively by Copyparty (`owner` and `pub` accounts with `scrypt` hashes and persistent cookies); anonymous `g: *` playback for media extensions remains open with missing files normalised to `404`.
+Authentication for `media.{$DOMAIN_NAME}` is handled natively by Copyparty (`owner` and `pub` accounts with `scrypt` hashes and persistent cookies); anonymous `g: *` playback for media extensions remains open with missing files normalised to `404`. Authentication for `wud.{$DOMAIN_NAME}` is handled natively by What's Up Docker 9 (admin credentials in `/srv/whats-up-docker/.env` on `docker-services`).
 
 ### Syncthing upstream TLS
 

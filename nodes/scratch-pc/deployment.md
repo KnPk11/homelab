@@ -126,7 +126,7 @@ Because `scratch-pc` is physical hardware not directly snapshotted by Proxmox Ba
 * **Backup Script**: `/usr/local/bin/homelab-scratch-backup.sh`.
   - Performs clean non-blocking SQLite hot backups (`.backup`) of `storycards` (`stories.db`), storing compressed daily snapshots (`stories_*.db.gz`, 14-day retention) and `stories-latest.db`.
   - Backs up other web app files (e.g. `.env` files, encrypted `secrets.sops.env`, media and images (`uploads/`), `metadata.json`, `pending/`).
-* **Systemd Timer**: `scratch-apps-backup.timer` triggers `scratch-apps-backup.service` every 4 hours (`Persistent=true`).
+* **Systemd Timer**: `scratch-apps-backup.timer` triggers `scratch-apps-backup.service` every 6 hours (`00:00`, `06:00`, `12:00`, `18:00`; `Persistent=true`).
 
 ---
 
