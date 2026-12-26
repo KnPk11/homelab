@@ -59,9 +59,9 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
 - **Full Trust Zones:**
   - Main LAN (`192.168.88.0/24`)
   - Caddy Reverse Proxy (`192.168.50.101`)
-  - AI Tools (`192.168.50.105`)
+  - AI Tools (`192.168.50.105`) & AI Tools DR (`192.168.50.115`)
   - Docker Internal Subnet (`172.16.0.0/12`)
-- **Restricted VPN Zones (`10.5.0.0/24`, `10.6.0.0/24`, `10.8.0.0/24`, `100.64.0.0/10`):**
+- **Restricted VPN Zones (`10.5.0.0/24`, `10.6.0.0/24`, `10.8.0.0/24`, `100.64.0.0/10`, plus Tailscale `vpns` SNAT `192.168.50.87`):**
   - SSH (`22/tcp`)
   - Gitea SSH (`2222/tcp`)
   - Cockpit Web Console (`9090/tcp`)

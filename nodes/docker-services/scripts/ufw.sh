@@ -15,8 +15,10 @@ set -euo pipefail
 MAIN_LAN="192.168.88.0/24"
 CADDY_IP="192.168.50.101"
 AITOOLS_IP="192.168.50.105"
+AITOOLS_DR_IP="192.168.50.115"
+VPNS_IP="192.168.50.87"
 DOCKER_LAN="172.16.0.0/12"
-VPN_NETS="10.5.0.0/24 10.6.0.0/24 10.8.0.0/24 100.64.0.0/10"
+VPN_NETS="10.5.0.0/24 10.6.0.0/24 10.8.0.0/24 100.64.0.0/10 $VPNS_IP"
 
 # If not run as root, re‑execute with sudo
 if [[ $EUID -ne 0 ]]; then
@@ -40,12 +42,11 @@ echo "[Step 3] Allowing full access to LAN 88, Caddy LXC, and Docker..."
 ufw allow from "$MAIN_LAN" comment 'Full Access (Main LAN)'
 ufw allow from "$CADDY_IP" comment 'Full Access (Caddy LXC)'
 ufw allow from "$AITOOLS_IP" comment 'Full Access (AI Tools)'
+ufw allow from "$AITOOLS_DR_IP" comment 'Full Access (AI Tools DR)'
 ufw allow from "$DOCKER_LAN" comment 'Full Access (Docker Internal LAN)'
 
-# 4. VPN ZONES (RESTRICTED ACCESS)
+# 4. VPN ZONES (RESTRICTED ACCESS, incl. Tailscale vpns SNAT)
 echo "[Step 4] Applying limited access for VPNs..."
-VPN_NETS=""$VPN_NETS""
-
 for subnet in $VPN_NETS; do
     ufw allow from $subnet to any port 22 proto tcp comment 'SSH (VPN)'
     ufw allow from $subnet to any port 2222 proto tcp comment 'Gitea SSH (VPN)'
@@ -81,7 +82,7 @@ echo "[Step 7] Allowing IPv6 Link-Local..."
 ufw allow from fe80::/10 comment 'IPv6 Link-Local'
 
 # 8. ENABLE
-ufw enable
+ufw --force enable
 ufw status verbose
 
 echo "--- Firewall configuration complete! ---"

@@ -373,6 +373,8 @@ IN ACCEPT -p udp -dport 21027 -source main-lan -log nolog
 IN ACCEPT -p tcp -dport 22000 -source vpn-net -log nolog
 IN ACCEPT -p udp -dport 22000 -source vpn-net -log nolog
 IN ACCEPT -p udp -dport 21027 -source vpn-net -log nolog
+IN ACCEPT -p tcp -dport 22000 -source vpns -log nolog
+IN ACCEPT -p udp -dport 22000 -source vpns -log nolog
 EOC
 
 # 9. Guest 106: DNS LXC (.102)
