@@ -58,10 +58,17 @@ curl build-essential golang-go
 curl -L "https://github.com/caddyserver/xcaddy/releases/download/v0.4.2/xcaddy_0.4.2_linux_amd64.tar.gz" | tar -xz
 mv xcaddy /usr/bin/
 
-# Build your custom Caddy with plugins
-xcaddy build \
-    --with github.com/caddyserver/transform-encoder \
-    --with github.com/mholt/caddy-ratelimit
+# Build your custom Caddy with pinned plugins
+GOTOOLCHAIN=auto xcaddy build v2.11.9 \
+    --with github.com/caddyserver/transform-encoder@v0.0.0-20261214190648-aa38ba9fac31 \
+    --with github.com/mholt/caddy-ratelimit@v0.1.0 \
+    --with github.com/greenpau/caddy-security@v1.8.1
+
+# Validate modules and configuration before replacing the live binary
+./caddy list-modules | grep -E '^(security|http\.handlers\.authenticator|http\.authentication\.providers\.authorizer|http\.handlers\.rate_limit|caddy\.logging\.encoders\.transform)$'
+./caddy validate --config /srv/caddy/Caddyfile --adapter caddyfile
+# If validation ran as root with a local identity store, restore ownership before starting the service
+chown -R caddy:caddy /srv/caddy/auth
 
 # Move the binary to the standard system path
 mv caddy /usr/bin/
@@ -89,6 +96,9 @@ useradd --system \
 # Give the caddy user ownership of the config and data directories
 chown -R caddy:caddy /srv/caddy
 chown -R caddy:caddy /var/lib/caddy
+
+# Create private directory for the local Caddy Security identity store
+install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
 
 # Create log directory
 mkdir -p /var/log/caddy

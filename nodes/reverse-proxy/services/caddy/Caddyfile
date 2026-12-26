@@ -2,6 +2,41 @@
 # Main Caddy configuration for {$DOMAIN_NAME} services
 # Includes security snippets, rate limiting, and reverse proxy definitions.
 
+{
+    order authenticate before respond
+    order authorize before reverse_proxy
+
+    security {
+        local identity store localdb {
+            realm local
+            path /srv/caddy/auth/users.json
+        }
+
+        authentication portal homelab_portal {
+            crypto default token lifetime 2592000
+            crypto key sign-verify {$AUTH_JWT_SECRET}
+            enable identity store localdb
+            cookie domain {$DOMAIN_NAME}
+            cookie lifetime 2592000
+            trust login redirect uri domain suffix {$DOMAIN_NAME} path prefix /
+            ui {
+                links {
+                    "Homelab Dashboard" https://homelab-dash.{$DOMAIN_NAME}/
+                    "My Identity" "/whoami"
+                    "Settings & MFA" "/settings"
+                }
+            }
+        }
+
+        authorization policy homelab_policy {
+            set auth url https://auth.{$DOMAIN_NAME}/
+            crypto key verify {$AUTH_JWT_SECRET}
+            allow roles authp/admin authp/user
+            inject headers with claims
+        }
+    }
+}
+
 # ---- snippets ----
 
 # ---- 🌐 ACCESS + RATE LIMIT SNIPPET ----
@@ -13,6 +48,11 @@
     handle @not_lan {
         respond "LAN party only." 403
     }
+}
+
+# Reusable Caddy Security SSO policy (pair with access_policy_lan)
+(require_sso) {
+    authorize with homelab_policy
 }
 
 # WAN-allowed access policy (no IP restriction, but rate-limited for WAN)
@@ -680,12 +720,25 @@ sys-stats.{$DOMAIN_NAME} {
     reverse_proxy 192.168.50.85:10482
 }
 
+auth.{$DOMAIN_NAME} {
+    import common-headers
+    import common-robots
+    import access_policy_lan
+    import common-logging-plaintext auth
+    import common-logging auth
+
+    handle {
+        authenticate with homelab_portal
+    }
+}
+
 homelab-dash.{$DOMAIN_NAME} {
     import common-headers
     import common-robots
     import access_policy_lan
     import common-logging-plaintext pages
     import common-logging pages
+    import require_sso
 
     reverse_proxy 192.168.50.85:8088
 }

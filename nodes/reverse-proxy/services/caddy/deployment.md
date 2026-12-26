@@ -11,6 +11,7 @@ Network topology (backend node IPs and trusted LAN CIDRs) is **hardcoded in the 
 | `.../caddy/Caddyfile` | Tracked config (backend IPs inline; secrets via `{$VAR}`) |
 | `.../caddy/Caddyfile.env.example` | Secrets template only |
 | `/srv/caddy/caddy.env` | Real secrets (not in clone) |
+| `/srv/caddy/auth/users.json` | Local Caddy Security identity store (`0600` `caddy:caddy`, not in clone) |
 | `/srv/caddy/Caddyfile.experimental` | Local/experimental sites (not in clone) |
 | `/srv/caddy/syncthing-upstream.pem` | Trusted public certificate for the Syncthing GUI upstream |
 | `/srv/caddy/Caddyfile` | Symlink → tracked Caddyfile |
@@ -22,6 +23,10 @@ Network topology (backend node IPs and trusted LAN CIDRs) is **hardcoded in the 
 | `DOMAIN_NAME` | Public base domain for site blocks |
 | `GLANCES_HASH` | Basic-auth hash for glances |
 | `IPV6_PREFIX` | Trusted IPv6 prefix in private-only matchers |
+| `AUTH_JWT_SECRET` | Shared signing/verification secret for Caddy Security JWT tokens |
+| `AUTHP_ADMIN_USER` | Initial bootstrap admin username (read only when creating `users.json`) |
+| `AUTHP_ADMIN_EMAIL` | Initial bootstrap admin email (read only when creating `users.json`) |
+| `AUTHP_ADMIN_SECRET` | Initial bootstrap admin password (read only when creating `users.json`) |
 
 Authentication for `media.{$DOMAIN_NAME}` is handled natively by Copyparty (`owner` and `pub` accounts with `scrypt` hashes and persistent cookies); anonymous `g: *` playback for media extensions remains open with missing files normalised to `404`. Authentication for `wud.{$DOMAIN_NAME}` is handled natively by What's Up Docker 9 (admin credentials in `/srv/whats-up-docker/.env` on `docker-services`).
 
@@ -39,6 +44,38 @@ curl --fail --show-error --silent --output /dev/null \
 ```
 
 Refresh Caddy's copy if Syncthing renews or regenerates its GUI certificate. Repeat the connection check and reload Caddy to load the new certificate.
+
+### Caddy Security SSO (`auth.{$DOMAIN_NAME}`)
+
+Caddy uses `github.com/greenpau/caddy-security` to provide a centralised, Bitwarden-friendly login portal at `auth.{$DOMAIN_NAME}` with 30-day persistent cookies scoped to `{$DOMAIN_NAME}`.
+
+Pinned build recipe (build in `/tmp/caddy-build` and validate before replacing `/usr/bin/caddy`):
+
+```bash
+GOTOOLCHAIN=auto xcaddy build v2.11.9 \
+    --with github.com/caddyserver/transform-encoder@v0.0.0-20261214190648-aa38ba9fac31 \
+    --with github.com/mholt/caddy-ratelimit@v0.1.0 \
+    --with github.com/greenpau/caddy-security@v1.8.1
+```
+
+Validate the candidate binary and config before swapping:
+
+```bash
+/tmp/caddy-build/caddy list-modules | grep -E '^(security|http\.handlers\.authenticator|http\.authentication\.providers\.authorizer|http\.handlers\.rate_limit|caddy\.logging\.encoders\.transform)$'
+(set -a && source /srv/caddy/caddy.env && set +a && /tmp/caddy-build/caddy validate --config /srv/caddy/Caddyfile --adapter caddyfile)
+sudo chown -R caddy:caddy /srv/caddy/auth
+```
+
+Ensure `/srv/caddy/auth` exists and is writable by the `caddy` user before starting:
+
+```bash
+sudo install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
+```
+
+- **Bootstrap behaviour**: `AUTHP_ADMIN_USER`, `AUTHP_ADMIN_EMAIL`, and `AUTHP_ADMIN_SECRET` are only read when `/srv/caddy/auth/users.json` does not yet exist. Local usernames must be 3–50 lowercase alphanumeric characters (e.g. `admin`). Running `caddy validate` as `root` creates `root`-owned files under `/srv/caddy/auth`, so run `sudo chown -R caddy:caddy /srv/caddy/auth` (or delete the generated DB files before starting `caddy.service`). Password rotation and optional TOTP MFA enrolment are managed afterwards via `https://auth.{$DOMAIN_NAME}/settings`.
+- **Protecting internal apps**: Pair `import access_policy_lan` with `import require_sso` inside any LAN-only site block.
+- **Portal ordering**: Keep `authenticate with homelab_portal` wrapped inside `handle { ... }` on `auth.{$DOMAIN_NAME}` so `access_policy_lan` evaluates first and rejects non-LAN clients with `403`.
+- **Backups**: `/srv/caddy/auth/users.json` is pulled on-demand by `scrape-configs-and-secrets.sh` on `ai-tools`.
 
 ### Deployment Strategy
 

@@ -204,6 +204,9 @@ if require_root_ssh "reverse-proxy" "${NODES["reverse-proxy"]}"; then
     pull_remote_file "${NODES["reverse-proxy"]}" \
         "/srv/caddy/syncthing-upstream.pem" \
         "$(vault_path "reverse-proxy" "/srv/caddy/syncthing-upstream.pem")"
+    pull_remote_file "${NODES["reverse-proxy"]}" \
+        "/srv/caddy/auth/users.json" \
+        "$(vault_path "reverse-proxy" "/srv/caddy/auth/users.json")"
 else
     echo "Warning: skipped reverse-proxy explicit files (root SSH to reverse-proxy failed)"
 fi

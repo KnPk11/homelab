@@ -43,6 +43,56 @@ Utilise **basic auth** or OAuth (e.g., Authelia or an OIDC plugin) for sensitive
 - Does not support HTTPS or secure session management.
 - Lacks native brute-force protection.
 
+### Form-Based SSO (Caddy Security)
+
+For internal dashboards that lack native authentication, `github.com/greenpau/caddy-security` provides an in-process, form-based login portal with persistent cookies across subdomains and optional TOTP MFA — avoiding browser Basic Auth pop-ups and extra sidecar containers.
+
+```caddyfile
+{
+    order authenticate before respond
+    order authorize before reverse_proxy
+
+    security {
+        local identity store localdb {
+            realm local
+            path /srv/caddy/auth/users.json
+        }
+
+        authentication portal homelab_portal {
+            crypto default token lifetime 2592000
+            crypto key sign-verify {$AUTH_JWT_SECRET}
+            enable identity store localdb
+            cookie domain example.com
+            cookie lifetime 2592000
+            trust login redirect uri domain suffix example.com path prefix /
+        }
+
+        authorization policy homelab_policy {
+            set auth url https://auth.example.com/
+            crypto key verify {$AUTH_JWT_SECRET}
+            allow roles authp/admin authp/user
+            inject headers with claims
+        }
+    }
+}
+
+(require_sso) {
+    authorize with homelab_policy
+}
+
+auth.example.com {
+    import access_policy_lan
+
+    handle {
+        authenticate with homelab_portal
+    }
+}
+```
+
+- **Matcher ordering**: Wrap `authenticate with homelab_portal` inside `handle { ... }` on `auth.example.com` so `access_policy_lan` rejects non-LAN requests with `403` before reaching the login handler.
+- **Bitwarden autofill**: Save `https://auth.example.com` as the login item URI rather than individual app subdomains. Note that local accounts use a two-step flow (username screen followed by password screen, plus TOTP if enabled).
+- **Self-service settings**: Change passwords and optionally enrol TOTP MFA via `https://auth.example.com/settings`.
+
 ### Rate Limiting
 
 Caddy's `rate_limit` directive can be applied to any path or request using matchers (like `path`, `ip`, or `header`).
