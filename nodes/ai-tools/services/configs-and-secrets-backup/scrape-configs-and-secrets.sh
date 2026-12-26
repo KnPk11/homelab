@@ -182,19 +182,6 @@ do
     pull_local_file "$local_file" "$(vault_path "ai-tools" "$local_file")"
 done
 
-# scratch-pc explicit non-glob / outside-/srv configs (Copyparty scrypt accounts & salt, Soundboard play token)
-if require_root_ssh "scratch-pc" "${NODES["scratch-pc"]}"; then
-    echo "Backing up explicit configs on scratch-pc..."
-    pull_remote_file "${NODES["scratch-pc"]}" \
-        "/opt/web-apps-private/copyparty/copyparty.conf" \
-        "$(vault_path "scratch-pc" "/opt/web-apps-private/copyparty/copyparty.conf")"
-    pull_remote_file "${NODES["scratch-pc"]}" \
-        "/etc/soundboard.env" \
-        "$(vault_path "scratch-pc" "/etc/soundboard.env")"
-else
-    echo "Warning: skipped scratch-pc explicit files (root SSH to scratch-pc failed)"
-fi
-
 # reverse-proxy explicit non-glob Caddy files (experimental sites + Syncthing upstream cert)
 if require_root_ssh "reverse-proxy" "${NODES["reverse-proxy"]}"; then
     echo "Backing up Caddy host-local files on reverse-proxy..."
