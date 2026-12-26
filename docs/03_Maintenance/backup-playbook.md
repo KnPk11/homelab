@@ -114,6 +114,14 @@ php occ user:delete [OLD-USERNAME]
 truncate -s 0 /path/to/nextcloud.log
 ```
 
+### 3.5 Pre-upgrade snapshots & leftover upgrade dumps
+
+Prefer a **Proxmox VM/LXC snapshot** (briefly stopping the service/DB or using maintenance mode / quiescing) over ad-hoc tarballs, `.bak` copies, or SQL dumps inside the guest — it covers ~95% of upgrade rollbacks without littering the guest filesystem.
+
+- **Exceptions (~5%):** Take an in-guest logical DB dump only for major DB engine upgrades or risky schema migrations, and delete it once verified.
+- **Automated pruning:** `shared/proxmox/proxmox-snapshot.sh` runs daily (`02:00`) on Proxmox hosts and automatically prunes any snapshot older than 14 days (prefix with `keep-` to pin one).
+- **Not a backup:** Snapshots replace ad-hoc pre-upgrade guest dumps, not scheduled off-host PBS backups.
+
 ## 🔐 4. Configs and secrets
 
 Live secrets and host-only configs - run the on-demand scraper after unlocking God Mode SSH:
