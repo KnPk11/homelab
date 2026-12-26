@@ -54,21 +54,14 @@ sudo systemctl enable --now fstrim.timer
 
 ```bash
 sudo fstrim -av
+
+# On Proxmox hosts: also trim running LXCs so thin LVM reclaims freed blocks
+for ct in $(pct list | awk 'NR>1 && $2=="running" {print $1}'); do pct fstrim "$ct"; done
 ```
 
 ### 3.2 VS Code remote sessions
 
-```bash
-# How large is it?
-du -sh ~/.vscode-server 2>/dev/null
-du -sh ~/.vscode-server/code-* 2>/dev/null | sort -h
-
-# List builds (newest mtime last is a reasonable “current” guess — verify before delete)
-ls -lt ~/.vscode-server | head
-```
-
-> [!TIP]
-> **While connected:** Prefer deleting only builds that are clearly old.
+Automated via `shared/scripts/prune-vscode-server.sh` every 3 days at `03:00` across all homelab nodes except `nas` (OMV), keeping active + newest + 1 extra build (`--keep-extra 0` on `ops`). See [VS Code Server Prune](./vscode-server-prune.md) for deployment, cron setup, and manual dry-run/apply commands.
 
 ### 3.3 Docker clean-up
 
@@ -121,6 +114,47 @@ Prefer a **Proxmox VM/LXC snapshot** (briefly stopping the service/DB or using m
 - **Exceptions (~5%):** Take an in-guest logical DB dump only for major DB engine upgrades or risky schema migrations, and delete it once verified.
 - **Automated pruning:** `shared/proxmox/proxmox-snapshot.sh` runs daily (`02:00`) on Proxmox hosts and automatically prunes any snapshot older than 14 days (prefix with `keep-` to pin one).
 - **Not a backup:** Snapshots replace ad-hoc pre-upgrade guest dumps, not scheduled off-host PBS backups.
+
+### 3.6 Fleet maintenance cleanup procedure (on-demand)
+
+Repeatable playbook for periodic fleet-wide disk hygiene from `ai-tools` across all nodes in `inventory.yml`. Always unlock God Mode SSH (`ai-key-unlock && source ~/.ssh/ai-key-agent.sh`) and run a **read-only audit first** before deleting ad-hoc files.
+
+1. **Audit & remove leftover upgrade backups and temp files**
+   - Scan `/root`, `/home`, `/tmp`, `/var/tmp`, `/srv`, `/opt`, `/etc` (plus `/mnt/appdata` on `docker-services`) for stale `.bak*`, `.pre-*`, `.sql`, `.tar*`, `.tgz`, `.zip`, `.tmp`, `.swp`, and upgrade backup directories.
+   - Known recurring spots to inspect:
+     - `pulse`: `/opt/pulse/config-backups/pulse.backup.*` and `/etc/pulse.backup.*` (upgrade copies containing large `metrics.db` files).
+     - `reverse-proxy`: `/srv/caddy/backups/` (old Caddy binaries and `Caddyfile.bak*`).
+     - `docker-services`: `/srv/*/pre-upgrade*.sql`, `/srv/backups/`, stale `*.bak*`, and Nextcloud `updater-*` directories.
+     - `lab-vm` & `scratch-pc`: `/root/*.tar.gz`, stale app logs, old `openclaw.json.bak*`, `copyparty.conf.bak*`, and `story-cards/backups/`.
+     - `ai-tools`: inactive older versions under `~/.antigravity-hub-server/bin/` (verify the running version via `ps` first) and stray `/root/.bash_history-*.tmp` / `.swp`.
+   - Verify symlinks (e.g. `readlink -f $(command -v grok)`) and open file descriptors before deleting binaries or logs.
+
+   > [!IMPORTANT]
+   > **Do not delete (intentional / active):** `pve2` `/var/lib/vz/dump/vzdump-lxc-*.tar.zst` (DR backups from `lxc-emergency-backup.sh`), `pve1` `/mnt/newdrive/template/iso/` (boot/utility ISOs), `reverse-proxy` `/mnt/logs` & `k8s` `/mnt/caddy-logs` (live Caddy log store), `vpns` `/etc/resolv.pre-tailscale-backup.conf` (Tailscale-managed), Pulse's live `nodes.enc.backup*` / `api_tokens.json.backup`, and OS/package-managed files (`/etc/pve/authkey.pub.old`, `*.dpkg-old`, `/etc/lvm/lvm.conf.bak`).
+
+2. **Cap `systemd-journald` & clean APT caches (all hosts)**
+
+   Ensure `/etc/systemd/journald.conf.d/99-homelab-size.conf` is in place on every node, then vacuum and clear APT caches:
+
+   ```ini
+   [Journal]
+   SystemMaxUse=200M
+   MaxRetentionSec=1month
+   ```
+
+   ```bash
+   sudo systemctl restart systemd-journald
+   sudo journalctl --vacuum-size=150M
+   sudo apt-get clean
+   ```
+
+3. **Verify & run VS Code Server prune**
+
+   Confirm `/etc/cron.d/prune-vscode-server` (or root crontab on `lab-vm`/`scratch-pc`) is present on all nodes except `nas`, and optionally trigger an immediate run (see [VS Code Server Prune](./vscode-server-prune.md)).
+
+4. **Run `fstrim` & compare disk usage**
+
+   Run `fstrim -av` on bare-metal hosts and VMs (`pve1`, `pve2`, `docker-services`, `nas`, `lab-vm`, `scratch-pc`), run `pct fstrim` on `pve1` for all running LXCs (see §3.1), and compare before/after `df -h` across the fleet.
 
 ## 🔐 4. Configs and secrets
 

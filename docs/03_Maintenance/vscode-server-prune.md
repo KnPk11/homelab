@@ -30,9 +30,9 @@ sudo /usr/local/sbin/prune-vscode-server.sh --apply --keep-extra 1 --all
 
 ## Cron Setup
 
-Scheduled as **root** every **3 days at 03:00** (before the PBS guest backup window) on **`scratch-pc`**, **`ai-tools`**, and **`ops`**:
+Scheduled as **root** every **3 days at 03:00** (before the PBS guest backup window) across all homelab nodes except **`nas`** (OMV):
 
-- **`scratch-pc`** (crontab) and **`ai-tools`** (`/etc/cron.d/prune-vscode-server` via [`nodes/ai-tools/scripts/deploy-hygiene.sh`](../../nodes/ai-tools/scripts/deploy-hygiene.sh)):
+- **Fleet default (`--keep-extra 1 --all`)**: `/etc/cron.d/prune-vscode-server` on `pve1`, `pve2`, `docker-services`, `reverse-proxy`, `ai-tools` (via [`nodes/ai-tools/scripts/deploy-hygiene.sh`](../../nodes/ai-tools/scripts/deploy-hygiene.sh)), `dns`, `pulse`, `vpns`, `pbs`, `k8s`, and `syslog`; root crontab on `lab-vm` and `scratch-pc`:
 
 ```cron
 0 3 */3 * * root /usr/local/sbin/prune-vscode-server.sh --apply --keep-extra 1 --all >> /var/log/prune-vscode-server.log 2>&1
@@ -44,9 +44,7 @@ Scheduled as **root** every **3 days at 03:00** (before the PBS guest backup win
 0 3 */3 * * root /usr/local/sbin/prune-vscode-server.sh --apply --keep-extra 0 --all >> /var/log/prune-vscode-server.log 2>&1
 ```
 
-Log: `/var/log/prune-vscode-server.log` (rotated on `ai-tools` and `ops` via `/etc/logrotate.d/`).
-
-Manual one-offs on other hosts are fine; keep automated schedules limited to hosts with recurring VS Code Remote-SSH churn.
+Log: `/var/log/prune-vscode-server.log` (rotated weekly via `/etc/logrotate.d/`).
 
 ## Notes
 
