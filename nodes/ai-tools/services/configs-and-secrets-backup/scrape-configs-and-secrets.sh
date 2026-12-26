@@ -68,9 +68,10 @@ PATH_SWEEPS=(
     "scratch-pc:/srv"
     "docker-services:/srv"
     "docker-services:/opt/scripts/Security"
-    # Public web-apps clone (story-cards/.env; other apps may add .env later)
+    # Public & private web-apps clones (story-cards/.env, markpress/.env, etc.)
     "lab-vm:/opt/web-apps"
     "scratch-pc:/opt/web-apps"
+    "scratch-pc:/opt/web-apps-private"
     "nas:/opt/scripts/Security"
     "pve1:/opt/scripts/Security"
 )
@@ -164,6 +165,49 @@ pull_remote_file() {
     fi
 }
 
+pull_local_file() {
+    local src="$1" local_dest="$2"
+    if [[ -f "$src" && -s "$src" ]]; then
+        mkdir -p "$(dirname "$local_dest")"
+        cp -p "$src" "$local_dest"
+    fi
+}
+
+# Local ai-tools host-only secrets and audit/sweep maps (not in Git)
+echo "Backing up local ai-tools configs & secrets..."
+for local_file in \
+    /root/.config/gitea/issue-token.env \
+    /var/lib/weekly-sweep/dstnat.ports \
+    /root/.config/ops-local/manifest.json \
+    /srv/homelab-watch/telegram.env \
+    /etc/ssh/telegram.env
+do
+    pull_local_file "$local_file" "$(vault_path "ai-tools" "$local_file")"
+done
+
+# scratch-pc explicit non-glob configs (Copyparty scrypt accounts & salt)
+if require_root_ssh "scratch-pc" "${NODES["scratch-pc"]}"; then
+    echo "Backing up Copyparty config on scratch-pc..."
+    pull_remote_file "${NODES["scratch-pc"]}" \
+        "/opt/web-apps-private/copyparty/copyparty.conf" \
+        "$(vault_path "scratch-pc" "/opt/web-apps-private/copyparty/copyparty.conf")"
+else
+    echo "Warning: skipped scratch-pc explicit files (root SSH to scratch-pc failed)"
+fi
+
+# reverse-proxy explicit non-glob Caddy files (experimental sites + Syncthing upstream cert)
+if require_root_ssh "reverse-proxy" "${NODES["reverse-proxy"]}"; then
+    echo "Backing up Caddy host-local files on reverse-proxy..."
+    pull_remote_file "${NODES["reverse-proxy"]}" \
+        "/srv/caddy/Caddyfile.experimental" \
+        "$(vault_path "reverse-proxy" "/srv/caddy/Caddyfile.experimental")"
+    pull_remote_file "${NODES["reverse-proxy"]}" \
+        "/srv/caddy/syncthing-upstream.pem" \
+        "$(vault_path "reverse-proxy" "/srv/caddy/syncthing-upstream.pem")"
+else
+    echo "Warning: skipped reverse-proxy explicit files (root SSH to reverse-proxy failed)"
+fi
+
 if require_root_ssh "lab-vm" "$OPENCLAW_IP"; then
     echo "Backing up /home/k/.openclaw on lab-vm..."
     DEST="$(vault_path "lab-vm" "/home/k/.openclaw")"
@@ -192,6 +236,10 @@ fi
 #   /srv/anytype-sync-logic/etc/         → client.yml (apps), node configs, .aws/
 # client.yml lives at etc/client.yml (not under docker-generateconfig).
 if require_root_ssh "docker-services" "$HOMELAB_IP"; then
+    pull_remote_file "$HOMELAB_IP" \
+        "/srv/dozzle/users.yml" \
+        "$(vault_path "docker-services" "/srv/dozzle/users.yml")"
+
     for SRC in \
         /srv/anytype/docker-generateconfig \
         /srv/anytype-sync-logic/etc
@@ -239,9 +287,16 @@ if require_root_ssh "pulse" "${NODES["pulse"]}"; then
         --include='/.encryption.key' \
         --include='/.install_id' \
         --include='/nodes.enc' \
+        --include='/apprise.enc' \
+        --include='/ai.enc' \
+        --include='/email.enc' \
+        --include='/deadman.enc' \
+        --include='/alerts.json' \
         --include='/system.json' \
         --include='/org.json' \
         --include='/api_tokens.json' \
+        --include='/guest_metadata.json' \
+        --include='/host_metadata.json' \
         --exclude='*' \
         "root@${NODES["pulse"]}:/etc/pulse/" "$DEST/" || \
         echo "Warning: rsync failed for /etc/pulse on pulse"
@@ -300,13 +355,17 @@ backup_pve_host() {
         pve_rsync_matching "$host" "$ip" /usr/local/lib/systemd/network '*.link'
     fi
 
-    # Host-local mounts, network, spindown, SMART, and root cron jobs
+    # Host-local mounts, firewall, network, spindown, SMART, Telegram, and root cron jobs
     local remote_file
     for remote_file in \
+        "/etc/pve/nodes/${host}/host.fw" \
         /etc/fstab \
         /etc/network/interfaces \
+        /etc/default/fix-network \
         /etc/default/hd-idle \
         /etc/smartd.conf \
+        /srv/homelab-watch/telegram.env \
+        /etc/ssh/telegram.env \
         /var/spool/cron/crontabs/root
     do
         pull_remote_file "$ip" "$remote_file" "$(vault_path "$host" "$remote_file")"
