@@ -9,20 +9,20 @@ MANIFEST="${MANIFEST:-$HOME/.config/ops-local/manifest.json}"
 THIS=$(hostname -s 2>/dev/null || true)
 
 declare -A CHECKS
-CHECKS[pve1]=reboot
-CHECKS[pve2]=reboot
-CHECKS[reverse-proxy]=reboot,crowdsec
-CHECKS[docker-services]=reboot
-CHECKS[ai-tools]=dstnat,reboot
-CHECKS[lab-vm]=reboot
-CHECKS[scratch-pc]=reboot
-CHECKS[dns]=reboot
-CHECKS[k8s]=reboot
-CHECKS[nas]=reboot
-CHECKS[pbs]=reboot
-CHECKS[pulse]=reboot
-CHECKS[vpns]=reboot
-CHECKS[ops]=reboot
+CHECKS[pve1]=reboot,disk
+CHECKS[pve2]=reboot,disk
+CHECKS[reverse-proxy]=reboot,disk,crowdsec
+CHECKS[docker-services]=reboot,disk
+CHECKS[ai-tools]=dstnat,reboot,disk
+CHECKS[lab-vm]=reboot,disk
+CHECKS[scratch-pc]=reboot,disk
+CHECKS[dns]=reboot,disk
+CHECKS[k8s]=reboot,disk
+CHECKS[nas]=reboot,disk
+CHECKS[pbs]=reboot,disk
+CHECKS[pulse]=reboot,disk
+CHECKS[vpns]=reboot,disk
+CHECKS[ops]=reboot,disk
 
 if [[ -f "$MANIFEST" ]]; then
   while IFS=$'\t' read -r host path; do
@@ -101,7 +101,7 @@ deploy_host() {
     "$SCRIPT_DIR/deploy.sh" \
     "$host:/tmp/weekly-sweep/"
   ssh -F "$SSH_CFG" -o BatchMode=yes -o ConnectTimeout=8 "$host" \
-    "chmod +x /tmp/weekly-sweep/deploy.sh /tmp/weekly-sweep/weekly-sweep.sh && /tmp/weekly-sweep/deploy.sh --checks '$checks'"
+    "chmod +x /tmp/weekly-sweep/deploy.sh /tmp/weekly-sweep/weekly-sweep.sh && /tmp/weekly-sweep/deploy.sh --checks '$checks' && rm -rf /tmp/weekly-sweep"
 }
 
 for h in "${hosts[@]}"; do

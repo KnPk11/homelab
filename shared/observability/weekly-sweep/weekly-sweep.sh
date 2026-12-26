@@ -20,6 +20,8 @@ DSTNAT_PORTS="${DSTNAT_PORTS:-/var/lib/weekly-sweep/dstnat.ports}"
 LURES_LIST="${LURES_LIST:-/var/lib/weekly-sweep/lures.list}"
 WG_PORT="${WG_PORT:-51821}"
 CROWDSEC_BOUNCERS="${CROWDSEC_BOUNCERS:-mikrotik-bouncer,firewall-bouncer}"
+DISK_WARN_PCT="${DISK_WARN_PCT:-85}"
+DISK_CRIT_PCT="${DISK_CRIT_PCT:-95}"
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
 
@@ -81,6 +83,29 @@ check_reboot() {
     [[ "$flag" -eq 1 ]] && d+=$'\nflag: /var/run/reboot-required'
     [[ -n "$ksta" ]] && d+=$'\nneedrestart KSTA: '"$ksta"' (2=stale kernel)'
     add amber "reboot required on ${HOST}" "$d"
+  fi
+}
+
+check_disk() {
+  local crit_lines="" warn_lines=""
+  while IFS=$'\t' read -r pct used avail size mnt; do
+    [[ -z "$pct" ]] && continue
+    local line="${mnt}: ${pct}% (${used}/${size}, ${avail} free)"
+    if (( pct >= DISK_CRIT_PCT )); then
+      crit_lines+="${crit_lines:+$'\n'}${line}"
+    elif (( pct >= DISK_WARN_PCT )); then
+      warn_lines+="${warn_lines:+$'\n'}${line}"
+    fi
+  done < <(df -P -h -l -x tmpfs -x devtmpfs -x squashfs -x overlay -x fuse -x efivarfs -x vfat 2>/dev/null | \
+    awk 'NR>1 && $1 ~ /^\// && $6 !~ /^\/boot(\/|$)/ && $6 != "/etc/pve" && !seen[$1]++ {
+      gsub(/%/, "", $5);
+      if ($5 ~ /^[0-9]+$/) printf "%s\t%s\t%s\t%s\t%s\n", $5, $3, $4, $2, $6
+    }')
+  if [[ -n "$crit_lines" ]]; then
+    add red "disk usage >= ${DISK_CRIT_PCT}% on ${HOST}" "${crit_lines}"$'\n'"run cleanup-playbook.md"
+  fi
+  if [[ -n "$warn_lines" ]]; then
+    add amber "disk usage >= ${DISK_WARN_PCT}% on ${HOST}" "${warn_lines}"$'\n'"run cleanup-playbook.md"
   fi
 }
 
@@ -302,6 +327,7 @@ for c in "${_checks[@]}"; do
   [[ -z "$c" ]] && continue
   case "$c" in
     reboot) check_reboot ;;
+    disk) check_disk ;;
     crowdsec) check_crowdsec ;;
     dstnat) check_dstnat ;;
     lures) check_lures ;;

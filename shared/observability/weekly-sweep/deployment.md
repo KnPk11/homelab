@@ -2,8 +2,8 @@
 
 Deterministic Sunday timer. **No LLM.** Telegram is fatter than the doorbells and colour-coded:
 
-- 🔴 **RED** — broken control (CrowdSec down, new WAN dstnat, planted file gone). Skip monthly AI until empty.
-- 🟠 **AMBER** — maintenance (reboot-required, expected dstnat unpublished). Monthly AI can still run.
+- 🔴 **RED** — broken control (CrowdSec down, new WAN dstnat, planted file gone, local disk ≥ 95%). Skip monthly AI until empty.
+- 🟠 **AMBER** — maintenance (reboot-required, expected dstnat unpublished, local disk ≥ 85%). Monthly AI can still run.
 - 🟢 **green** — silent.
 
 Host lists live **here**, not in `nodes/*/deployment.md`. Same idea as the [SSH doorbell](../ssh-doorbell/deployment.md). Pointer from [universal node bootstrap](../../../docs/00_Infrastructure/universal-node-bootstrap.md) §5.
@@ -11,6 +11,7 @@ Host lists live **here**, not in `nodes/*/deployment.md`. Same idea as the [SSH 
 | Check | Where | What |
 | :--- | :--- | :--- |
 | Reboot | every Linux sweep host except `syslog` | `/var/run/reboot-required` and `needrestart` kernel stale if installed |
+| Disk | every Linux sweep host except `syslog` | local filesystems (excluding `/boot*` and `/etc/pve`) ≥ `DISK_WARN_PCT` (`85%`, AMBER) or ≥ `DISK_CRIT_PCT` (`95%`, RED) |
 | CrowdSec | `reverse-proxy` | unit active; `mikrotik-bouncer` + `firewall-bouncer` present and not revoked |
 | DSTNAT | `ai-tools` via `svc_backup` job key | enabled WAN dstnat matches host-local `/var/lib/weekly-sweep/dstnat.ports`; WG listen-port from `/etc/default/weekly-sweep` |
 | Planted files | hosts that have a local expected-path list | `test -e` only. List is mode `600` under `/var/lib/weekly-sweep/` (not in git) |
@@ -19,12 +20,12 @@ Host lists live **here**, not in `nodes/*/deployment.md`. Same idea as the [SSH 
 
 | Host | Checks |
 | :--- | :--- |
-| `ai-tools` | dstnat, reboot |
-| `pve1` | reboot, planted files |
-| `pve2` | reboot |
-| `reverse-proxy` | reboot, crowdsec, planted files |
-| `docker-services` | reboot, planted files |
-| `dns`, `k8s`, `lab-vm`, `nas`, `ops`, `pbs`, `pulse`, `scratch-pc`, `vpns` | reboot, planted files |
+| `ai-tools` | dstnat, reboot, disk |
+| `pve1` | reboot, disk, planted files |
+| `pve2` | reboot, disk |
+| `reverse-proxy` | reboot, disk, crowdsec, planted files |
+| `docker-services` | reboot, disk, planted files |
+| `dns`, `k8s`, `lab-vm`, `nas`, `ops`, `pbs`, `pulse`, `scratch-pc`, `vpns` | reboot, disk, planted files |
 
 Timers run **on each box**. They do not use God Mode (`ai-key-unlock`). DSTNAT uses `~/.ssh/id_ed25519_mt_backup` like MikroTik capture.
 

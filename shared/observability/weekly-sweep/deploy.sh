@@ -7,16 +7,16 @@ THIS_HOST=$(hostname -s 2>/dev/null || hostname)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --checks) CHECKS="${2:-}"; shift 2 ;;
-    *) echo "usage: deploy.sh --checks reboot,crowdsec,dstnat,lures" >&2; exit 2 ;;
+    *) echo "usage: deploy.sh --checks reboot,disk,crowdsec,dstnat,lures" >&2; exit 2 ;;
   esac
 done
 
 if [[ -z "$CHECKS" ]]; then
   auto=()
-  [[ -d /etc/pve ]] && auto+=(reboot)
+  [[ -d /etc/pve ]] && auto+=(reboot disk)
   case "$THIS_HOST" in
     reverse-proxy|docker-services|lab-vm|scratch-pc|dns|k8s|nas|pbs|pulse|vpns|ai-tools|ops)
-      auto+=(reboot) ;;
+      auto+=(reboot disk) ;;
   esac
   command -v cscli >/dev/null 2>&1 && auto+=(crowdsec)
   [[ -f /root/.ssh/id_ed25519_mt_backup ]] && auto+=(dstnat)
@@ -53,6 +53,8 @@ DSTNAT_PORTS=/var/lib/weekly-sweep/dstnat.ports
 LURES_LIST=/var/lib/weekly-sweep/lures.list
 WG_PORT=51821
 CROWDSEC_BOUNCERS=mikrotik-bouncer,firewall-bouncer
+DISK_WARN_PCT=85
+DISK_CRIT_PCT=95
 EOF
 chmod 644 /etc/default/weekly-sweep
 
