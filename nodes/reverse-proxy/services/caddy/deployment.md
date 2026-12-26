@@ -10,8 +10,10 @@ Network topology (backend node IPs and trusted LAN CIDRs) is **hardcoded in the 
 | :--- | :--- |
 | `.../caddy/Caddyfile` | Tracked config (backend IPs inline; secrets via `{$VAR}`) |
 | `.../caddy/Caddyfile.env.example` | Secrets template only |
-| `/srv/caddy/caddy.env` | Real secrets (not in clone) |
-| `/srv/caddy/auth/users.json` | Local Caddy Security identity store (`0600` `caddy:caddy`, not in clone) |
+| `/srv/caddy/caddy.env` | Runtime secrets (`0600` `root:root`, decrypted from SOPS-encrypted `.../caddy/caddy.env`) |
+| `.../caddy/caddy.env` | SOPS-encrypted runtime secrets (wrapped for `reverse-proxy` + Master Admin) |
+| `/srv/caddy/auth/users.json` | Local Caddy Security identity store (`0600` `caddy:caddy`, decrypted from SOPS-encrypted `.../caddy/users.json`) |
+| `.../caddy/users.json` | SOPS-encrypted local identity store backup (wrapped for `reverse-proxy` + Master Admin) |
 | `/srv/caddy/Caddyfile.experimental` | Local/experimental sites (not in clone) |
 | `/srv/caddy/syncthing-upstream.pem` | Trusted public certificate for the Syncthing GUI upstream |
 | `/srv/caddy/Caddyfile` | Symlink → tracked Caddyfile |
@@ -72,10 +74,18 @@ Ensure `/srv/caddy/auth` exists and is writable by the `caddy` user before start
 sudo install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
 ```
 
-- **Bootstrap behaviour**: `AUTHP_ADMIN_USER`, `AUTHP_ADMIN_EMAIL`, and `AUTHP_ADMIN_SECRET` are only read when `/srv/caddy/auth/users.json` does not yet exist. Local usernames must be 3–50 lowercase alphanumeric characters (e.g. `admin`). Running `caddy validate` as `root` creates `root`-owned files under `/srv/caddy/auth` and any new log files under `/mnt/logs/current/caddy/{json,plaintext}/`, so restore `caddy:caddy` ownership on both (or delete the generated DB files) before starting `caddy.service`. Password rotation and optional TOTP MFA enrolment are managed afterwards via `https://auth.{$DOMAIN_NAME}/settings`.
+- **Bootstrap behaviour**: `AUTHP_ADMIN_USER`, `AUTHP_ADMIN_EMAIL`, and `AUTHP_ADMIN_SECRET` are only read when `/srv/caddy/auth/users.json` does not yet exist. Local usernames must be 3–50 lowercase alphanumeric characters (e.g. `admin`). After the initial `users.json` is created, remove the three `AUTHP_ADMIN_*` lines from `/srv/caddy/caddy.env` so the plaintext bootstrap password is not kept on disk (only `AUTH_JWT_SECRET` is required at runtime). Running `caddy validate` as `root` creates `root`-owned files under `/srv/caddy/auth` and any new log files under `/mnt/logs/current/caddy/{json,plaintext}/`, so restore `caddy:caddy` ownership on both (or delete the generated DB files) before starting `caddy.service`. Password rotation and optional TOTP MFA enrolment are managed afterwards via `https://auth.{$DOMAIN_NAME}/settings`.
+- **SOPS restore**: Both `caddy.env` and `users.json` are tracked SOPS-encrypted under `nodes/reverse-proxy/services/caddy/` (wrapped for `reverse-proxy` + Master Admin). Restore them on `reverse-proxy` with:
+
+  ```bash
+  sudo sh -c 'sops -d /opt/homelab-repo/nodes/reverse-proxy/services/caddy/caddy.env > /srv/caddy/caddy.env && chmod 600 /srv/caddy/caddy.env && chown root:root /srv/caddy/caddy.env'
+  sudo sh -c 'sops -d /opt/homelab-repo/nodes/reverse-proxy/services/caddy/users.json > /srv/caddy/auth/users.json && chmod 600 /srv/caddy/auth/users.json && chown caddy:caddy /srv/caddy/auth/users.json'
+  ```
+
+  Re-encrypt after rotating secrets or changing portal passwords/MFA so Git stays in sync.
 - **Protecting internal apps**: Pair `import access_policy_lan` with `import require_sso` inside any LAN-only site block.
 - **Portal ordering**: Keep `authenticate with homelab_portal` wrapped inside `handle { ... }` on `auth.{$DOMAIN_NAME}` so `access_policy_lan` evaluates first and rejects non-LAN clients with `403`.
-- **Backups**: `/srv/caddy/auth/users.json` is pulled on-demand by `scrape-configs-and-secrets.sh` on `ai-tools`.
+- **Backups**: `/srv/caddy/auth/users.json` is also pulled on-demand by `scrape-configs-and-secrets.sh` on `ai-tools`.
 
 ### Deployment Strategy
 
