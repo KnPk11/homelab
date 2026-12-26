@@ -1,10 +1,10 @@
 # GitHub Backup Service
 
-Automated daily backup suite for GitHub repositories and metadata using [Gickup](https://github.com/cooperspencer/gickup) to OMV NFS storage (`/mnt/nas/Apps/github_backups`).
+Automated daily backup suite for GitHub repositories and metadata using [Gickup](https://github.com/cooperspencer/gickup) with a local incremental mirror (`/srv/github-backup/mirror`) packaged into rotating timestamped `.zip` archives on OMV NFS storage (`/mnt/nas/Apps/github_backups`).
 
 ## Components
 * `conf.yml`: Gickup backup job specification (sources, filters, structured bare mirrors, wikis, and issue tracking).
-* `github-backup.sh`: Runner script ensuring `/mnt/nas` autofs mount is active, mounting runtime configuration, and executing `buddyspencer/gickup:latest`.
+* `github-backup.sh`: Runner script ensuring `/mnt/nas` autofs mount is active, updating `/srv/github-backup/mirror` via `buddyspencer/gickup:ubuntu-0.10.47`, verifying and copying `github_backup_<TIMESTAMP>.zip` (`0644`) to `/mnt/nas/Apps/github_backups/`, and keeping the last `N` archives (`KEEP_ARCHIVES=7`).
 * `github-backup.service`: Oneshot systemd service running `/usr/local/bin/github-backup.sh`.
 * `github-backup.timer`: Daily systemd timer triggering at 03:00 UTC (staggered 1 hour after Gitea at 02:00 UTC).
 * `install.sh`: Deploys configuration to `/srv/github-backup/`, runner to `/usr/local/bin/`, and enables systemd units.

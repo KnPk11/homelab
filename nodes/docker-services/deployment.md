@@ -105,7 +105,7 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
 | :--- | :--- | :--- | :--- |
 | **Kopia Backups (Archived)** | Client filesystem snapshot (retired) | [archive/scripts/kopia](../../archive/scripts/kopia/deployment.md) | OMV NFS (`/mnt/nas/Apps/Kopia/homelab-backup`) |
 | **Gitea Repositories** | Atomic dump (`gitea dump`) | [services/gitea/deployment.md](services/gitea/deployment.md) | OMV NFS (`/mnt/nas/Apps/gitea_backups`) |
-| **GitHub Mirroring** | Gickup bare repo sync | [services/github-backup/deployment.md](services/github-backup/deployment.md) | OMV NFS (`/mnt/nas/Apps/github_backups`) |
+| **GitHub Mirroring** | Gickup sync + rotating timestamped .zip (keep last 7) | [services/github-backup/deployment.md](services/github-backup/deployment.md) | OMV NFS (`/mnt/nas/Apps/github_backups`) |
 
 ---
 

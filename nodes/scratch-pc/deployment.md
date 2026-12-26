@@ -121,11 +121,12 @@ Run `sudo ./scripts/ufw.sh` from the node directory to reset and rebuild the fir
 ## 6. Storage & Automated Backups to OpenMediaVault (PBS Protected)
 
 Because `scratch-pc` is physical hardware not directly snapshotted by Proxmox Backup Server (PBS), stateful app data is automatically backed up to OpenMediaVault (`192.168.50.90` / VM 101):
-* **NFS Automount**: `192.168.50.90:/files` mounted at `/mnt/nas` via systemd automount in `/etc/fstab`.
-* **Backup Destination**: `/mnt/nas/Apps/webapp_backups/`.
+* **NFS Automount**: `192.168.50.90:/webapp_backups` mounted at `/mnt/nas` via systemd automount in `/etc/fstab` (backing `/mnt/nas/Apps/webapp_backups/` on OMV).
+* **Backup Destination**: `/mnt/nas/` (`Apps/webapp_backups/` on OMV).
 * **Backup Script**: `/usr/local/bin/homelab-scratch-backup.sh`.
-  - Performs clean non-blocking SQLite hot backups (`.backup`) of `storycards` (`stories.db`), storing compressed daily snapshots (`stories_*.db.gz`, 14-day retention) and `stories-latest.db`.
-  - Backs up other web app files (e.g. `.env` files, encrypted `secrets.sops.env`, media and images (`uploads/`), `metadata.json`, `pending/`).
+  - Performs a clean non-blocking SQLite hot backup (`.backup`) of `storycards` (`stories.db`).
+  - Packages non-secret web app state and encrypted configs (e.g. `stories.db`, encrypted `secrets.sops.env`, media and images (`uploads/`), `podcasts/`, `metadata.json`, `pending/`, `bookings.json`, `applications.json`, `services.json`, `events.log`) into a CRC-verified timestamped archive `webapp_backup_<TIMESTAMP>.zip` (`0644`). Plaintext `.env` secrets are excluded and backed up on-demand by `scrape-configs-and-secrets.sh`.
+  - Rotates archives to keep the last **28** snapshots (7 days at 6-hourly intervals).
 * **Systemd Timer**: `scratch-apps-backup.timer` triggers `scratch-apps-backup.service` every 6 hours (`00:00`, `06:00`, `12:00`, `18:00`; `Persistent=true`).
 
 ---

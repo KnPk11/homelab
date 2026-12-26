@@ -185,12 +185,15 @@ do
     pull_local_file "$local_file" "$(vault_path "ai-tools" "$local_file")"
 done
 
-# scratch-pc explicit non-glob configs (Copyparty scrypt accounts & salt)
+# scratch-pc explicit non-glob / outside-/srv configs (Copyparty scrypt accounts & salt, Soundboard play token)
 if require_root_ssh "scratch-pc" "${NODES["scratch-pc"]}"; then
-    echo "Backing up Copyparty config on scratch-pc..."
+    echo "Backing up explicit configs on scratch-pc..."
     pull_remote_file "${NODES["scratch-pc"]}" \
         "/opt/web-apps-private/copyparty/copyparty.conf" \
         "$(vault_path "scratch-pc" "/opt/web-apps-private/copyparty/copyparty.conf")"
+    pull_remote_file "${NODES["scratch-pc"]}" \
+        "/etc/soundboard.env" \
+        "$(vault_path "scratch-pc" "/etc/soundboard.env")"
 else
     echo "Warning: skipped scratch-pc explicit files (root SSH to scratch-pc failed)"
 fi
