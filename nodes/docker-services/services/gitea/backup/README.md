@@ -1,6 +1,6 @@
 # Gitea Backup Suite
 
-Automated daily backup service for the Gitea container to OMV NFS storage (`/mnt/nas/Apps/gitea_backups`).
+Automated daily backup service for the Gitea container to OMV NFS storage (`/mnt/nas/Apps/gitea_backups`). Each successful run keeps the latest seven archives by default (`KEEP_ARCHIVES=7`).
 
 ## Components
 * `gitea-backup.sh`: Runs `gitea dump`, checks the ZIP locally, encrypts it with age and publishes the verified ciphertext (`gitea_dump_<TIMESTAMP>.zip.age`, mode `0600`) to `/mnt/nas/Apps/gitea_backups/`.

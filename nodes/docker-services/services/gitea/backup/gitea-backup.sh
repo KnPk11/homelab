@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+KEEP_ARCHIVES="${KEEP_ARCHIVES:-7}"
+if [[ ! "$KEEP_ARCHIVES" =~ ^[1-9][0-9]*$ ]]; then
+    echo "KEEP_ARCHIVES must be a positive integer" >&2
+    exit 1
+fi
 
 BACKUP_ROOT="/mnt/nas/Apps/gitea_backups"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
@@ -65,7 +70,12 @@ cmp "$WORK_DIR/dump.zip.age" "$DEST_TMP"
 mv -T "$DEST_TMP" "$DEST_FILE"
 DEST_TMP=""
 
-find "$BACKUP_ROOT" -maxdepth 1 \( -name "gitea_dump_*.zip.age" -o -name "gitea_dump_*.zip" \) -type f -mtime +7 -delete
+# Keep the newest completed archives by timestamp.
+mapfile -t ARCHIVES < <(find "$BACKUP_ROOT" -maxdepth 1 -regextype posix-extended -type f \
+    -regex '.*/gitea_dump_[0-9]{8}_[0-9]{6}\.zip(\.age)?' | LC_ALL=C sort -r)
+for old_archive in "${ARCHIVES[@]:KEEP_ARCHIVES}"; do
+    rm -f -- "$old_archive"
+done
 
 BACKUP_SIZE=$(ls -lh "$DEST_FILE" | awk '{print $5}')
 logger -t "$LOG_TAG" "Gitea backup completed successfully. File: $DEST_FILE ($BACKUP_SIZE)"

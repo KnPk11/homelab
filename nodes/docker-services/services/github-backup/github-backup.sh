@@ -100,14 +100,12 @@ cmp "$TEMP_ZIP.age" "$DEST_TMP"
 mv -T "$DEST_TMP" "$DEST_FILE"
 DEST_TMP=""
 
-# 5. Rotate encrypted backups only. Preserve legacy ZIPs for recovery.
-mapfile -t ARCHIVES < <(find "$BACKUP_ROOT" -maxdepth 1 -type f -name 'github_backup_*.zip.age' | sort -r)
-if (( ${#ARCHIVES[@]} > KEEP_ARCHIVES )); then
-    for old_archive in "${ARCHIVES[@]:KEEP_ARCHIVES}"; do
-        echo "Removing old archive: $old_archive"
-        rm -f "$old_archive"
-    done
-fi
+# Keep the newest completed archives by timestamp.
+mapfile -t ARCHIVES < <(find "$BACKUP_ROOT" -maxdepth 1 -regextype posix-extended -type f \
+    -regex '.*/github_backup_[0-9]{8}_[0-9]{6}\.zip(\.age)?' | LC_ALL=C sort -r)
+for old_archive in "${ARCHIVES[@]:KEEP_ARCHIVES}"; do
+    rm -f -- "$old_archive"
+done
 
 BACKUP_SIZE=$(ls -lh "$DEST_FILE" | awk '{print $5}')
 logger -t "$LOG_TAG" "GitHub backup completed successfully. File: $DEST_FILE ($BACKUP_SIZE)"

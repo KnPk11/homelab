@@ -35,7 +35,7 @@ Install `age`, `zip`, `unzip` and `diffutils` on the host.
 
 ## Recovery
 
-The runner uses the Master Admin public recipient from the fallback rule in `.sops.yaml`. Update the runner when rotating that key and retain old identities until their backups expire. The local mirror remains unencrypted. Only encrypted archives rotate, so review legacy ZIPs separately after testing recovery.
+The runner uses the Master Admin public recipient from the fallback rule in `.sops.yaml`. Update the runner when rotating that key and retain old identities until their backups expire. The local mirror remains unencrypted.
 
 On a trusted recovery machine with age installed, copy the archive into a private directory and substitute the actual filenames below.
 
