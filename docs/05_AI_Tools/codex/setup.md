@@ -50,12 +50,122 @@ codex
 
 Check for existing edits before assigning work. After the session, use `git status --short` to identify new files and `git diff` to review unstaged changes to tracked files.
 
-## Safeguards
+## 5. Safeguards & Global Configuration
 
-For a review that requires no writes or elevated commands, launch Codex from the repository root with the following options.
+Routine settings (models, themes, and approvals) are managed interactively in Codex rather than maintained as static config templates. Unlike Grok's bubblewrap/Landlock limitation on unprivileged Proxmox LXCs, Codex's Linux sandbox works natively on `ai-tools` (`restricted fs + restricted network`, approval `OnRequest`). Keep global configuration thin — focused on hard secret read denials, destructive command blocks, and cross-project personal preferences.
+
+### Read-Only Reviews
+
+For a review that requires no writes or elevated commands, launch Codex from the repository root with the following options:
 
 ```bash
 codex --sandbox read-only --ask-for-approval never
 ```
 
-Read-only mode still allows file reads. Keep device codes, cached credentials and decrypted secrets out of prompts, terminal captures and Git. Leave privileged SSH and SOPS keys locked during routine development. See [AI Node Security](../security.md) for access procedures.
+> [!WARNING]
+> **Read-Only Flag Overrides Custom Profile**
+> 
+> Passing `--sandbox read-only` replaces `default_permissions = "homelab"` with the built-in read-only sandbox, which drops the custom `deny`-read rules below (`denied-read rules: 0` in `codex doctor`). Do not assume `/opt/dev/secrets_vault`, `~/.ssh/id_*`, or workspace `.env` files remain blocked in that mode.
+
+### Thin Permission Profile (`~/.codex/config.toml`)
+
+Define a minimal `homelab` permission profile extending `:workspace` to block reads of secrets and SSH private keys whilst keeping `*.env.example` and `*.secret.template` readable:
+
+```toml
+default_permissions = "homelab"
+
+[permissions.homelab]
+extends = ":workspace"
+
+[permissions.homelab.filesystem]
+glob_scan_max_depth = 5
+"/opt/dev/secrets_vault" = "deny"
+"/root/.ssh/id_ed25519" = "deny"
+"/root/.ssh/id_ed25519_ai" = "deny"
+"/root/.ssh/id_ed25519_mt_backup" = "deny"
+"/etc/wireguard" = "deny"
+
+[permissions.homelab.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/*.env" = "deny"
+"**/*.secret" = "deny"
+"**/*.key" = "deny"
+"**/*.pem" = "deny"
+"**/*.pwd" = "deny"
+"**/.secrets" = "deny"
+"**/.secrets/**" = "deny"
+```
+
+> [!IMPORTANT]
+> **Profile Behaviour & Caveats**
+> 
+> - Do not combine `default_permissions` with legacy `sandbox_mode` or `[sandbox_workspace_write]` settings; permission profiles do not compose with them.
+> - On Linux, `glob_scan_max_depth` bounds startup pre-expansion for unbounded `**` deny-read patterns, and glob matches are snapshotted when each sandboxed process starts.
+> - Non-existent exact deny paths (such as `/etc/wireguard` when WireGuard is not installed on `ai-tools`) are accepted cleanly without errors or warnings.
+
+Verify the configuration and sandbox enforcement:
+
+```bash
+codex --strict-config doctor
+codex sandbox -P homelab -C /opt/dev/homelab_repo -- ls /opt/dev/secrets_vault
+```
+
+### Destructive Command Rules (`~/.codex/rules/default.rules`)
+
+Block common destructive shell and Git commands using Starlark `prefix_rule()` entries in `~/.codex/rules/default.rules`:
+
+```python
+# Hard blocks on destructive shell and Git commands.
+
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr"]],
+    decision = "forbidden",
+    justification = "Blocked destructive recursive force delete; delete targeted paths explicitly instead.",
+    match = ["rm -rf /", "rm -fr ./tmp"],
+    not_match = ["rm ./file.txt"],
+)
+
+prefix_rule(
+    pattern = ["rm", "-r", "-f"],
+    decision = "forbidden",
+    justification = "Blocked destructive recursive force delete; delete targeted paths explicitly instead.",
+    match = ["rm -r -f /"],
+    not_match = ["rm -r ./dir"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "Force-pushing is forbidden; create a new commit or get explicit human intervention.",
+    match = ["git push --force origin main", "git push -f", "git push --force-with-lease"],
+    not_match = ["git push origin main"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Hard resets discard uncommitted work; inspect changes before resetting manually.",
+    match = ["git reset --hard", "git reset --hard HEAD~1"],
+    not_match = ["git reset --soft HEAD~1"],
+)
+```
+
+Verify rules against sample commands with `codex execpolicy check`:
+
+```bash
+codex execpolicy check --pretty --rules ~/.codex/rules/default.rules -- rm -rf /
+codex execpolicy check --pretty --rules ~/.codex/rules/default.rules -- git push --force origin main
+```
+
+> [!NOTE]
+> **Exact-Prefix Matching**
+> 
+> `prefix_rule()` matches from the start of the command argument list. Variants where the flag appears later (for example, `git push origin --force`) do not match the rule and fall back to normal sandbox and approval prompts.
+
+### Global Personal Preferences (`~/.codex/AGENTS.md`)
+
+Keep cross-project personal preferences (such as using British English across all projects and documentation) in `~/.codex/AGENTS.md`, which Codex loads before repository-level `AGENTS.md` files.
+
+### Operational Hygiene
+
+Keep device codes, cached credentials and decrypted secrets out of prompts, terminal captures and Git. Leave privileged SSH and SOPS keys locked during routine development. See [AI Node Security](../security.md) for access procedures.

@@ -26,7 +26,7 @@ Please refer to the [Proxmox LXC Spec](../../00_Infrastructure/proxmox/guests/ai
 3. **Usage**:
    
    - Run the agent using the `grok` command.
-   - Use the `/model` command to set the required model (e.g., Grok 2, Grok 4.3).
+   - Use the `/model` command to set the required model (e.g., Grok 4.x).
    - Use the `/usage` command to check model usage.
 
 ## 4. Safeguards & Permission Rules
@@ -60,12 +60,9 @@ The default is `[ui] permission_mode` in `~/.grok/config.toml`. That key accepts
 
 ### `~/.grok/config.toml` Setup
 
-Configure `.gitignore` respect, set `permission_mode` to `auto` (avoiding unconstrained `--yolo` execution), and define explicit `deny` rules for secrets:
+Manage execution modes, models, and UI preferences interactively via `/settings`, `/model`, and `Shift+Tab` (or `/auto` and `/always-approve`). Keep `~/.grok/config.toml` thin — focused on `.gitignore` respect, explicit `deny` guardrails, and disabling the incompatible LXC sandbox:
 
 ```toml
-[ui]
-permission_mode = "auto"
-
 [tools]
 respect_gitignore = true
 
@@ -121,6 +118,10 @@ deny = [
 [sandbox]
 profile = "off"
 ```
+
+### Global Personal Preferences (`rules/`)
+
+Keep cross-project personal preferences (such as using British English across all projects and documentation) under `~/.grok/rules/` (for example, `~/.grok/rules/global.md`).
 
 > [!IMPORTANT]
 > **Safeguard Details**

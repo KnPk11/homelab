@@ -56,22 +56,9 @@ agy --dangerously-skip-permissions
 
 This auto-approves all tool and command permission requests without prompting, eliminating confirmation fatigue during automated workflows.
 
-### Making Unattended Permissions Permanent (`settings.json`)
+### Thin Global Config (`settings.json`)
 
-Because `--dangerously-skip-permissions` is an ad-hoc CLI flag (and hidden from the interactive `/config` menu), you do not need to manually edit `settings.json` for daily operation. The sole exception is if you wish to make unrestricted auto-approval stick permanently across all sessions on the node without needing to pass the CLI flag every time.
-
-To persist this behaviour, configure [`~/.gemini/antigravity-cli/settings.json`](file:///root/.gemini/antigravity-cli/settings.json):
-
-```json
-{
-  "toolPermission": "always-proceed",
-  "allowNonWorkspaceAccess": true
-}
-```
-
-- **`toolPermission: "always-proceed"`**: Permanently disables interactive prompts, auto-approving both tool executions and shell commands across all sessions.
-- **`allowNonWorkspaceAccess: true`**: Permits the agent to read and edit files outside the directory where `agy` was launched (e.g. accessing `/opt/dev` or system files when running from `/root`), preventing out-of-workspace boundary errors.
-- **`mode` is omitted**: You no longer need `"mode": "accept-edits"` because `always-proceed` already auto-approves all actions, and leaving `mode` out allows you to freely switch between `auto`, `plan`, and other runtime modes via **Shift + Tab**.
+Routine preferences (execution modes, models, themes, and allowlists) are managed interactively via `/config`, `/model`, `/permissions`, and **Shift + Tab** rather than maintained as static JSON templates. Keep `~/.gemini/antigravity-cli/settings.json` minimal — limited to host-specific access needs (such as `allowNonWorkspaceAccess: true` for working across `/opt/dev` from `/root`) and hard `permissions.deny` guardrails (see [Section 5](#5-safeguards--context-boundaries)).
 
 ### Remote Control Functionality (`agy remote-control`)
 
@@ -79,7 +66,7 @@ Antigravity provides native remote control capabilities, linking headless CLI se
 
 - **Manage Background Daemon**:
   
-  Register and start the persistent user systemd service ([`antigravity-cli-daemon.service`](file:///root/.config/systemd/user/antigravity-cli-daemon.service)) executing `agy remote-control serve`:
+  Register and start the persistent user systemd service (`~/.config/systemd/user/antigravity-cli-daemon.service`) executing `agy remote-control serve`:
   
   ```bash
   # Register and enable boot-persistent daemon with an instance name
@@ -137,16 +124,18 @@ credentials.json
 
 ### Permission Deny Guards (`settings.json`)
 
-To enforce hard guardrails that remain active even when running in Auto or Turbo (`--dangerously-skip-permissions` / `always-proceed`) mode, define explicit `deny` entries under `"permissions"` in [`~/.gemini/antigravity-cli/settings.json`](file:///root/.gemini/antigravity-cli/settings.json). This blocks access to sensitive credential stores and destructive shell commands:
+To enforce hard guardrails that remain active even when running in Auto or Turbo (`--dangerously-skip-permissions`) mode, keep only `allowNonWorkspaceAccess` and explicit `deny` entries under `"permissions"` in `~/.gemini/antigravity-cli/settings.json`. This permits cross-directory access (such as `/opt/dev` from `/root`) whilst blocking sensitive credential stores and destructive shell commands:
 
 ```json
 {
+  "allowNonWorkspaceAccess": true,
   "permissions": {
     "deny": [
       "read_file(/opt/dev/secrets_vault)",
       "write_file(/opt/dev/secrets_vault)",
       "read_file(/root/.ssh/id_ed25519)",
       "read_file(/root/.ssh/id_ed25519_ai)",
+      "read_file(/root/.ssh/id_ed25519_mt_backup)",
       "write_file(/root/.ssh)",
       "command(rm -rf /)",
       "command(git push --force)",
@@ -156,3 +145,7 @@ To enforce hard guardrails that remain active even when running in Auto or Turbo
   }
 }
 ```
+
+### Global Personal Preferences (`GEMINI.md`)
+
+Keep cross-project personal preferences (such as using British English across all projects and documentation) in `~/.gemini/GEMINI.md`.

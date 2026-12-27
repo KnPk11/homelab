@@ -48,10 +48,10 @@ ai-key-lock             # unload both early when done
 
 ## 4. AI Safeguards & Context Boundaries
 
-When deploying autonomous AI agents, it is crucial to establish strict boundaries to prevent unintended access to sensitive information. Tool-specific secret ignore rules and permission configurations are documented alongside each agent's setup guide:
+When deploying autonomous AI agents, it is crucial to establish strict boundaries to prevent unintended access to sensitive information. Routine execution modes, models, and UI preferences are managed interactively inside each CLI, whilst global configs are kept thin — holding only hard deny guardrails (and cross-project personal preferences live in `~/.gemini/GEMINI.md`, `~/.grok/rules/`, and `~/.codex/AGENTS.md`):
 
-- **Antigravity (`.agignore`)**: Refer to [Antigravity Setup](antigravity/setup.md#5-safeguards--context-boundaries).
-- **Codex CLI**: Keep device codes and cached credentials private. Use [read-only mode](codex/setup.md#safeguards) for reviews and check approval requests before granting wider access.
+- **Antigravity (`.agignore` & `permissions.deny`)**: Refer to [Antigravity Setup](antigravity/setup.md#5-safeguards--context-boundaries).
+- **Codex CLI (`~/.codex/config.toml` & `~/.codex/rules/default.rules`)**: Refer to [Codex CLI Setup](codex/setup.md#5-safeguards--global-configuration).
 - **Grok CLI (`~/.grok/config.toml`)**: Refer to [Grok CLI Setup](grok/setup.md#4-safeguards--permission-rules).
 - **NVIDIA Build free key**: Do not attach it to an agent on this node. See [NVIDIA Build data boundary](nvidia-build.md).
 - **LM Studio on the gaming PC**: Options for calling it from a CLI. See [LM Studio on the gaming PC](lm-studio/setup.md).
