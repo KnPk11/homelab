@@ -9,6 +9,18 @@
 
 Unlike general-purpose multiplexers (`tmux`, `screen`), Herdr is purpose-built to orchestrate and monitor multiple concurrent **AI coding agents** (e.g. OpenCode, Grok, Claude Code, Aider) through native agent state awareness (Working, Blocked, Done) and programmable control sockets.
 
+> [!IMPORTANT]
+> **Two Separate Daemons on `ai-tools`**
+>
+> Two independent Herdr runtimes can run side-by-side and do **not** share sessions:
+>
+> | Runtime | CLI / Binary | Socket | Typical Use |
+> | :--- | :--- | :--- | :--- |
+> | **Herdr Core** | `hc` / `herdr-core` (`~/.local/bin/`) | `/run/user/0/herdr-core/default.sock` | Remote sessions created by the native Windows Herdr app over SSH |
+> | **Herdr CLI (TUI)** | `herdr` (`/usr/local/bin/herdr`) | `~/.config/herdr/herdr.sock` | Standalone terminal multiplexer sessions |
+>
+> Running `herdr` or `herdr session list` will **not** display sessions owned by `herdr-core`, and vice versa.
+
 ---
 
 ## 2. Key Capabilities & Architecture
@@ -126,12 +138,62 @@ Panes in the same checkout share uncommitted changes. Use separate Git worktrees
 
 ---
 
-## 5. Mobile Access via Termius (Phone / Tablet)
+## 5. Herdr Core (`hc`) — Windows Remote Sessions
+
+When connecting from the native Windows Herdr application over SSH, terminals are hosted inside **Herdr Core** (`herdr-core`) on the remote host rather than the standalone `herdr` TUI server. Use the `hc` CLI over SSH to list, resume, inspect, or clean up those terminals from any other computer or phone.
+
+### 5.1 Commands Reference
+
+| Operation | Command | Description |
+| :--- | :--- | :--- |
+| **Interactive Attach** | `hc` | Pick a live terminal and attach |
+| **List Live Terminals** | `hc ls` | Show currently running terminals (`--table` forces table layout) |
+| **List All (incl. Finished)** | `hc ls --all` | Show live terminals alongside finished history records |
+| **Inspect Terminal** | `hc get <id>` | Display command, working directory, PID, and labels for a terminal |
+| **Attach Directly** | `hc attach <id>` | Attach to a specific terminal (press `Ctrl+\` to detach) |
+| **Observe Read-Only** | `hc attach --observe <id>` | Watch a terminal without sending input or resizing it |
+| **Read Output** | `hc read <id> --lines 200` | Print screen content plus scrollback lines without attaching |
+| **Stop Live Terminal** | `hc kill <id>` | Terminate a running terminal's program |
+| **Remove Finished Record** | `hc rm <id>` | Delete a finished terminal entry from `hc ls --all` |
+| **Server Status** | `hc server status` | Check whether `herdr-core` is running |
+
+### 5.2 Resuming & Tidying Up
+
+1. **Check Active Terminals**
+
+   ```bash
+   # List only live terminals
+   hc ls --table
+
+   # Include finished entries (e.g. shells closed with signal 1)
+   hc ls --all --table
+   ```
+
+2. **Attach & Detach**
+
+   ```bash
+   hc attach t17
+   ```
+
+   Press `Ctrl+\` to detach without terminating the running agent or shell.
+
+3. **Clean Up Old Records**
+
+   Finished terminals (for example `signal 1` / SIGHUP after a closed shell) are not running processes—they are retained history entries. Remove an individual finished record with `hc rm <id>`, or stop an unwanted live terminal with `hc kill <id>`.
+
+   ```bash
+   hc rm t1
+   hc kill t16
+   ```
+
+---
+
+## 6. Mobile Access via Termius (Phone / Tablet)
 
 Herdr works seamlessly over SSH from mobile terminal apps such as **Termius**:
 
 1. **SSH Connection:** Connect to the host (`ai-tools`, `lab-vm`, etc.) via Termius as normal.
-2. **Reattach:** Run `herdr` to open your workspace.
+2. **Reattach:** Run `hc` (or `hc ls` / `hc attach <id>`) for sessions started from the native Windows Herdr app, or `herdr` for standalone TUI sessions.
 3. **Special Characters & Font Setup:**
    * In Termius, navigate to **Settings → Terminal → Font**.
    * Ensure a font with comprehensive **Nerd Font** glyph support is selected (e.g. *Fira Code* or *JetBrains Mono*) so that branch icons, status indicators, and box borders render cleanly.
@@ -140,15 +202,24 @@ Herdr works seamlessly over SSH from mobile terminal apps such as **Termius**:
 
 ---
 
-## 6. Configuration & Runtime Paths
+## 7. Configuration & Runtime Paths
+
+**Standalone Herdr CLI (`herdr`):**
 
 * **Binary:** `/usr/local/bin/herdr`
 * **Configuration:** `~/.config/herdr/config.toml` (overridable via `HERDR_CONFIG_PATH`)
+* **Socket:** `~/.config/herdr/herdr.sock`
 * **Runtime Logs:** `~/.config/herdr/herdr.log`, `herdr-server.log`, `herdr-client.log`
 
-### 6.1 Clean Removal
+**Herdr Core (`hc` / `herdr-core`):**
 
-To completely remove Herdr from the host:
+* **Binaries:** `~/.local/bin/hc`, `~/.local/bin/herdr-core`
+* **Socket:** `/run/user/0/herdr-core/default.sock` (for `root`; `/run/user/<uid>/herdr-core/default.sock` otherwise)
+* **State Directory:** `~/.local/state/herdr-core/default`
+
+### 7.1 Clean Removal
+
+To completely remove standalone Herdr from the host:
 
 ```bash
 herdr server stop
