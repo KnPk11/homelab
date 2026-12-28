@@ -53,3 +53,9 @@ The five-minute check warns once at 75%, repeats daily at 85% and hourly at 92%.
 On the empty VM run `sudo /opt/homelab-repo/nodes/docker-critical/scripts/maintenance.sh`. This validates merged Docker settings before restarting the daemon. New containers use Docker's local driver with three 20 MB files unless Compose specifies its own logging configuration. Anytype defines its own limits. The journal has a 500 MB cap. Debian's existing TRIM timer handles the root disk.
 
 The Sunday 03:30 Europe/London timer prunes unused images and build cache older than seven days. Image age counts from creation, so an old image may qualify immediately after replacement. For local builds set the image label `homelab.keep=true` to retain a rollback image. A tag alone does not protect it. The jobs leave stopped containers and volumes intact. Check `journalctl -u docker-prune.service` after a run.
+
+## Portainer Agent
+
+The [agent](services/portainer-agent/docker-compose.yml) gives the existing Portainer server on VM 100 administrative control of this Docker engine. Keep both versions aligned. Only VM 100 may reach TCP 9001 through the Proxmox, UFW and Docker forwarding policies. The agent uses the Docker socket and volume directory. Host filesystem management is disabled.
+
+After applying those policies, run `sudo docker compose -f /opt/homelab-repo/nodes/docker-critical/services/portainer-agent/docker-compose.yml up -d`. In Portainer select **Environments → Add environment → Docker Standalone → Agent**. Use `docker-critical` and `192.168.50.83:9001` without a protocol. Connect and check the environment is up. If the agent times out before first registration, restart the agent and retry. Preserve access from the management server when retiring the source application ports.

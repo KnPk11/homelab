@@ -6,6 +6,7 @@ table inet docker_critical {
         iifname != "eth0" return
         ct state established,related return
         ip saddr 192.168.50.101 ct status dnat meta l4proto tcp ct original proto-dst 9103 counter return
+        ip saddr 192.168.50.95 ct status dnat meta l4proto tcp ct original proto-dst 9001 counter return
         ct status dnat meta l4proto tcp ct original proto-dst 1001-1006 counter return
         ct status dnat meta l4proto udp ct original proto-dst 1011-1016 counter return
         counter drop

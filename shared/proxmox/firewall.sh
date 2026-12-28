@@ -499,6 +499,7 @@ policy_out: ACCEPT
 GROUP ssh-adm
 GROUP ping-trusted
 IN ACCEPT -source reverse-proxy -p tcp -dport 9103 -log nolog # Vaultwarden via Caddy
+IN ACCEPT -source 192.168.50.95 -p tcp -dport 9001 -log nolog # Portainer Server
 GROUP anytype-pub
 EOC
 
