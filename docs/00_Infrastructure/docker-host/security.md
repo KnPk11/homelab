@@ -150,7 +150,8 @@ Docker [bypasses UFW rules](https://www.reddit.com/r/selfhosted/comments/1atjsra
    ```
 
 **Solution:**
-- Use `ufw-docker` to regain control.
+- Filter published ports in the forwarding path. Options include `ufw-docker` or a dedicated nftables forward chain. The critical Docker VM uses the latter and checks the original destination port before Docker accepts forwarded traffic.
+- Proxmox guest rules independently filter traffic crossing a protected virtual NIC. Check both the NIC firewall flag and the active guest policy. A broad source allow can admit traffic to any published port. Traffic that stays inside the guest does not cross this boundary. See [Docker packet filtering](https://docs.docker.com/engine/network/packet-filtering-firewalls/) and [Proxmox firewall rules](https://github.com/proxmox/pve-docs/blob/master/pve-firewall.adoc).
 - Use Docker’s internal bridge network and reverse proxy - prefer `expose:` over `ports:`.
 - Restrict bindings to localhost or the host's internal IP:
 

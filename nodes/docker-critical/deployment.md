@@ -5,6 +5,12 @@
 
 VM 113 on `pve2` uses the [reserved address and startup order](../pve2/deployment.md#guest-startup-order) and [guest policy](../../shared/proxmox/113.fw). Use SSH as `debian` and `sync-nodes docker-critical` from ai-tools.
 
+## SOPS enrolment
+
+Use the fleet SOPS binary (3.9.4 at provisioning) and Debian's `age` package. Generate the identity once on the guest as root with `age-keygen -o /root/.config/sops/age/keys.txt` in a root-only directory. Keep the file at mode `0600`. Never put the identity in the template or Git.
+
+Register only the public recipient alongside Master Admin in [the SOPS creation rules](../../.sops.yaml). Test with a disposable value encrypted for the destination path. Run decryption as root on the guest. Changing creation rules leaves existing ciphertext unchanged. At migration, encrypt destination copies for VM 113 and keep VM 100's originals available for rollback.
+
 ## Guest firewall
 
 Install UFW and nftables. Verify that eth0 has the reserved address, review existing allows with `sudo ufw show added` and keep a Proxmox console available. For first activation from an inactive UFW installation, schedule a timed `ufw --force disable` on the guest. Run the following after GitOps synchronisation.
