@@ -5,7 +5,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 EnvironmentFile=/srv/homelab-watch/telegram.env
-ExecStart=/usr/bin/python3 /opt/homelab-repo/shared/observability/disk-watch/disk-watch.py
+ExecStart=/usr/bin/python3 /usr/local/lib/homelab/disk-watch.py
 StateDirectory=disk-watch
 DynamicUser=yes
 ProtectSystem=strict

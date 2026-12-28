@@ -225,3 +225,7 @@ curl -kI https://127.0.0.1:9443
 ## Five-minute disk alerts
 
 Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for both `/` and `/mnt/appdata`.
+
+## Docker log limits
+
+Run `sudo /opt/homelab-repo/shared/scripts/configure-docker-logging.sh` to stage the local driver with three 20 MB files per container. It validates the merged configuration and leaves running containers alone. Restart Docker in a maintenance window and check `docker info --format '{{.LoggingDriver}}'`. Recreate containers using their existing deployment definitions to inherit the default. Preserve stricter explicit Compose limits and capture any required old logs first.

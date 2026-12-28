@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 test -s /srv/homelab-watch/telegram.env
 python3 test_disk_watch.py
+install -D -m 0644 disk-watch.py /usr/local/lib/homelab/disk-watch.py
 install -m 644 disk-watch.{service,timer} /etc/systemd/system/
 systemctl daemon-reload
 if [[ -f /etc/systemd/system/docker-critical-disk.timer ]]; then
