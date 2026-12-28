@@ -17,7 +17,11 @@ class DiskWatchTest(unittest.TestCase):
             (91503, 69, 18, None), (91803, 74, 12, "High"), (92103, 88, 3, "Critical"),
         ]:
             state, message = evaluate(pct, free, now, state)
-            self.assertEqual(message.split()[0] if message else None, label, now)
+            if label:
+                colour = {"Recovered": "🟢", "Warning": "🟡", "High": "🟠", "Critical": "🔴"}[label]
+                self.assertTrue(message.startswith(f"{colour} <b>{label} · Disk usage</b>"), now)
+            else:
+                self.assertIsNone(message, now)
 
 
 if __name__ == "__main__":

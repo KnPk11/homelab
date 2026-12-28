@@ -51,3 +51,9 @@ sudo systemctl start docker-critical-disk.service
 ```
 
 The five-minute check warns once at 75%, repeats daily at 85% and hourly at 92%. Less than 4 GiB available also counts as critical. A fall of at least 5 GiB from the past hour’s peak available space counts as high. Recovery requires usage below 70% and both additional conditions clear. Telegram must acknowledge delivery before the new alert state is saved. Test transitions with synthetic inputs, never by filling the live disk.
+
+## Maintenance
+
+On the empty VM run `sudo /opt/homelab-repo/nodes/docker-critical/scripts/maintenance.sh`. This validates merged Docker settings before restarting the daemon. New containers use Docker's local driver with three 20 MB files unless Compose specifies its own logging configuration. Anytype defines its own limits. The journal has a 500 MB cap. Debian's existing TRIM timer handles the root disk.
+
+The Sunday 03:30 Europe/London timer prunes unused images created more than 30 days ago and unused build cache older than 14 days. Image age counts from creation, so an old image may qualify immediately after replacement. For local builds set the image label `homelab.keep=true` to retain a rollback image. A tag alone does not protect it. The jobs leave stopped containers and volumes intact. Check `journalctl -u docker-prune.service` after a run.

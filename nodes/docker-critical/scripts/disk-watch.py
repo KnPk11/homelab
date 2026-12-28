@@ -24,15 +24,20 @@ def evaluate(used, free, now, previous):
     state = dict(level=level, last=now if send else last, history=history)
     if not send:
         return state, None
-    label = ["Recovered", "Warning", "High", "Critical"][level]
-    return state, (f"{label} · docker-critical / at {used:.1f}% · {free:.1f} GiB available"
-                   f" · down {loss:.1f} GiB from the past hour’s peak free space")
+    colour, label = [("🟢", "Recovered"), ("🟡", "Warning"),
+                     ("🟠", "High"), ("🔴", "Critical")][level]
+    message = (f"{colour} <b>{label} · Disk usage</b>\n"
+               f"<code>docker-critical</code> · <code>/</code>\n"
+               f"<b>{used:.1f}% used</b> · {free:.1f} GiB available")
+    if loss >= 5:
+        message += f"\n<b>{loss:.1f} GiB</b> consumed in the past hour"
+    return state, message
 
 
 def notify(message):
     token = os.getenv("BOT_TOKEN") or os.environ["TELEGRAM_BOT_TOKEN"]
     chat = os.getenv("CHAT_ID") or os.environ["TELEGRAM_CHAT_ID"]
-    data = urlencode({"chat_id": chat, "text": message}).encode()
+    data = urlencode({"chat_id": chat, "text": message, "parse_mode": "HTML"}).encode()
     try:
         with urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=15) as response:
             if not json.load(response).get("ok"):

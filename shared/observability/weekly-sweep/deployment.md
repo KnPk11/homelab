@@ -27,6 +27,7 @@ Host lists live **here**, not in `nodes/*/deployment.md`. Same idea as the [SSH 
 | `pve2` | reboot, disk |
 | `reverse-proxy` | reboot, disk, crowdsec, planted files |
 | `docker-services` | reboot, disk, planted files |
+| `docker-critical` | reboot, disk, plus a [separate five-minute disk check](../../../nodes/docker-critical/deployment.md#monitoring) |
 | `dns`, `k8s`, `lab-vm`, `nas`, `ops`, `pbs`, `pulse`, `scratch-pc`, `vpns` | reboot, disk, planted files |
 
 Timers run **on each box**. They do not use God Mode (`ai-key-unlock`). DSTNAT uses `~/.ssh/id_ed25519_mt_ro` like MikroTik capture.

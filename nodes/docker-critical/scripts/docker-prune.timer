@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly Docker housekeeping before the 04:20 PBS backup
+
+[Timer]
+OnCalendar=Sun *-*-* 03:30:00 Europe/London
+Persistent=true
+
+[Install]
+WantedBy=timers.target
