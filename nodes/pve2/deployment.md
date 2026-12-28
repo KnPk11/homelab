@@ -50,6 +50,17 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 >
 > Do not use third-party Proxmox `/etc` backup scripts. Host-local configs and PBS keys (`/etc/pve/priv/storage/`, `storage.cfg`, `jobs.cfg`, `firewall/*.fw`, guest `.conf` files, `50-pmx-nic*.link`, `fstab`, `interfaces`, `smartd.conf`, and root crontab) are backed up on-demand by [`scrape-configs-and-secrets.sh`](../ai-tools/services/configs-and-secrets-backup/scrape-configs-and-secrets.sh).
 
+### Guest startup order
+
+Proxmox starts `nas` (101, order 1), waits 30 seconds, then starts `docker-services` (100, order 2) followed by `docker-critical` (113, order 3). The sequence controls VM starts only. It does not check application readiness.
+
+VM 113 uses DHCP with a MikroTik reservation for `192.168.50.83` on MAC `BC:24:11:66:01:E2`. Update the reservation if the NIC changes. After rebuilding the guest, confirm its identity and restore automatic startup on `pve2`.
+
+```bash
+qm config 113 | grep -Fx 'name: docker-critical' && qm set 113 --onboot 1 --startup order=3
+qm config 113 --current | grep -E '^(onboot|startup):'
+```
+
 ## 4. Disaster Recovery Standby (`pve1` Failover)
 
 Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastructure LXCs (`104`, `106`, `108`, `112`), `pve2` keeps a lightweight offline failover kit:
