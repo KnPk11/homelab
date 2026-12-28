@@ -83,7 +83,7 @@ glob_scan_max_depth = 5
 "/opt/dev/secrets_vault" = "deny"
 "/root/.ssh/id_ed25519" = "deny"
 "/root/.ssh/id_ed25519_ai" = "deny"
-"/root/.ssh/id_ed25519_mt_backup" = "deny"
+"/root/.ssh/id_ed25519_mt_ro" = "deny"
 "/etc/wireguard" = "deny"
 
 [permissions.homelab.network]

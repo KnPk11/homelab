@@ -135,7 +135,7 @@ To enforce hard guardrails that remain active even when running in Auto or Turbo
       "write_file(/opt/dev/secrets_vault)",
       "read_file(/root/.ssh/id_ed25519)",
       "read_file(/root/.ssh/id_ed25519_ai)",
-      "read_file(/root/.ssh/id_ed25519_mt_backup)",
+      "read_file(/root/.ssh/id_ed25519_mt_ro)",
       "write_file(/root/.ssh)",
       "command(rm -rf /)",
       "command(git push --force)",

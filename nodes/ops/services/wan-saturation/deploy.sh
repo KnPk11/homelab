@@ -3,8 +3,8 @@
 set -euo pipefail
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 
-if [[ ! -f /root/.ssh/id_ed25519_mt_backup ]]; then
-  echo "deploy.sh: missing ~/.ssh/id_ed25519_mt_backup (svc_backup)" >&2
+if [[ ! -f /root/.ssh/id_ed25519_mt_ro ]]; then
+  echo "deploy.sh: missing ~/.ssh/id_ed25519_mt_ro (svc_backup)" >&2
   exit 1
 fi
 

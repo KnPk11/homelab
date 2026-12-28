@@ -13,7 +13,7 @@ To maintain strict privilege separation and minimise the blast radius of any los
 └────────────────────────────────────────────────────────────────────────┘
 
  [Personal Handset / Laptop]          [ai-tools Node]            [Automated Jobs]
-   id_ed25519_phone / laptop         id_ed25519_ai (God Mode)    id_ed25519_mt_backup
+   id_ed25519_phone / laptop         id_ed25519_ai (God Mode)    id_ed25519_mt_ro
              │                               │                           │
              ▼                               ▼                           ▼
    Ingress to ai-tools/lab-vm         Fleet Administration        Read-Only Router Cron

@@ -29,7 +29,7 @@ Host lists live **here**, not in `nodes/*/deployment.md`. Same idea as the [SSH 
 | `docker-services` | reboot, disk, planted files |
 | `dns`, `k8s`, `lab-vm`, `nas`, `ops`, `pbs`, `pulse`, `scratch-pc`, `vpns` | reboot, disk, planted files |
 
-Timers run **on each box**. They do not use God Mode (`ai-key-unlock`). DSTNAT uses `~/.ssh/id_ed25519_mt_backup` like MikroTik capture.
+Timers run **on each box**. They do not use God Mode (`ai-key-unlock`). DSTNAT uses `~/.ssh/id_ed25519_mt_ro` like MikroTik capture.
 
 ```bash
 # from ai-tools, God Mode unlocked (rollout SSH + expected-path copy only)

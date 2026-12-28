@@ -33,7 +33,7 @@ Add the following line:
 
 Cron has **no ssh-agent**, so this job must use a **passphrase-less** key. Do not point it at God Mode (`id_ed25519_ai`) or the GitHub key (`id_ed25519`) — both are encrypted and fail in BatchMode as `Permission denied (publickey)`.
 
-The dedicated job key lives at `/root/.ssh/id_ed25519_mt_backup` on **ops** (copied from `ai-tools`).
+The dedicated job key lives at `/root/.ssh/id_ed25519_mt_ro` on **ops** (copied from `ai-tools`).
 Firewall rule on MikroTik accepts incoming SSH on port 22 from `192.168.50.112`.
 
 On the router (as `svc_ai`, God Mode unlocked):
@@ -42,7 +42,7 @@ On the router (as `svc_ai`, God Mode unlocked):
 /user ssh-keys add user=svc_backup key="ssh-ed25519 AAAA... svc_backup"
 ```
 
-The capture script defaults to `~/.ssh/id_ed25519_mt_backup` (`ROUTER_SSH_IDENTITY` to override).
+The capture script defaults to `~/.ssh/id_ed25519_mt_ro` (`ROUTER_SSH_IDENTITY` to override).
 
 ## 3. Auditing & Restoring Configs
 

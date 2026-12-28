@@ -19,7 +19,7 @@ if [[ -z "$CHECKS" ]]; then
       auto+=(reboot disk) ;;
   esac
   command -v cscli >/dev/null 2>&1 && auto+=(crowdsec)
-  [[ -f /root/.ssh/id_ed25519_mt_backup ]] && auto+=(dstnat)
+  [[ -f /root/.ssh/id_ed25519_mt_ro ]] && auto+=(dstnat)
   [[ -s /var/lib/weekly-sweep/lures.list ]] && auto+=(lures)
   CHECKS=$(IFS=,; echo "${auto[*]}")
 fi

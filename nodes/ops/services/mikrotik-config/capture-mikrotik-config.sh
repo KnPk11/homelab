@@ -21,7 +21,7 @@ ROUTER_SSH_USER="${ROUTER_SSH_USER:-svc_backup}"
 ROUTER_SSH_HOST="${ROUTER_SSH_HOST:-192.168.88.1}"
 ROUTER_SSH_PORT="${ROUTER_SSH_PORT:-22}"
 # Passwordless job key (NOT God Mode, NOT the GitHub key). Cron has no ssh-agent.
-ROUTER_SSH_IDENTITY="${ROUTER_SSH_IDENTITY:-$HOME/.ssh/id_ed25519_mt_backup}"
+ROUTER_SSH_IDENTITY="${ROUTER_SSH_IDENTITY:-$HOME/.ssh/id_ed25519_mt_ro}"
 GIT_REPO_DIR="${GIT_REPO_DIR:-/srv/mikrotik-config}"
 CONFIG_TARGET="${GIT_REPO_DIR}/mikrotik-config.rsc"
 
@@ -90,7 +90,7 @@ EOF
 
 if [[ ! -f "${ROUTER_SSH_IDENTITY}" ]]; then
   log "ERROR: SSH identity not found: ${ROUTER_SSH_IDENTITY}"
-  log "This job needs a passphrase-less key for ${ROUTER_SSH_USER} (default ~/.ssh/id_ed25519_mt_backup)."
+  log "This job needs a passphrase-less key for ${ROUTER_SSH_USER} (default ~/.ssh/id_ed25519_mt_ro)."
   exit 1
 fi
 

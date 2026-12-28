@@ -34,7 +34,7 @@ Host 192.168.50.1 192.168.88.1
 Host mikrotik-backup
     HostName 192.168.88.1
     User svc_backup
-    IdentityFile ~/.ssh/id_ed25519_mt_backup
+    IdentityFile ~/.ssh/id_ed25519_mt_ro
     IdentitiesOnly yes
 
 # Homelab Nodes (God Mode Key)
