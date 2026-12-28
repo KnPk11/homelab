@@ -19,7 +19,7 @@ This node (`docker-services`, `192.168.50.95`, Proxmox VM 100) serves as the pri
 
 | Kind | Pattern | Examples |
 | :--- | :--- | :--- |
-| Compose project env (domains, multi-key config) | **`/srv/<service>/.env`** | `grafana`, `n8n`, `vaultwarden`, `webdav`, `nextcloud`, `airflow`, … |
+| Compose project env (domains, multi-key config) | **`/srv/<service>/.env`** | `grafana`, `n8n`, `webdav`, `nextcloud`, `airflow`, … |
 | Prefixed multi-key env (deploy scripts, not Compose auto-load) | **`/srv/<service>/<service>.env`** | `dashy/dashy.env`, `dozzle/dozzle.env` |
 | Single password / token / key file | **`/srv/<service>/<name>.secret`** | `*_password.secret`, `*_token.secret`, raw tokens |
 | App-specific password files | Upstream naming when required | `glances.pwd` |
@@ -144,7 +144,6 @@ All services hosted on `docker-services` are catalogued below:
 | **Syncthing** | `192.168.50.95:8384` (UI), `22000`, `21027/udp` | `services/syncthing/docker-compose.yml` | `/srv/syncthing/config` | [docs/02_Services/syncthing](../../docs/02_Services/syncthing/setup.md) |
 | **Tube-Sync** | `127.0.0.1:4848` | `services/tube-sync/docker-compose.yml` | `/srv/tubesync/config` | [docs/02_Services/tube-sync](../../docs/02_Services/tube-sync/setup.md) |
 | **Uptime Kuma** | `3003:3001` | `services/uptime-kuma/docker-compose.yml` | `/srv/uptime-kuma/data` | [docs/02_Services/uptime-kuma](../../docs/02_Services/uptime-kuma/setup.md) |
-| **Vaultwarden** | `9103:80`, `caddy_public` | `services/vaultwarden/docker-compose.yml` | `/srv/vaultwarden/.env`, `vaultwarden_admin_token.secret` | [docs/02_Services/vaultwarden](../../docs/02_Services/vaultwarden/setup.md) |
 | **Web-Compromise Watch** | Internal observability daemon | `services/web-compromise-watch/telegram.env` | `/srv/web-compromise-watch/telegram.env` | [services/web-compromise-watch](services/web-compromise-watch/deployment.md) |
 | **WebDAV** | `8084:80` | `services/webdav/docker-compose.yml` | `/srv/webdav/config.yaml`, `webdav_password.secret` | [docs/02_Services/webdav](../../docs/02_Services/webdav/setup.md) |
 | **What's Up Docker** | `3001:3001` | `services/whats-up-docker/docker-compose.yml` | `/srv/whats-up-docker/.env` | [docs/02_Services/whats-up-docker](../../docs/02_Services/whats-up-docker/setup.md) |
@@ -156,7 +155,7 @@ All services hosted on `docker-services` are catalogued below:
 
 Before reactivating a dormant service, check its data format and release notes, then pin a compatible build. The cached Grafana OSS image matched 12.4.0. Verify support before exposing it. No exact prior build was confirmed for dbt, Glances (both variants), Kafka, n8n, TubeSync, yt-dlp WebUI or the Airflow database and cache. Preserve existing data and plan a PostgreSQL 13 migration before restarting Airflow.
 
-For Gitea and Vaultwarden, update the release tag and digest together. Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. UPSTREAM identifies the Anytype Netcheck exception. The check does not query registries or determine support status.
+For Gitea, update the release tag and digest together. Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. UPSTREAM identifies the Anytype Netcheck exception. The check does not query registries or determine support status.
 
 ### 6.1 Airflow Service
 
@@ -239,3 +238,7 @@ sudo install -m 0644 /opt/homelab-repo/nodes/docker-services/scripts/99-homelab-
 sudo systemctl restart systemd-journald
 systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|MaxRetentionSec)='
 ```
+
+## Retired Vaultwarden instance
+
+[VM 113](../docker-critical/deployment.md#vaultwarden) owns the live vault. Leave the old container stopped with restart policy `no`. Its data and encrypted source credentials are retained for recovery. Do not start it against stale data.

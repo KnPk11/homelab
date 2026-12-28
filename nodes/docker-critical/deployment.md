@@ -27,7 +27,8 @@ Check fresh SSH from ai-tools and via the VPN before cancelling the timer. The t
 
 Keep the source routes until each service has passed its own cutover checks. Stop the old writers before starting the new ones. Preserve the source data and prevent the old containers from restarting automatically.
 
-- [ ] **Vaultwarden** — Switch Caddy to VM 113 and verify login, sync and attachments. Remove the old TCP 9103 publication and any dedicated allows on VM 100. Keep shared Caddy access for other applications. Check from Caddy that the old endpoint is closed and the new endpoint works.
+- [x] **Vaultwarden** — Caddy routes to VM 113. VM 100 has no listener on TCP 9103. Preserve its shared Caddy rules for other services.
+- [ ] Confirm authenticated Vaultwarden sync on a client before retiring the stopped source and its data.
 - [ ] **Anytype** — Update MikroTik TCP and UDP forwards and client endpoints. Verify sync and file access over LAN and remote connections. Remove the old port publications, both Anytype UFW rules in [the source script](../docker-services/scripts/ufw.sh) and the live UFW allows. Remove only VM 100's `GROUP anytype-pub` membership in [the generator](../../shared/proxmox/firewall.sh). VM 113 still needs the group.
 - [ ] Deploy the revised rules through GitOps. Check Docker port mappings, listening sockets, firewall rules and router targets. Test the old and new endpoints from the intended networks, including UDP. Broad trusted-source rules can still permit traffic, so confirm the old listeners are gone.
 - [ ] For rollback, stop destination writes and reconcile any new data before restoring source publications, firewall rules and routing. Keep only one active writer.
@@ -59,3 +60,18 @@ The Sunday 03:30 Europe/London timer prunes unused images and build cache older 
 The [agent](services/portainer-agent/docker-compose.yml) gives the existing Portainer server on VM 100 administrative control of this Docker engine. Keep both versions aligned. Only VM 100 may reach TCP 9001 through the Proxmox, UFW and Docker forwarding policies. The agent uses the Docker socket and volume directory. Host filesystem management is disabled.
 
 After applying those policies, run `sudo docker compose -f /opt/homelab-repo/nodes/docker-critical/services/portainer-agent/docker-compose.yml up -d`. In Portainer select **Environments → Add environment → Docker Standalone → Agent**. Use `docker-critical` and `192.168.50.83:9001` without a protocol. Connect and check the environment is up. If the agent times out before first registration, restart the agent and retry. Preserve access from the management server when retiring the source application ports.
+
+## Vaultwarden
+
+On 28 December 2026 the source stopped cleanly, the transferred files matched and SQLite passed its integrity check. Caddy forwards to `192.168.50.83:9103`. Only Caddy may reach this port. The [Compose project](services/vaultwarden/docker-compose.yml) uses a dedicated bridge. Update the release tag and digest together.
+
+Use the root-owned runtime environment file and preserve the admin token and signing key for UID 1000. Keep the whole `/srv/vaultwarden` tree together, including attachments and SQLite sidecars. Restore from the VM 113 PBS backup. The encrypted files under VM 100 are rollback material. Destination-specific SOPS copies remain pending.
+
+```bash
+cd /opt/homelab-repo/nodes/docker-critical/services/vaultwarden
+sudo docker compose --env-file /dev/null config -q
+sudo docker compose --env-file /dev/null up -d
+sudo docker exec vaultwarden /healthcheck.sh
+```
+
+For rollback, stop VM 113's Vaultwarden container and capture its current state. Reconcile all writes since cutover before restarting the source. Restore the source Compose definition from the parent of `f3ea965` through GitOps, restore its restart policy and test the backend before reverting the Caddy route. Caddy's security module rejected a live reload at cutover. A validated restart briefly interrupts other proxied connections.

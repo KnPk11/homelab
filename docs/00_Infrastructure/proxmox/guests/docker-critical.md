@@ -3,7 +3,7 @@
 > [!NOTE]
 > #Proxmox #Docker #CloudInit
 
-VM 113 is a full clone of Debian 13 Cloud-Init template 9000 on `pve2`. Vaultwarden and Anytype still run on [docker-services](docker-services.md) until cutover.
+VM 113 is a full clone of Debian 13 Cloud-Init template 9000 on `pve2`. Vaultwarden runs here. Anytype remains on [docker-services](docker-services.md).
 
 ## Guest configuration
 

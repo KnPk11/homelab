@@ -50,14 +50,14 @@ flowchart TD
             L1["Core Infra: DNS, K8s, Pulse, VPNs, PBS, Syslog"]
             L5["Ops Plane: DDNS, Watch, Router Backups (CT 112)"]
             L6["AI Tools Bastion (CT 105)"]
-            L2["docker-services · VM 100<br/>Portainer, Gitea, Vaultwarden & Anytype"]
+            L2["docker-services · VM 100<br/>Portainer, Gitea & Anytype"]
             L4["Paperclip / Hermes / OpenClaw (VM 103)"]
             L3["Storage / OMV (VM 101)"]
         end
-        Critical["docker-critical · VM 113 on pve2<br/>Provisioned · no live applications"]
+        Critical["docker-critical · VM 113 on pve2<br/>Vaultwarden"]
     end
 
-    L2 -.->|Planned move of Vaultwarden and Anytype| Critical
+    L2 -.->|Planned move of Anytype| Critical
     AnySync --> L2
     WAN --> Network
     Network -->|Ports 80/443| Caddy
@@ -68,11 +68,10 @@ flowchart TD
     classDef netLayer fill:#e6f2ff,stroke:#66a3ff,stroke-width:2px,color:#000;
     classDef compLayer fill:#e6ffe6,stroke:#66ff66,stroke-width:2px,color:#000;
 
-    classDef pending fill:#fff4d6,stroke:#b88724,stroke-dasharray:5 4,color:#302100;
-    class Critical pending;
+    Caddy -->|Vaultwarden| Critical
     class WAN wanLayer;
     class VLAN_MIX,VLAN_LAN netLayer;
-    class Caddy,MediaMTX,AnySync,TalkHPB,L1,L2,L3,L4,L5,L6 compLayer;
+    class Caddy,MediaMTX,AnySync,TalkHPB,L1,L2,L3,L4,L5,L6,Critical compLayer;
 ```
 
 ---
