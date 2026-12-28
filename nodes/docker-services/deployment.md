@@ -229,3 +229,13 @@ Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to instal
 ## Docker log limits
 
 Run `sudo /opt/homelab-repo/shared/scripts/configure-docker-logging.sh` to stage the local driver with three 20 MB files per container. It validates the merged configuration and leaves running containers alone. Restart Docker in a maintenance window and check `docker info --format '{{.LoggingDriver}}'`. Recreate containers using their existing deployment definitions to inherit the default. Preserve stricter explicit Compose limits and capture any required old logs first.
+
+## System journal
+
+The persistent journal is capped at 500 MB with a maximum retention of one month. After GitOps synchronisation, apply the [journald drop-in](scripts/99-homelab-size.conf) independently of Docker.
+
+```bash
+sudo install -m 0644 /opt/homelab-repo/nodes/docker-services/scripts/99-homelab-size.conf /etc/systemd/journald.conf.d/99-homelab-size.conf
+sudo systemctl restart systemd-journald
+systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|MaxRetentionSec)='
+```
