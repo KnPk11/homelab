@@ -79,11 +79,18 @@ extends = ":workspace"
 
 [permissions.homelab.filesystem]
 glob_scan_max_depth = 5
+"/run/user/0/herdr-core" = "write"
 "/opt/dev/secrets_vault" = "deny"
 "/root/.ssh/id_ed25519" = "deny"
 "/root/.ssh/id_ed25519_ai" = "deny"
 "/root/.ssh/id_ed25519_mt_backup" = "deny"
 "/etc/wireguard" = "deny"
+
+[permissions.homelab.network]
+enabled = true
+
+[permissions.homelab.network.unix_sockets]
+"/run/user/0/herdr-core/default.sock" = "allow"
 
 [permissions.homelab.filesystem.":workspace_roots"]
 "**/.env" = "deny"
@@ -102,12 +109,14 @@ glob_scan_max_depth = 5
 > - Do not combine `default_permissions` with legacy `sandbox_mode` or `[sandbox_workspace_write]` settings; permission profiles do not compose with them.
 > - On Linux, `glob_scan_max_depth` bounds startup pre-expansion for unbounded `**` deny-read patterns, and glob matches are snapshotted when each sandboxed process starts.
 > - Non-existent exact deny paths (such as `/etc/wireguard` when WireGuard is not installed on `ai-tools`) are accepted cleanly without errors or warnings.
+> - The `/run/user/0/herdr-core` write rule, `network.enabled = true`, and `unix_sockets` allowlist are required on Linux so `hc` can reach Herdr Core's Unix socket for bidirectional multi-agent orchestration (without `network.enabled = true`, seccomp blocks `AF_UNIX` connections). Note that because Herdr Core runs as `root`, allowing `default.sock` weakens strict filesystem isolation; omit those entries if Codex should not initiate `hc` calls. If multiple concurrent Codex sessions mix up `HC_TERMINAL_ID` via the shared background server, launch Codex with `codex --no-daemon`.
 
 Verify the configuration and sandbox enforcement:
 
 ```bash
 codex --strict-config doctor
 codex sandbox -P homelab -C /opt/dev/homelab_repo -- ls /opt/dev/secrets_vault
+codex sandbox -P homelab -- hc ls --table
 ```
 
 ### Destructive Command Rules (`~/.codex/rules/default.rules`)
