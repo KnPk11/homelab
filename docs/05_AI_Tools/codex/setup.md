@@ -52,7 +52,7 @@ Check for existing edits before assigning work. After the session, use `git stat
 
 ## 5. Safeguards & Global Configuration
 
-Routine settings (models, themes, and approvals) are managed interactively in Codex rather than maintained as static config templates. Unlike Grok's bubblewrap/Landlock limitation on unprivileged Proxmox LXCs, Codex's Linux sandbox works natively on `ai-tools` (`restricted fs + restricted network`, approval `OnRequest`). Keep global configuration thin — focused on hard secret read denials, destructive command blocks, and cross-project personal preferences.
+Follow the [shared safeguards](../security.md#4-ai-safeguards--context-boundaries). Configure file and command permissions globally for the CLI user in `~/.codex/config.toml` and `~/.codex/rules/default.rules`. Keep personal preferences in `~/.codex/AGENTS.md`.
 
 ### Read-Only Reviews
 
@@ -111,11 +111,11 @@ enabled = true
 > - Non-existent exact deny paths (such as `/etc/wireguard` when WireGuard is not installed on `ai-tools`) are accepted cleanly without errors or warnings.
 > - The `/run/user/0/herdr-core` write rule, `network.enabled = true`, and `unix_sockets` allowlist are required on Linux so `hc` can reach Herdr Core's Unix socket for bidirectional multi-agent orchestration (without `network.enabled = true`, seccomp blocks `AF_UNIX` connections). Note that because Herdr Core runs as `root`, allowing `default.sock` weakens strict filesystem isolation; omit those entries if Codex should not initiate `hc` calls. If multiple concurrent Codex sessions mix up `HC_TERMINAL_ID` via the shared background server, launch Codex with `codex --no-daemon`.
 
-Verify the configuration and sandbox enforcement:
+Check configuration and sandbox startup. These commands alone do not verify read denials.
 
 ```bash
 codex --strict-config doctor
-codex sandbox -P homelab -C /opt/dev/homelab_repo -- ls /opt/dev/secrets_vault
+codex sandbox -P homelab -C /opt/dev/homelab_repo -- true
 codex sandbox -P homelab -- hc ls --table
 ```
 
@@ -170,11 +170,3 @@ codex execpolicy check --pretty --rules ~/.codex/rules/default.rules -- git push
 > **Exact-Prefix Matching**
 > 
 > `prefix_rule()` matches from the start of the command argument list. Variants where the flag appears later (for example, `git push origin --force`) do not match the rule and fall back to normal sandbox and approval prompts.
-
-### Global Personal Preferences (`~/.codex/AGENTS.md`)
-
-Keep cross-project personal preferences (such as using British English across all projects and documentation) in `~/.codex/AGENTS.md`, which Codex loads before repository-level `AGENTS.md` files.
-
-### Operational Hygiene
-
-Keep device codes, cached credentials and decrypted secrets out of prompts, terminal captures and Git. Leave privileged SSH and SOPS keys locked during routine development. See [AI Node Security](../security.md) for access procedures.

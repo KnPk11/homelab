@@ -36,7 +36,7 @@ This repository (`github.com:KnPk11/homelab.git`) is live across the homelab fle
 
 ### 4. AI Agent Authentication
 - **SSH Access**: Prefer dedicated service users where configured (`svc_ai` / `svc_backup` on MikroTik; root or node-specific users on LXCs/VMs per [`shared/ssh/config`](./shared/ssh/config)).
-- **God Mode key (`~/.ssh/id_ed25519_ai`)**: Passphrase-protected identity for **privileged** AI/admin SSH across the homelab (MikroTik, LXCs, VMs — not router-only). On ai-tools: unlock with `ai-key-unlock` (default 1h TTL), check `ai-key-status`, unload with `ai-key-lock`. Before SSH that needs this key, `source ~/.ssh/ai-key-agent.sh`. See [`nodes/ai-tools/services/ai-ssh-key/deployment.md`](./nodes/ai-tools/services/ai-ssh-key/deployment.md) and [`docs/05_AI_Tools/security.md`](./docs/05_AI_Tools/security.md).
+- **Local sessions** run as root on `ai-tools`. Follow the [shared safeguards](./docs/05_AI_Tools/security.md#4-ai-safeguards--context-boundaries). Codex, Antigravity and Grok may receive SOPS ciphertext. Never share plaintext secrets or private keys. Keep SSH and SOPS locked for local edits. Only the operator unlocks keys for authorised tasks. See the [SSH helper runbook](./nodes/ai-tools/services/ai-ssh-key/deployment.md).
 
 ### 5. Docker Image Versions
 
