@@ -78,7 +78,7 @@ Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastr
 
 ## 5. Shared Firewall & Script Deployment
 
-VM 113 uses [113.fw](../../shared/proxmox/113.fw). The shared script includes this policy. For a guest-only change, deploy that file to `/etc/pve/firewall/113.fw` on `pve2` with a timed rollback to the previous state. Run `pve-firewall compile` and confirm fresh SSH connections from both `ai-tools` and `vpns` before cancelling rollback.
+The [shared firewall script](../../shared/proxmox/firewall.sh) generates `/etc/pve/firewall/113.fw` from its inline VM 113 rules. For live policy changes, arrange a timed rollback to the previous state. Run `pve-firewall compile` and confirm fresh SSH connections from both `ai-tools` and `vpns` before cancelling rollback.
 
 Allow DHCP, trusted SSH and ping, the Anytype group and TCP 9103 from the reverse proxy only. Drop other unsolicited inbound traffic. VM 100 retains the live application routes until cutover.
 

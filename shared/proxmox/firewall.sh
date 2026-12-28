@@ -95,7 +95,6 @@ FW_MINI_K8S="/etc/pve/firewall/110.fw"
 FW_SYSLOG="/etc/pve/firewall/111.fw"
 FW_OPS="/etc/pve/firewall/112.fw"
 FW_CRITICAL="/etc/pve/firewall/113.fw"
-test -s "$SCRIPT_DIR/113.fw" || { echo "Missing VM 113 policy" >&2; exit 1; }
 
 
 # Backup Configuration
@@ -488,10 +487,22 @@ GROUP ssh-adm
 GROUP ping-trusted
 EOC
 
-# VM 113 can also be deployed independently of host and cluster rules.
-write_guest_fw 113 "$FW_CRITICAL" "docker-critical" < "$SCRIPT_DIR/113.fw"
+# 17. Guest 113: docker-critical (.83)
+write_guest_fw 113 "$FW_CRITICAL" "docker-critical" <<EOC
+[OPTIONS]
+enable: 1
+dhcp: 1
+policy_in: DROP
+policy_out: ACCEPT
 
-# 17. Guest 905: AI Tools DR standby (.115, parked stopped on pve2)
+[RULES]
+GROUP ssh-adm
+GROUP ping-trusted
+IN ACCEPT -source reverse-proxy -p tcp -dport 9103 -log nolog # Vaultwarden via Caddy
+GROUP anytype-pub
+EOC
+
+# 18. Guest 905: AI Tools DR standby (.115, parked stopped on pve2)
 write_guest_fw 905 "$FW_AI_TOOLS_DR" "AI Toolbox DR" <<EOC
 [OPTIONS]
 enable: 1
@@ -501,7 +512,7 @@ GROUP ssh-adm
 GROUP ping-trusted
 EOC
 
-# 17. Apply / Restart Service
+# 19. Apply / Restart Service
 
 echo "--- Validating Configuration ---"
 if pve-firewall compile > /dev/null; then

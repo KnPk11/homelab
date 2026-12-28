@@ -3,7 +3,7 @@
 > [!NOTE]
 > #Docker #Proxmox #Firewall
 
-VM 113 on `pve2` uses the [reserved address and startup order](../pve2/deployment.md#guest-startup-order) and [guest policy](../../shared/proxmox/113.fw). Use SSH as `debian` and `sync-nodes docker-critical` from ai-tools.
+VM 113 on `pve2` uses the [reserved address and startup order](../pve2/deployment.md#guest-startup-order) and [guest policy](../../shared/proxmox/firewall.sh). Use SSH as `debian` and `sync-nodes docker-critical` from ai-tools.
 
 ## SOPS enrolment
 
