@@ -12,7 +12,7 @@ token = os.getenv("BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN")
 chat = os.getenv("CHAT_ID") or os.getenv("TELEGRAM_CHAT_ID")
 if not token or not chat:
     sys.exit("Telegram configuration missing")
-body = urllib.parse.urlencode(dict(chat_id=chat, text=sys.argv[1])).encode()
+body = urllib.parse.urlencode(dict(chat_id=chat, text=sys.argv[1], parse_mode="HTML")).encode()
 try:
     urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", body, timeout=15).close()
 except OSError:

@@ -12,12 +12,27 @@ FORCE=0
 
 depth=light
 case $(date +%m) in 01|04|07|10) depth=deep ;; esac
-text="📋 Homelab audit due ($depth)
-Resolve weekly RED findings first. Review disk alerts with homelab-cleanup.
-On ai-tools, check homelab-audit status and unlock SSH for fresh collection.
-  homelab-audit collect --$depth --lock
-Ask your agent to run homelab-audit on the saved snapshot and compare the previous report.
-Preview optional delivery with homelab-audit notify --latest --dry-run."
+text="<b>Monthly audit · ${depth} review</b>
+
+<b>1. Check weekly alerts</b>
+Resolve RED findings first. Use <code>homelab-cleanup</code> for disk alerts.
+
+<b>2. Collect on ai-tools</b>
+<code>homelab-audit status</code>
+Unlock SSH, then run
+<code>homelab-audit collect --$depth --lock</code>
+
+<b>3. Review and compare</b>
+Ask your agent to use <code>homelab-audit</code> to compare the saved snapshot with the previous report.
+
+<b>Preview the digest</b>
+<code>homelab-audit notify --latest --dry-run</code>"
+
+if [[ "${1:-}" == --test ]]; then
+  FORCE=1
+  text="<b>TEST · No action needed</b>
+$text"
+fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
   printf '%s\n' "$text"
@@ -44,7 +59,7 @@ fi
 python3 - "$token" "$chat" "$text" <<'PY'
 import sys, urllib.parse, urllib.request
 token, chat, text = sys.argv[1], sys.argv[2], sys.argv[3]
-body = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+body = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML"}).encode()
 urllib.request.urlopen(
     urllib.request.Request(
         f"https://api.telegram.org/bot{token}/sendMessage",
@@ -54,6 +69,7 @@ urllib.request.urlopen(
     timeout=8,
 ).read()
 PY
+[[ "${1:-}" == --test ]] && exit 0
 mkdir -p "$(dirname "$STAMP")"
 date +%s >"$STAMP"
 chmod 600 "$STAMP"

@@ -51,7 +51,7 @@ send() {
   python3 - "$token" "$chat" "$text" <<'PY' || log "telegram send failed"
 import sys, time, urllib.error, urllib.parse, urllib.request
 token, chat, text = sys.argv[1], sys.argv[2], sys.argv[3]
-body = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+body = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML"}).encode()
 url = f"https://api.telegram.org/bot{token}/sendMessage"
 err = None
 for attempt in range(4):
@@ -273,53 +273,38 @@ check_lures() {
 }
 
 build_msg() {
-  local i n_red=0 n_amber=0
-  for i in "${!levels[@]}"; do
-    case "${levels[$i]}" in
-      red) n_red=$((n_red + 1)) ;;
-      amber) n_amber=$((n_amber + 1)) ;;
-    esac
-  done
-  local icon footer
-  if [[ "$n_red" -gt 0 ]]; then
-    icon="🔴"
-    footer="Skip monthly AI until RED is empty."
-  else
-    icon="🟠"
-    footer="Maintenance only. Monthly AI can still run."
-  fi
-  local msg
-  msg="${icon} Weekly sweep
-host: ${HOST}
-checks: ${CHECKS}
-red: ${n_red}  amber: ${n_amber}"
-  if [[ "$n_red" -gt 0 ]]; then
-    msg+=$'\n\nRED'
-    for i in "${!levels[@]}"; do
-      [[ "${levels[$i]}" == red ]] || continue
-      msg+=$'\n- '"${titles[$i]}"
-      if [[ -n "${details[$i]}" ]]; then
-        while IFS= read -r line; do
-          [[ -n "$line" ]] && msg+=$'\n  '"$line"
-        done <<< "${details[$i]}"
-      fi
-    done
-  fi
-  if [[ "$n_amber" -gt 0 ]]; then
-    msg+=$'\n\nAMBER'
-    for i in "${!levels[@]}"; do
-      [[ "${levels[$i]}" == amber ]] || continue
-      msg+=$'\n- '"${titles[$i]}"
-      if [[ -n "${details[$i]}" ]]; then
-        while IFS= read -r line; do
-          [[ -n "$line" ]] && msg+=$'\n  '"$line"
-        done <<< "${details[$i]}"
-      fi
-    done
-  fi
-  msg+=$'\n\n'"$footer"
-  printf '%s' "$msg"
+  python3 - "$HOST" "$CHECKS" "${levels[@]}" "${titles[@]}" "${details[@]}" <<'PYTHON'
+from html import escape
+import sys
+
+host, checks, *fields = sys.argv[1:]
+n = len(fields) // 3
+rows = list(zip(fields[:n], fields[n:2*n], fields[2*n:]))
+red = sum(level == "red" for level, _, _ in rows)
+action = "Resolve RED findings before the monthly audit." if red else "The monthly audit can proceed."
+print(f"<b>Weekly sweep · {escape(host)}</b>")
+print(f"Checks · {escape(checks.replace(',', ', '))}")
+for severity, label in (("red", "🔴 RED · Action required"), ("amber", "🟠 AMBER · Maintenance")):
+    items = [(title, detail) for level, title, detail in rows if level == severity]
+    if items:
+        print(f"\n<b>{label} ({len(items)})</b>")
+        for title, detail in items:
+            print("• " + escape(title))
+            if detail.strip():
+                print(f"<code>{escape(detail.strip())}</code>")
+print(f"\n<i>{action}</i>")
+PYTHON
 }
+
+if [[ "${1:-}" == --test ]]; then
+  HOST=demo-host
+  CHECKS=disk,reboot
+  add red "Disk usage above 95%" "/data · 96% used"
+  add amber "Reboot required" "Kernel update pending"
+  send "<b>TEST · Sample data only</b>
+$(build_msg)"
+  exit 0
+fi
 
 IFS=',' read -r -a _checks <<< "$CHECKS"
 for c in "${_checks[@]}"; do

@@ -2,7 +2,7 @@
 
 Each scheduled run atomically records its Unix timestamp and severity labels in `/var/lib/weekly-sweep/latest` for the audit collector. Dry runs leave the saved result intact.
 
-Deterministic Sunday timer. **No LLM.** Telegram is fatter than the doorbells and colour-coded:
+Deterministic Sunday timer. **No LLM.** Telegram uses bold severity labels and a next step. Run `weekly-sweep --test` to send a labelled example without running checks or updating history.
 
 - 🔴 **RED** — broken control (CrowdSec down, new WAN dstnat, planted file gone, local disk ≥ 95%). Skip monthly AI until empty.
 - 🟠 **AMBER** — maintenance (reboot-required, expected dstnat unpublished, local disk ≥ 85%). Monthly AI can still run.

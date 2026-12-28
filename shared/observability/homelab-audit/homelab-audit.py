@@ -3,6 +3,7 @@
 import argparse
 import datetime as dt
 import fcntl
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -213,12 +214,14 @@ def run():
             print(row["id"], row["trend"], row["bucket"], row["first_seen"])
     else:
         rows = findings(key)
-        digest = ["Homelab audit " + key]
+        digest = ["<b>Homelab audit · Findings</b>", f"<code>{escape(key)}</code>", ""]
         for bucket in BUCKETS:
-            digest.append(bucket.replace("_", " ").upper() + " " + str(sum(r["bucket"] == bucket for r in rows)))
+            count = sum(r["bucket"] == bucket for r in rows)
+            digest.append(f"<b>{count}</b> · {bucket.replace('_', ' ').capitalize()}")
         summary = read(REPORTS / key / "digest.json")
-        digest.append("Incomplete files " + str(len(summary["incomplete"])))
-        digest.append("Weekly red " + str(list(summary["weekly"].values()).count("red")))
+        digest.extend(["", "<b>Coverage</b>",
+                       f"Incomplete files · {len(summary['incomplete'])}",
+                       f"Weekly RED hosts · {list(summary['weekly'].values()).count('red')}"])
         message = "\n".join(digest)
         print(message)
         if not args.dry_run:
