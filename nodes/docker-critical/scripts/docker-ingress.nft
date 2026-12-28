@@ -1,0 +1,13 @@
+# Replace only this table, atomically. Docker owns its own NAT and filter chains.
+destroy table inet docker_critical
+table inet docker_critical {
+    chain ingress {
+        type filter hook forward priority -10; policy accept;
+        iifname != "eth0" return
+        ct state established,related return
+        ip saddr 192.168.50.101 ct status dnat meta l4proto tcp ct original proto-dst 9103 counter return
+        ct status dnat meta l4proto tcp ct original proto-dst 1001-1006 counter return
+        ct status dnat meta l4proto udp ct original proto-dst 1011-1016 counter return
+        counter drop
+    }
+}
