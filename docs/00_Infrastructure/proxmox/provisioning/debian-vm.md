@@ -100,6 +100,8 @@ ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=ens18 --time
 
 On `pve2`, create a full clone of Debian 13 template 9000. Choose a unique VM ID, hostname and MAC address. Set the disk size, CPU and memory before first boot. Review the inherited SSH public keys for `debian`, which has passwordless sudo. Reserve the guest address in DHCP and check the host fingerprint before adding it to the SSH inventory.
 
+Before deploying applications, reboot the guest and confirm the SSH host fingerprint is stable. Changing Proxmox Cloud-Init settings after first boot can change the instance ID and cause the guest to generate fresh host keys. Compare `qm cloudinit dump <vmid> meta` on the hypervisor with `cloud-init query instance_id` in the guest. If SSH reports a changed key, verify the fingerprint through the Proxmox console before trusting it. Restore the original host identity only to the same guest, never to a clone.
+
 ### 2. Prepare the shared workspace
 
 After the [universal bootstrap](../../universal-node-bootstrap.md), run these commands as the Remote-SSH user on a fresh VM with a trusted, root-owned checkout. Check any existing link before replacing it.
