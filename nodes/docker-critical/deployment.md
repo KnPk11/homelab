@@ -28,7 +28,8 @@ Check fresh SSH from ai-tools and via the VPN before cancelling the timer. The t
 Keep the source routes until each service has passed its own cutover checks. Stop the old writers before starting the new ones. Preserve the source data and prevent the old containers from restarting automatically.
 
 - [x] **Vaultwarden** — Caddy routes to VM 113. VM 100 has no listener on TCP 9103. Preserve its shared Caddy rules for other services.
-- [ ] Confirm authenticated Vaultwarden sync on a client before retiring the stopped source and its data.
+- [x] Authenticated Vaultwarden sync confirmed on 28 December 2026. Caddy recorded successful client sync requests. PBS verified the pre-cutover VM 100 and post-cutover VM 113 backups with zero errors.
+- [ ] Retire the stopped VM 100 copy after the rollback window.
 - [ ] **Anytype** — Update MikroTik TCP and UDP forwards and client endpoints. Verify sync and file access over LAN and remote connections. Remove the old port publications, both Anytype UFW rules in [the source script](../docker-services/scripts/ufw.sh) and the live UFW allows. Remove only VM 100's `GROUP anytype-pub` membership in [the generator](../../shared/proxmox/firewall.sh). VM 113 still needs the group.
 - [ ] Deploy the revised rules through GitOps. Check Docker port mappings, listening sockets, firewall rules and router targets. Test the old and new endpoints from the intended networks, including UDP. Broad trusted-source rules can still permit traffic, so confirm the old listeners are gone.
 - [ ] For rollback, stop destination writes and reconcile any new data before restoring source publications, firewall rules and routing. Keep only one active writer.
