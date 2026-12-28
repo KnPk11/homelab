@@ -31,3 +31,23 @@ Keep the source routes until each service has passed its own cutover checks. Sto
 - [ ] **Anytype** — Update MikroTik TCP and UDP forwards and client endpoints. Verify sync and file access over LAN and remote connections. Remove the old port publications, both Anytype UFW rules in [the source script](../docker-services/scripts/ufw.sh) and the live UFW allows. Remove only VM 100's `GROUP anytype-pub` membership in [the generator](../../shared/proxmox/firewall.sh). VM 113 still needs the group.
 - [ ] Deploy the revised rules through GitOps. Check Docker port mappings, listening sockets, firewall rules and router targets. Test the old and new endpoints from the intended networks, including UDP. Broad trusted-source rules can still permit traffic, so confirm the old listeners are gone.
 - [ ] For rollback, stop destination writes and reconcile any new data before restoring source publications, firewall rules and routing. Keep only one active writer.
+
+## Monitoring
+
+Pulse tracks VM 113 as `pve2:pve2:113`. Compare the root filesystem with `qm guest cmd 113 get-fsinfo` on pve2. The guest defaults trigger at 90% disk usage and clear at 85%. Keep this independent check available if the guest stops reporting.
+
+Run the shared auth-ship, SSH Doorbell and web-compromise-watch rollouts from ai-tools with `--hosts docker-critical`. Check the auth heartbeat on syslog before adding the host to the silent-host watch. Supply the existing Homelab Watch credentials at runtime under `/srv/homelab-watch/telegram.env` as root with mode `0600`. SSH Doorbell adds a PAM login notification.
+
+On the guest, install the weekly sweep and disk timer after GitOps synchronisation.
+
+```bash
+cd /opt/homelab-repo
+sudo shared/observability/weekly-sweep/deploy.sh --checks reboot,disk
+python3 nodes/docker-critical/scripts/test_disk_watch.py
+sudo install -m 0644 nodes/docker-critical/scripts/docker-critical-disk.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now docker-critical-disk.timer
+sudo systemctl start docker-critical-disk.service
+```
+
+The five-minute check warns once at 75%, repeats daily at 85% and hourly at 92%. Less than 4 GiB available also counts as critical. A fall of at least 5 GiB from the past hour’s peak available space counts as high. Recovery requires usage below 70% and both additional conditions clear. Telegram must acknowledge delivery before the new alert state is saved. Test transitions with synthetic inputs, never by filling the live disk.

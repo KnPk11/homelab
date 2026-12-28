@@ -13,6 +13,7 @@ CHECKS[pve1]=reboot,disk
 CHECKS[pve2]=reboot,disk
 CHECKS[reverse-proxy]=reboot,disk,crowdsec
 CHECKS[docker-services]=reboot,disk
+CHECKS[docker-critical]=reboot,disk
 CHECKS[ai-tools]=dstnat,reboot,disk
 CHECKS[lab-vm]=reboot,disk
 CHECKS[scratch-pc]=reboot,disk
@@ -87,6 +88,11 @@ deploy_host() {
       echo "FAIL $host lure-list"
       return 1
     fi
+  fi
+  if [[ "$host" == "docker-critical" ]]; then
+    ssh -F "$SSH_CFG" -o BatchMode=yes -o ConnectTimeout=8 "$host" \
+      "sudo -n /opt/homelab-repo/shared/observability/weekly-sweep/deploy.sh --checks '$checks'"
+    return $?
   fi
   if [[ "$host" == "ai-tools" || "$host" == "$THIS" ]]; then
     CHECKS="$checks" "$SCRIPT_DIR/deploy.sh" --checks "$checks"

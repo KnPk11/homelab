@@ -37,7 +37,7 @@ TELEGRAM_ENV=/srv/homelab-watch/telegram.env
 TELEGRAM_SEND=/usr/local/sbin/homelab-watch-send
 EOF
       ;;
-    docker-services)
+    docker-services|docker-critical)
       cat >"$dest" <<'EOF'
 WATCH_CGROUP_REGEX=docker
 WATCH_COMMS=nc,ncat,netcat,socat

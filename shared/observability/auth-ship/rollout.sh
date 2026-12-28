@@ -9,6 +9,7 @@ DEFAULT_HOSTS=(
   pve1
   pve2
   docker-services
+  docker-critical
   nas
   lab-vm
   reverse-proxy
@@ -39,8 +40,12 @@ for h in "${HOSTS[@]}"; do
     fi
     continue
   fi
+  prefix=""
+  if [[ "$h" == docker-critical ]]; then
+    prefix="sudo -n "
+  fi
   if ssh -F "$SSH_CFG" -o BatchMode=yes -o ConnectTimeout=8 "$h" \
-    "test -x $REMOTE_DEPLOY && $REMOTE_DEPLOY"; then
+    "test -x $REMOTE_DEPLOY && ${prefix}$REMOTE_DEPLOY"; then
     echo "OK $h"
   else
     echo "FAIL $h"

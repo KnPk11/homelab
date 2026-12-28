@@ -10,7 +10,7 @@ SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 REPO="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 SSH_CFG="${SSH_CFG:-$REPO/shared/ssh/config}"
 REMOTE_DEPLOY="/opt/homelab-repo/shared/observability/web-compromise-watch/deploy.sh"
-DEFAULT_HOSTS=(reverse-proxy docker-services lab-vm scratch-pc)
+DEFAULT_HOSTS=(reverse-proxy docker-services docker-critical lab-vm scratch-pc)
 
 HOSTS=("${DEFAULT_HOSTS[@]}")
 if [[ "${1:-}" == "--hosts" ]]; then
@@ -29,7 +29,11 @@ for h in "${HOSTS[@]}"; do
     fi
     continue
   fi
-  if ssh -F "$SSH_CFG" -o BatchMode=yes -o ConnectTimeout=8 "$h" "test -x $REMOTE_DEPLOY && $REMOTE_DEPLOY"; then
+  prefix=""
+  if [[ "$h" == docker-critical ]]; then
+    prefix="sudo -n "
+  fi
+  if ssh -F "$SSH_CFG" -o BatchMode=yes -o ConnectTimeout=8 "$h" "test -x $REMOTE_DEPLOY && ${prefix}$REMOTE_DEPLOY"; then
     echo "OK $h"
   else
     echo "FAIL $h"
