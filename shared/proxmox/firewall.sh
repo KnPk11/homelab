@@ -94,6 +94,8 @@ FW_PBS="/etc/pve/firewall/109.fw"
 FW_MINI_K8S="/etc/pve/firewall/110.fw"
 FW_SYSLOG="/etc/pve/firewall/111.fw"
 FW_OPS="/etc/pve/firewall/112.fw"
+FW_CRITICAL="/etc/pve/firewall/113.fw"
+test -s "$SCRIPT_DIR/113.fw" || { echo "Missing VM 113 policy" >&2; exit 1; }
 
 
 # Backup Configuration
@@ -105,7 +107,7 @@ echo "--- Initializing Firewall Update (node: $PVE_NODE) ---"
 # 0. Backup existing config
 echo "[+] Creating backups in $BACKUP_DIR..."
 mkdir -p "$BACKUP_DIR"
-for f in "$CLUSTER_FW" "$HOST_FW" "$FW_HOMELAB" "$FW_OMV" "$FW_WINDOWS" "$FW_OPENCLAW" "$FW_CADDY" "$FW_AI_TOOLS" "$FW_AI_TOOLS_DR" "$FW_DNS" "$FW_PULSE" "$FW_VPNS" "$FW_PBS" "$FW_MINI_K8S" "$FW_SYSLOG" "$FW_OPS"; do
+for f in "$CLUSTER_FW" "$HOST_FW" "$FW_HOMELAB" "$FW_OMV" "$FW_WINDOWS" "$FW_OPENCLAW" "$FW_CADDY" "$FW_AI_TOOLS" "$FW_AI_TOOLS_DR" "$FW_DNS" "$FW_PULSE" "$FW_VPNS" "$FW_PBS" "$FW_MINI_K8S" "$FW_SYSLOG" "$FW_OPS" "$FW_CRITICAL"; do
     [ -f "$f" ] && cp "$f" "$BACKUP_DIR/"
 done
 
@@ -485,6 +487,9 @@ enable: 1
 GROUP ssh-adm
 GROUP ping-trusted
 EOC
+
+# VM 113 can also be deployed independently of host and cluster rules.
+write_guest_fw 113 "$FW_CRITICAL" "docker-critical" < "$SCRIPT_DIR/113.fw"
 
 # 17. Guest 905: AI Tools DR standby (.115, parked stopped on pve2)
 write_guest_fw 905 "$FW_AI_TOOLS_DR" "AI Toolbox DR" <<EOC
