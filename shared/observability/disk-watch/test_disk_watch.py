@@ -1,12 +1,19 @@
 """Exercise disk transitions with synthetic samples and no network access."""
 from pathlib import Path
 import runpy
+import socket
 import unittest
 
 evaluate = runpy.run_path(str(Path(__file__).with_name("disk-watch.py")))["evaluate"]
 
 
 class DiskWatchTest(unittest.TestCase):
+    def test_appdata(self):
+        state, message = evaluate(85, 12, 100, {}, "/mnt/appdata")
+        self.assertIn("<code>/mnt/appdata</code>", message)
+        self.assertIn(f"<code>{socket.gethostname().split('.')[0]}</code>", message)
+        self.assertEqual(state["level"], 2)
+
     def test_sequence(self):
         state = {}
         for now, pct, free, label in [

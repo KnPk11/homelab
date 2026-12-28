@@ -221,3 +221,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 # 3. Verify internal connectivity to Portainer
 curl -kI https://127.0.0.1:9443
 ```
+
+## Five-minute disk alerts
+
+Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for both `/` and `/mnt/appdata`.

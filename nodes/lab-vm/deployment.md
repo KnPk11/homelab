@@ -100,3 +100,7 @@ curl -s http://127.0.0.1:3100/api/health
 curl -s -o /dev/null -w "Hermes Dashboard: %{http_code}\n" http://127.0.0.1:9119/
 curl -s -o /dev/null -w "OpenClaw Gateway: %{http_code}\n" http://127.0.0.1:18789/
 ```
+
+## Five-minute disk alerts
+
+Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for the root filesystem.

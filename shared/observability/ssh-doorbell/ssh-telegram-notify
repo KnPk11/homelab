@@ -100,29 +100,30 @@ fi
 [[ "$from" == ::1 ]] && from=127.0.0.1
 kind="$(src_kind "$from")"
 
-html() {
-  local value="${1//&/\&amp;}"
-  value="${value//</\&lt;}"
-  printf '%s' "${value//>/\&gt;}"
-}
-
-identity="$(html "$user@$host")"
-address="$(html "$from")"
 if [[ "$kind" == "lan" || "$kind" == "vpn" ]]; then
   zone="LAN"
   [[ "$kind" == "vpn" ]] && zone="VPN"
   label="$(clean "$(ptr_short "$from")")"
-  msg="🟢 <b>SSH · $zone</b> · <code>$identity</code> from <code>$address</code>"
-  [[ -z "$label" ]] || msg+=" ($(html "$label"))"
+  if [[ -n "$label" ]]; then
+    msg="🏠 SSH ${user}@${host} from ${from} (${zone} ${label})"
+  else
+    msg="🏠 SSH ${user}@${host} from ${from} (${zone})"
+  fi
 else
-  msg="🔴 <b>SSH login · unfamiliar source</b>
-<code>$identity</code>
-From <code>$address</code> via $(html "$PAM_SERVICE")"
+  msg="🚨 SSH login
+host: ${host}
+user: ${user}
+from: ${from}
+via:  ${PAM_SERVICE}"
 fi
+
+# Strip CR and trailing space only — keep 🚨 multiline breaks.
+msg="${msg//$'\r'/}"
+msg="${msg%"${msg##*[![:space:]]}"}"
+[[ -n "$msg" ]] || exit 0
 
 curl -sS --max-time 8 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
   --data-urlencode "chat_id=${CHAT_ID}" \
-  --data-urlencode "parse_mode=HTML" \
   --data-urlencode "text=${msg}" \
   --data-urlencode "disable_web_page_preview=true" \
   >/dev/null 2>&1 || true

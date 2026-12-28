@@ -1,4 +1,6 @@
-"""Check root space every five minutes. Persist only acknowledged alerts."""
+"""Check local disks every five minutes. Persist only acknowledged alerts."""
+from html import escape
+import socket
 import json
 import os
 from pathlib import Path
@@ -6,11 +8,12 @@ import time
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-STATE = Path("/var/lib/docker-critical-disk/state.json")
+STATE = Path("/var/lib/disk-watch")
+HOST = socket.gethostname().split(".")[0]
 GIB = 1024**3
 
 
-def evaluate(used, free, now, previous):
+def evaluate(used, free, now, previous, mount="/"):
     history = [p for p in previous.get("history", []) if now - 3600 <= p[0] <= now]
     loss = max((f - free for _, f in history), default=0)
     level = 3 if used >= 92 or free < 4 else 2 if used >= 85 or loss >= 5 else 1 if used >= 75 else 0
@@ -27,7 +30,7 @@ def evaluate(used, free, now, previous):
     colour, label = [("🟢", "Recovered"), ("🟡", "Warning"),
                      ("🟠", "High"), ("🔴", "Critical")][level]
     message = (f"{colour} <b>{label} · Disk usage</b>\n"
-               f"<code>docker-critical</code> · <code>/</code>\n"
+               f"<code>{escape(HOST)}</code> · <code>{escape(mount)}</code>\n"
                f"<b>{used:.1f}% used</b> · {free:.1f} GiB available")
     if loss >= 5:
         message += f"\n<b>{loss:.1f} GiB</b> consumed in the past hour"
@@ -46,13 +49,22 @@ def notify(message):
         raise SystemExit("Telegram delivery failed. Will retry on the next check.") from None
 
 
-if __name__ == "__main__":
-    fs = os.statvfs("/")
+def check(mount):
+    path = STATE / ("root.json" if mount == "/" else "appdata.json")
+    if not os.path.ismount(mount):
+        raise SystemExit(f"Expected a mounted filesystem at {mount}")
+    fs = os.statvfs(mount)
     used = 100 * (1 - fs.f_bfree / fs.f_blocks)
-    previous = json.loads(STATE.read_text()) if STATE.exists() else {}
-    state, message = evaluate(used, fs.f_bavail * fs.f_frsize / GIB, int(time.time()), previous)
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    state, message = evaluate(used, fs.f_bavail * fs.f_frsize / GIB, int(time.time()), previous, mount)
     if message:
         notify(message)
-    tmp = STATE.with_suffix(".tmp")
+    tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(state))
-    tmp.replace(STATE)
+    tmp.replace(path)
+
+
+if __name__ == "__main__":
+    check("/")
+    if HOST == "docker-services":
+        check("/mnt/appdata")
