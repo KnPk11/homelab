@@ -1,8 +1,8 @@
 [Unit]
-Description=Audit reminder (every Sunday 09:00)
+Description=Audit reminder (first Sunday of each month 09:00)
 
 [Timer]
-OnCalendar=Sun 09:00
+OnCalendar=Sun *-*-01..07 09:00:00
 Persistent=true
 RandomizedDelaySec=5min
 Unit=monthly-audit-reminder.service

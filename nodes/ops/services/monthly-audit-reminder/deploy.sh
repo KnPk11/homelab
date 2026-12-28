@@ -15,6 +15,7 @@ EOF
 chmod 644 /etc/default/monthly-audit
 
 systemctl daemon-reload
-systemctl enable --now monthly-audit-reminder.timer
+systemctl enable monthly-audit-reminder.timer
+systemctl restart monthly-audit-reminder.timer
 echo "monthly-audit-reminder installed on ops."
 echo "Next trigger: $(systemctl show monthly-audit-reminder.timer -p NextElapseUSec --value 2>/dev/null || true)"

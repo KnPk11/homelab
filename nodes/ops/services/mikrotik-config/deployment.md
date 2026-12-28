@@ -47,7 +47,7 @@ The capture script defaults to `~/.ssh/id_ed25519_mt_backup` (`ROUTER_SSH_IDENTI
 ## 3. Auditing & Restoring Configs
 
 * **Visual Diffs & History:** Browse `https://gitea.[DOMAIN]/kp/mikrotik-config` to view every configuration change, side-by-side diff, and commit log with original timestamps.
-* **Monthly Audit Integration:** `monthly-audit.sh` on **ai-tools** automatically pulls from Gitea and extracts the latest RouterOS commit diff into the audit digest.
+* **Monthly Audit Integration:** The homelab audit collector on **ai-tools** refreshes the private checkout and records commit metadata and change counts.
 * **Restoring:**
   1. Open `mikrotik-config.rsc` from Gitea or `/opt/dev/secrets_vault/mikrotik-config/`.
   2. Locate the specific section you need (e.g., under the `🖥️ DHCP & STATIC LEASES` header).

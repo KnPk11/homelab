@@ -32,6 +32,8 @@ Periodic **read-only** security audit for a human or AI agent on **ai-tools**. R
 
 ## 🤖 2. Agent protocol
 
+Use the [audit skill](../../.agents/skills/homelab-audit/SKILL.md) and [collector runbook](../../nodes/ai-tools/services/monthly-audit/deployment.md) for saved evidence, history, exceptions and optional delivery. Review saved evidence offline. Use the following key lifecycle for live checks only.
+
 ```bash
 ai-key-unlock && source ~/.ssh/ai-key-agent.sh && ai-key-status
 # … audit …

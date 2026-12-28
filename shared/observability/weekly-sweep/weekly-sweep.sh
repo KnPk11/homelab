@@ -335,6 +335,26 @@ for c in "${_checks[@]}"; do
   esac
 done
 
+save_result() (
+  umask 077
+  local dir="${WEEKLY_RESULT_DIR:-/var/lib/weekly-sweep}" tmp
+  mkdir -p "$dir" || return 1
+  tmp=$(mktemp "$dir/.result.XXXXXX") || return 1
+  trap 'rm -f -- "$tmp"' EXIT
+  {
+    date +%s
+    if (( ${#levels[@]} )); then
+      printf '%s\n' "${levels[@]}"
+    else
+      echo green
+    fi
+  } >"$tmp" || return 1
+  mv -f "$tmp" "$dir/latest"
+)
+if (( ! DRY_RUN )); then
+  save_result || log "could not persist sweep result"
+fi
+
 if [[ "${#levels[@]}" -eq 0 ]]; then
   log "green (${CHECKS})"
   exit 0

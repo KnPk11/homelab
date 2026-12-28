@@ -2,11 +2,11 @@
 
 > [!NOTE]
 > **Tags:** #Monitoring #Telegram #Security #Audit
-> **Host:** `ops` (CT 112) | **Schedule:** Every Sunday 09:00
+> **Host:** `ops` (CT 112) | **Schedule:** First Sunday of each month 09:00
 
 ## 1. Overview
 
-This systemd timer sends a weekly Telegram nudge to remind the operator to run `monthly-audit --light` or `monthly-audit --deep` from `ai-tools`.
+This systemd timer sends a monthly Telegram reminder to run `homelab-audit collect --light` on `ai-tools`, with `--deep` in January, April, July and October.
 
 The reminder job itself runs completely unprivileged on `ops` without SSH keys, God Mode, or LLM access. It only requires access to `/srv/homelab-watch/telegram.env`.
 
@@ -42,6 +42,6 @@ Or trigger a test notification to Telegram:
 |------|---------|
 | `reminder.sh` | Nudge script triggered by systemd service |
 | `reminder.service` | Oneshot systemd service definition |
-| `reminder.timer` | Calendar timer (every Sunday 09:00) |
+| `reminder.timer` | Calendar timer (first Sunday of each month 09:00) |
 | `deploy.sh` | Automated installer script |
 | `/srv/homelab-watch/telegram.env` | Telegram bot credentials |
