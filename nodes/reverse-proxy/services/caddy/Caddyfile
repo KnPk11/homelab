@@ -598,7 +598,7 @@ vaultwarden.{$DOMAIN_NAME} {
     respond @admin "Unauthorized" 403
 
     # Proxy to Vaultwarden
-    reverse_proxy 192.168.50.95:9103 {
+    reverse_proxy 192.168.50.83:9103 {
         # Pass the real client IP so Vaultwarden can rate-limit correctly
         header_up X-Real-IP {remote_host}
     }
