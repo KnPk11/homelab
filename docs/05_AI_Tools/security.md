@@ -38,29 +38,17 @@ ai-key-lock             # unload both early when done
 
 ## 3. User Permissions
 
-Run Codex, Antigravity, Grok and Herdr as root in `/opt/dev/homelab_repo`. The MikroTik account named `svc_ai` is a remote identity. No local account migration or second checkout is required.
+Run Codex, Antigravity and Herdr as root in `/opt/dev/homelab_repo` (Grok is currently archived/inactive). The MikroTik account named `svc_ai` is a remote identity. No local account migration or second checkout is required.
 
 All sessions share the same Linux identity. A root process outside a sandbox can access other root sessions’ files and unlocked credentials. Close unrelated agents and remote sessions before unlocking keys.
 
 ## 4. AI Safeguards & Context Boundaries
 
-1. Start in the checkout and check `git status --short`. Preserve existing edits. Use British English and approved providers. Keep credentials, private notes and decrypted data out of prompts, logs and Git.
-2. Keep native approvals and the existing deny rules enabled. Review destructive commands, access outside the project and remote changes before execution. A handoff does not extend the task’s authority.
-3. Leave keys locked for local work. The operator unlocks SSH or SOPS separately for an authorised task. The SSH helper loads both Git and privileged SSH keys. Run `ai-key-lock` after use. For SOPS use the [separate helper](../../nodes/ai-tools/services/sops-key/deployment.md) and finish with `sops-key-lock`.
-4. Review `git status --short`, `git diff` and `git diff --cached` before committing. After upgrades, test edits and approval prompts with disposable files. Use dummy data to test exclusions. Ignore files filter context and cannot restrict a root shell.
+When deploying autonomous AI agents, it is crucial to establish strict boundaries to prevent unintended access to sensitive information. Routine execution modes, models, and UI preferences are managed interactively inside each CLI, whilst global configs are kept thin — holding only hard deny guardrails (and cross-project personal preferences live in `~/.gemini/GEMINI.md` and `~/.codex/AGENTS.md`):
 
-### Global harness settings
-
-Configure file access and command permissions once per Linux user in each CLI’s global settings. For root, `~` means `/root`. Keep Git tracking independent of these permissions.
-
-Google Antigravity, OpenAI Codex and xAI Grok may receive SOPS-encrypted files for repository work. Check that sensitive values are encrypted, as SOPS can leave some fields in clear text. Never send plaintext secrets, decrypted output or private keys. Keep filename restrictions in place where they also protect plaintext files. Approval to share ciphertext does not override a denied read.
-
-| Harness | What to retain |
-| :--- | :--- |
-| [Codex](codex/setup.md#5-safeguards--global-configuration) | The `homelab` profile and command rules. Selecting a built-in sandbox replaces the custom read restrictions. |
-| [Antigravity](antigravity/setup.md#5-safeguards--context-boundaries) | File and command denials in `~/.gemini/antigravity-cli/settings.json`. |
-| [Grok](grok/setup.md#4-safeguards--permission-rules) | Application denials and command prompts. The OS sandbox is off on this LXC. |
-
+- **Antigravity (`.agignore` & `permissions.deny`)**: Refer to [Antigravity Setup](antigravity/setup.md#5-safeguards--context-boundaries).
+- **Codex CLI (`~/.codex/config.toml` & `~/.codex/rules/default.rules`)**: Refer to [Codex CLI Setup](codex/setup.md#5-safeguards--global-configuration).
+- **Grok CLI (`~/.grok/config.toml` — Archived / Inactive)**: Refer to [Grok CLI Setup](grok/setup.md#4-safeguards--permission-rules).
 - **NVIDIA Build free key**: Do not attach it to an agent on this node. See [NVIDIA Build data boundary](nvidia-build.md).
 - **LM Studio on the gaming PC**: Options for calling it from a CLI. See [LM Studio on the gaming PC](lm-studio/setup.md).
 

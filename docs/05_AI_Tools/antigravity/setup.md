@@ -35,7 +35,30 @@ Please refer to the [Proxmox LXC Spec](../../00_Infrastructure/proxmox/guests/ai
 
 ### Runtime Execution Modes (`Shift + Tab`)
 
-Use **Shift + Tab** to choose the mode. Start with default approvals. Choose Plan for inspection or Accept Edits for workspace changes with command prompts. Auto delegates some command decisions to the harness.
+Rather than maintaining rigid permission configurations in `settings.json`, the Antigravity CLI features dynamic runtime execution modes. You can cycle through these modes at any time during an interactive session by pressing **Shift + Tab** inside the prompt box, or by specifying the mode at startup via the `--mode` CLI flag (e.g., `agy --mode auto` or `agy -c --mode auto`):
+
+1. **Auto (`auto`) - Recommended**:
+   - The standard autonomous mode. Workspace file edits are automatically accepted, whilst shell commands are evaluated by a background safety-reviewer agent. Safe, routine, and reversible commands execute automatically without prompting, whilst potentially destructive, sensitive, or irreversible actions pause for interactive user confirmation.
+2. **Plan (`plan`)**:
+   - Analysis, research, and planning mode. The agent inspects codebases, reads files, and formulates step-by-step implementation plans without modifying files or executing state-altering shell commands.
+3. **Accept Edits (`accept-edits`)**:
+   - Code edits and file creations within the workspace are applied automatically without approval prompts, whilst all shell/terminal commands pause and require interactive approval.
+4. **Default (`default`)**:
+   - Standard balanced interactive mode. Prompts for confirmation before modifying files or executing shell commands outside standard read-only operations.
+
+### Fully Autonomous Unattended Execution (`--dangerously-skip-permissions`)
+
+For fully autonomous, unattended background tasks or headless scripts where zero interactive prompts are desired, launch `agy` with the `--dangerously-skip-permissions` flag:
+
+```bash
+agy --dangerously-skip-permissions
+```
+
+This auto-approves all tool and command permission requests without prompting, eliminating confirmation fatigue during automated workflows.
+
+### Thin Global Config (`settings.json`)
+
+Routine preferences (execution modes, models, themes, and allowlists) are managed interactively via `/config`, `/model`, `/permissions`, and **Shift + Tab** rather than maintained as static JSON templates. Keep `~/.gemini/antigravity-cli/settings.json` minimal — limited to host-specific access needs (such as `allowNonWorkspaceAccess: true` for working across `/opt/dev` from `/root`) and hard `permissions.deny` guardrails (see [Section 5](#5-safeguards--context-boundaries)).
 
 ### Remote Control Functionality (`agy remote-control`)
 
@@ -72,9 +95,36 @@ Antigravity provides native remote control capabilities, linking headless CLI se
 
 ## 5. Safeguards & Context Boundaries
 
-Follow the [shared safeguards](../security.md#4-ai-safeguards--context-boundaries). Keep personal preferences in `~/.gemini/GEMINI.md`.
+### Antigravity Ignore (`.agignore`)
 
-Configure file and command denials globally for the CLI user. The following settings in `~/.gemini/antigravity-cli/settings.json` permit access outside the workspace subject to application rules.
+Always implement and maintain an `.agignore` file at the root of your projects (as well as `/opt/dev/.agignore` to protect `/opt/dev/secrets_vault/`). This explicitly blocks live secrets while allowing templates so agents can understand configurations without seeing actual credentials.
+
+**Example `/opt/dev/homelab_repo/.agignore`:**
+
+```agignore
+# Security & Privacy (Live Secrets)
+.env
+.env.*
+*.secret
+*.secrets
+.secrets/
+credentials.json
+*.pem
+*.key
+
+# Allow Example/Template Secrets
+!.env.example
+!.env.template
+!*.secret.example
+!*.secret.template
+
+# Version Control
+.git/
+```
+
+### Permission Deny Guards (`settings.json`)
+
+To enforce hard guardrails that remain active even when running in Auto or Turbo (`--dangerously-skip-permissions`) mode, keep only `allowNonWorkspaceAccess` and explicit `deny` entries under `"permissions"` in `~/.gemini/antigravity-cli/settings.json`. This permits cross-directory access (such as `/opt/dev` from `/root`) whilst blocking sensitive credential stores and destructive shell commands:
 
 ```json
 {
@@ -95,3 +145,7 @@ Configure file and command denials globally for the CLI user. The following sett
   }
 }
 ```
+
+### Global Personal Preferences (`GEMINI.md`)
+
+Keep cross-project personal preferences (such as using British English across all projects and documentation) in `~/.gemini/GEMINI.md`.
