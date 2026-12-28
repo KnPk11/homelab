@@ -35,6 +35,7 @@ fi
 ALL_NODES=(
     "ops"
     "docker-services"
+    "docker-critical"
     "k8s"
     "lab-vm"
     "scratch-pc"
@@ -114,7 +115,12 @@ sync_node() {
     local node="$1"
     echo "─── Syncing $node ───"
     
-    local remote_cmd="if [ ! -d /opt/homelab-repo/.git ]; then echo '[SKIP] /opt/homelab-repo is not a Git repository on $node'; exit 0; fi; /opt/homelab-repo/shared/scripts/auto-pull-repo.sh $FORCE_FLAG"
+    # The cloud image uses a non-root SSH login and a root-owned checkout.
+    local prefix=""
+    if [[ "$node" == "docker-critical" ]]; then
+        prefix="sudo -n "
+    fi
+    local remote_cmd="if [ ! -d /opt/homelab-repo/.git ]; then echo '[SKIP] /opt/homelab-repo is not a Git repository on $node'; exit 0; fi; ${prefix}/opt/homelab-repo/shared/scripts/auto-pull-repo.sh $FORCE_FLAG"
     local output
     if ! output=$(ssh "${SSH_OPTS[@]}" "$node" "$remote_cmd" 2>&1); then
         echo "[ERROR] Failed to run sync on $node:" >&2

@@ -93,3 +93,25 @@ ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=ens18 --time
 
 > [!TIP]
 > By default, Debian blocks root login via SSH. Log in as your standard user and use `su -` or install `sudo`.
+
+## Cloud-Init and VS Code on Docker guests
+
+### 1. Clone the template
+
+On `pve2`, create a full clone of Debian 13 template 9000. Choose a unique VM ID, hostname and MAC address. Set the disk size, CPU and memory before first boot. Review the inherited SSH public keys for `debian`, which has passwordless sudo. Reserve the guest address in DHCP and check the host fingerprint before adding it to the SSH inventory.
+
+### 2. Prepare the shared workspace
+
+After the [universal bootstrap](../../universal-node-bootstrap.md), run these commands as the Remote-SSH user on a fresh VM with a trusted, root-owned checkout. Check any existing link before replacing it.
+
+```bash
+sudo mkdir -p /opt/dev
+sudo ln -sT /opt/homelab-repo /opt/dev/homelab_repo
+for path in /opt/homelab-repo /opt/dev/homelab_repo; do
+    git config --global --get-all safe.directory | grep -Fxq "$path" ||
+        git config --global --add safe.directory "$path"
+done
+git -C /opt/dev/homelab_repo rev-parse --short HEAD
+```
+
+Open `/opt/homelab-repo/shared/vscode/home.code-workspace` in VS Code. The **Dev Area** folder uses `/opt/dev` regardless of the login name.

@@ -8,6 +8,11 @@ nodes:
     type: bare-metal
     description: Secondary standalone Proxmox VE hypervisor (ThinkCentre M70q Gen 2)
 
+  docker-critical:
+    ip: 192.168.50.83
+    proxmox_id: 113
+    type: vm
+
   docker-services:
     ip: 192.168.50.95
     proxmox_id: 100
