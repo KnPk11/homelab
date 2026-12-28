@@ -35,7 +35,7 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 
 ## 3. Terminal & Agent Workspace Tooling
 
-*   [Herdr AI Multiplexer](../../docs/05_AI_Tools/herdr/setup.md) — Modern AI-native terminal workspace manager: standalone TUI (`/usr/local/bin/herdr`) and **Herdr Core** (`~/.local/bin/hc`, `~/.local/bin/herdr-core`) for remote SSH sessions created by the native Windows app. Coordinates persistent sessions, layout topologies, and multi-agent workflows (`agy`, `codex`, `claude`) with automatic snapshot state recovery (`herdr server stop` / `hc server stop`).
+*   [Herdr Core (`hc`)](../../docs/05_AI_Tools/herdr/setup.md) — Persistent AI terminal runtime (`~/.local/bin/herdr-core` and `hc` symlink). Hosts remote SSH sessions created by the native Windows Herdr app and allows resuming or orchestrating them (`hc ls`, `hc attach`, `hc read`) from any computer or phone over SSH.
 *   [Termux & tmux Terminal Persistence](../../docs/05_AI_Tools/termux/setup.md) — Traditional terminal persistence via `tmux` and mobile Android access via Termux over SSH.
 *   [SSH Key Management & Mobile Access](../../docs/00_Infrastructure/ssh-key-management.md) — Centralised SSH key standard, covering host access, God Mode unlock TTLs, and mobile `id_ed25519_termux` key deployment.
 *   [Fleet GitOps Synchroniser (`sync-nodes`)](../../shared/scripts/sync-nodes.sh) — On-demand SSH dispatch tool (`/usr/local/bin/sync-nodes`) to immediately check (`-s`) and pull GitOps updates across target homelab nodes without waiting for cron.
