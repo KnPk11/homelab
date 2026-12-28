@@ -52,7 +52,7 @@ Check for existing edits before assigning work. After the session, use `git stat
 
 ## 5. Safeguards & Global Configuration
 
-Routine settings (models, themes, and approvals) are managed interactively in Codex rather than maintained as static config templates. Unlike Grok's bubblewrap/Landlock limitation on unprivileged Proxmox LXCs, Codex's Linux sandbox works natively on `ai-tools` (`restricted fs + restricted network`, approval `OnRequest`). Keep global configuration thin — focused on hard secret read denials, destructive command blocks, and cross-project personal preferences.
+Routine settings (models, themes, and approvals) are managed interactively in Codex rather than maintained as static config templates. Unlike Grok's bubblewrap/Landlock limitation on unprivileged Proxmox LXCs, Codex's Linux sandbox works natively on `ai-tools` (`restricted fs + restricted network`, approval `OnRequest`). Keep global configuration thin — focused on hard secret read denials and cross-project personal preferences (leaving destructive command decisions to the `homelab` sandbox and Codex's interactive/auto-review approvals).
 
 ### Read-Only Reviews
 
@@ -118,58 +118,6 @@ codex --strict-config doctor
 codex sandbox -P homelab -C /opt/dev/homelab_repo -- ls /opt/dev/secrets_vault
 codex sandbox -P homelab -- hc ls --table
 ```
-
-### Destructive Command Rules (`~/.codex/rules/default.rules`)
-
-Block common destructive shell and Git commands using Starlark `prefix_rule()` entries in `~/.codex/rules/default.rules`:
-
-```python
-# Hard blocks on destructive shell and Git commands.
-
-prefix_rule(
-    pattern = ["rm", ["-rf", "-fr"]],
-    decision = "forbidden",
-    justification = "Blocked destructive recursive force delete; delete targeted paths explicitly instead.",
-    match = ["rm -rf /", "rm -fr ./tmp"],
-    not_match = ["rm ./file.txt"],
-)
-
-prefix_rule(
-    pattern = ["rm", "-r", "-f"],
-    decision = "forbidden",
-    justification = "Blocked destructive recursive force delete; delete targeted paths explicitly instead.",
-    match = ["rm -r -f /"],
-    not_match = ["rm -r ./dir"],
-)
-
-prefix_rule(
-    pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]],
-    decision = "forbidden",
-    justification = "Force-pushing is forbidden; create a new commit or get explicit human intervention.",
-    match = ["git push --force origin main", "git push -f", "git push --force-with-lease"],
-    not_match = ["git push origin main"],
-)
-
-prefix_rule(
-    pattern = ["git", "reset", "--hard"],
-    decision = "forbidden",
-    justification = "Hard resets discard uncommitted work; inspect changes before resetting manually.",
-    match = ["git reset --hard", "git reset --hard HEAD~1"],
-    not_match = ["git reset --soft HEAD~1"],
-)
-```
-
-Verify rules against sample commands with `codex execpolicy check`:
-
-```bash
-codex execpolicy check --pretty --rules ~/.codex/rules/default.rules -- rm -rf /
-codex execpolicy check --pretty --rules ~/.codex/rules/default.rules -- git push --force origin main
-```
-
-> [!NOTE]
-> **Exact-Prefix Matching**
-> 
-> `prefix_rule()` matches from the start of the command argument list. Variants where the flag appears later (for example, `git push origin --force`) do not match the rule and fall back to normal sandbox and approval prompts.
 
 ### Global Personal Preferences (`~/.codex/AGENTS.md`)
 

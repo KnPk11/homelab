@@ -47,7 +47,7 @@ All sessions share the same Linux identity. A root process outside a sandbox can
 When deploying autonomous AI agents, it is crucial to establish strict boundaries to prevent unintended access to sensitive information. Routine execution modes, models, and UI preferences are managed interactively inside each CLI, whilst global configs are kept thin — holding only hard deny guardrails (and cross-project personal preferences live in `~/.gemini/GEMINI.md` and `~/.codex/AGENTS.md`):
 
 - **Antigravity (`.agignore` & `permissions.deny`)**: Refer to [Antigravity Setup](antigravity/setup.md#5-safeguards--context-boundaries).
-- **Codex CLI (`~/.codex/config.toml` & `~/.codex/rules/default.rules`)**: Refer to [Codex CLI Setup](codex/setup.md#5-safeguards--global-configuration).
+- **Codex CLI (`~/.codex/config.toml`)**: Refer to [Codex CLI Setup](codex/setup.md#5-safeguards--global-configuration).
 - **Grok CLI (`~/.grok/config.toml` — Archived / Inactive)**: Refer to [Grok CLI Setup](grok/setup.md#4-safeguards--permission-rules).
 - **NVIDIA Build free key**: Do not attach it to an agent on this node. See [NVIDIA Build data boundary](nvidia-build.md).
 - **LM Studio on the gaming PC**: Options for calling it from a CLI. See [LM Studio on the gaming PC](lm-studio/setup.md).
