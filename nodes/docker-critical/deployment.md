@@ -66,7 +66,15 @@ After applying those policies, run `sudo docker compose -f /opt/homelab-repo/nod
 
 On 28 December 2026 the source stopped cleanly, the transferred files matched and SQLite passed its integrity check. Caddy forwards to `192.168.50.83:9103`. Only Caddy may reach this port. The [Compose project](services/vaultwarden/docker-compose.yml) uses a dedicated bridge. Update the release tag and digest together.
 
-Use the root-owned runtime environment file and preserve the admin token and signing key for UID 1000. Keep the whole `/srv/vaultwarden` tree together, including attachments and SQLite sidecars. Restore from the VM 113 PBS backup. The encrypted files under VM 100 are rollback material. Destination-specific SOPS copies remain pending.
+Restore the whole `/srv/vaultwarden` tree from VM 113's PBS backup, including attachments, the signing key and SQLite sidecars. The VM 113 SOPS copies cover the environment and admin token only. The encrypted copies under VM 100 are rollback material.
+
+When rebuilding credentials from Git, use the encrypted files under `nodes/docker-critical/services/vaultwarden/`. Install the decrypted admin token as UID 1000 and the runtime environment file as root, both with mode `0600`. The stored environment supplies `VAULTWARDEN_DOMAIN` as a hostname. If `DOMAIN` is missing, add the following literal line after the hostname in the decrypted runtime file. Compose expands it when reading the service environment.
+
+```dotenv
+DOMAIN=https://${VAULTWARDEN_DOMAIN}
+```
+
+Check that the resolved URL matches the public vault address before starting the application. Keep the encrypted project file out of Compose interpolation with `--env-file /dev/null`.
 
 ```bash
 cd /opt/homelab-repo/nodes/docker-critical/services/vaultwarden
