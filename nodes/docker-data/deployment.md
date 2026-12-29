@@ -4,7 +4,7 @@ VM 114 on pve2 is a Debian 13 full clone of template 9000. Use 4 host CPU cores,
 
 ## Dormant data
 
-Leave all pipelines stopped. VM 100 retains its original files. The cold copy includes /srv/airflow, /srv/dbt and /opt/de-portfolio including local files. Preserve symlinks. The legacy dbt profile link resolves through a compatibility symlink in the VM 100 tree. The definitions at revision 50fafc2 are the rollback reference. No Kafka state was found.
+Leave all pipelines stopped. VM 100 retains its original files. The cold copy includes /srv/airflow, /srv/dbt and /opt/de-portfolio including local files. Preserve symlinks. Both runtime dbt profile links point directly to nodes/docker-data/services/dbt/profiles.yml. Keep symbolic links outside Git because Portainer rejects repositories containing them. The definitions at revision 50fafc2 are the rollback reference. No Kafka state was found.
 
 Preserve Docker volume `airflow_airflow-db-volume` (PostgreSQL 13) and the matching Fernet key together. Never prune volumes. For recovery, snapshot first, work on a volume copy and migrate via logical dump before upgrading the database. Check credentials against runtime, pin compatible images and review mounts, Docker socket access, GID and listeners. Keep backup and media DAGs paused. No application ingress is authorised. For rollback stop destination writers and reconcile changes before using the originals.
 
