@@ -1,0 +1,12 @@
+services:
+  portainer-agent:
+    image: portainer/agent:2.45.6@sha256:ad0da6eb9c15136cbb31b4da6fd4cf0a28e47cdb37e2ed191f2be41af561c30d
+    container_name: portainer_agent
+    restart: unless-stopped
+    ports:
+      - "192.168.50.82:9001:9001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/volumes:/var/lib/docker/volumes
+    security_opt:
+      - no-new-privileges:true

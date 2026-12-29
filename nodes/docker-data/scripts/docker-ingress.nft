@@ -1,0 +1,16 @@
+# VM 113. Replace only this table, atomically. Docker owns its own NAT and filter chains.
+destroy table inet docker_data
+table inet docker_data {
+    chain ingress {
+        type filter hook forward priority -5; policy accept;
+        iifname != "eth0" return
+        oifname != "docker0" oifname != "br-*" return
+        ct state established,related return
+        ct status dnat ct original ip daddr 192.168.50.82 jump published
+        counter drop
+    }
+
+    chain published {
+        ip saddr 192.168.50.95 meta l4proto tcp ct original proto-dst 9001 counter accept comment "Portainer Server"
+    }
+}

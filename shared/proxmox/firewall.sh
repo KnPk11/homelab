@@ -94,6 +94,7 @@ FW_PBS="/etc/pve/firewall/109.fw"
 FW_MINI_K8S="/etc/pve/firewall/110.fw"
 FW_SYSLOG="/etc/pve/firewall/111.fw"
 FW_OPS="/etc/pve/firewall/112.fw"
+FW_DATA="/etc/pve/firewall/114.fw"
 FW_CRITICAL="/etc/pve/firewall/113.fw"
 
 
@@ -106,7 +107,7 @@ echo "--- Initializing Firewall Update (node: $PVE_NODE) ---"
 # 0. Backup existing config
 echo "[+] Creating backups in $BACKUP_DIR..."
 mkdir -p "$BACKUP_DIR"
-for f in "$CLUSTER_FW" "$HOST_FW" "$FW_HOMELAB" "$FW_OMV" "$FW_WINDOWS" "$FW_OPENCLAW" "$FW_CADDY" "$FW_AI_TOOLS" "$FW_AI_TOOLS_DR" "$FW_DNS" "$FW_PULSE" "$FW_VPNS" "$FW_PBS" "$FW_MINI_K8S" "$FW_SYSLOG" "$FW_OPS" "$FW_CRITICAL"; do
+for f in "$CLUSTER_FW" "$HOST_FW" "$FW_HOMELAB" "$FW_OMV" "$FW_WINDOWS" "$FW_OPENCLAW" "$FW_CADDY" "$FW_AI_TOOLS" "$FW_AI_TOOLS_DR" "$FW_DNS" "$FW_PULSE" "$FW_VPNS" "$FW_PBS" "$FW_MINI_K8S" "$FW_SYSLOG" "$FW_OPS" "$FW_CRITICAL" "$FW_DATA"; do
     [ -f "$f" ] && cp "$f" "$BACKUP_DIR/"
 done
 
@@ -500,6 +501,20 @@ GROUP ping-trusted
 IN ACCEPT -source reverse-proxy -p tcp -dport 9103 -log nolog # Vaultwarden via Caddy
 IN ACCEPT -source 192.168.50.95 -p tcp -dport 9001 -log nolog # Portainer Server
 GROUP anytype-pub
+EOC
+
+# 19. Guest 114: docker-data (.82)
+write_guest_fw 114 "$FW_DATA" "docker-data" <<EOC
+[OPTIONS]
+enable: 1
+dhcp: 1
+policy_in: DROP
+policy_out: ACCEPT
+
+[RULES]
+GROUP ssh-adm
+GROUP ping-trusted
+IN ACCEPT -source 192.168.50.95 -p tcp -dport 9001 -log nolog # Portainer Server
 EOC
 
 # 18. Guest 905: AI Tools DR standby (.115, parked stopped on pve2)

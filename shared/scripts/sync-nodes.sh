@@ -36,6 +36,7 @@ ALL_NODES=(
     "ops"
     "docker-services"
     "docker-critical"
+    "docker-data"
     "k8s"
     "lab-vm"
     "scratch-pc"
@@ -117,7 +118,7 @@ sync_node() {
     
     # The cloud image uses a non-root SSH login and a root-owned checkout.
     local prefix=""
-    if [[ "$node" == "docker-critical" ]]; then
+    if [[ "$node" == "docker-critical" || "$node" == "docker-data" ]]; then
         prefix="sudo -n "
     fi
     local remote_cmd="if [ ! -d /opt/homelab-repo/.git ]; then echo '[SKIP] /opt/homelab-repo is not a Git repository on $node'; exit 0; fi; ${prefix}/opt/homelab-repo/shared/scripts/auto-pull-repo.sh $FORCE_FLAG"

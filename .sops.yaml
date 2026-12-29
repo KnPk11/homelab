@@ -5,6 +5,9 @@ creation_rules:
   - path_regex: nodes/docker-services/.*
     age: "age1kr7vgr0zfnfkxrll08vdnheezfyd8nxdsv8suays42q5jfwedc9qn6c895,age1ys2a57md4tw5hmad3v532gjzgxn2krznf07tgwyhekhcu5j5m9rs3gskq4"
 
+  - path_regex: nodes/docker-data/.*
+    age: "age1kr7vgr0zfnfkxrll08vdnheezfyd8nxdsv8suays42q5jfwedc9qn6c895,age1fzhv5pvy4pzpkvw8wzf35zsp3sfpe4spq757ctknhw7fhvaglqlsktjyst"
+
   - path_regex: nodes/docker-critical/.*
     age: "age1kr7vgr0zfnfkxrll08vdnheezfyd8nxdsv8suays42q5jfwedc9qn6c895,age16xxv32t3wu0nrc8r8g596syfsryzpygr4ml09yqngev5j8td2slqspl6nh"
 

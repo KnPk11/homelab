@@ -146,6 +146,9 @@ critical_paths=(
 # Verify that the source is accessible before replacing the previous backup.
 ssh "${SSH_OPTS[@]}" docker-critical "cd /srv && sudo -n stat -- ${critical_paths[*]} >/dev/null"
 
+data_paths=(airflow/.env airflow/.secrets/ dbt/.secrets/ homelab-watch/telegram.env)
+ssh "${SSH_OPTS[@]}" docker-data "cd /srv && sudo -n stat -- ${data_paths[*]} >/dev/null"
+
 echo "Purging previous backups in $BACKUP_DIR..."
 rm -rf "$BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
@@ -241,6 +244,15 @@ DEST="$(vault_path docker-critical /srv)"
 mkdir -p "$DEST"
 printf '%s\n' "${critical_paths[@]}" | rsync -ar --files-from=- --rsync-path="sudo -n rsync" \
     -e "$RSYNC_RSH" docker-critical:/srv/ "$DEST/"
+
+DEST="$(vault_path docker-data /srv)"
+mkdir -p "$DEST"
+printf '%s\n' "${data_paths[@]}" | rsync -ar --files-from=- --rsync-path="sudo -n rsync" \
+    -e "$RSYNC_RSH" docker-data:/srv/ "$DEST/"
+pull_data_dest="$(vault_path docker-data /opt/de-portfolio/airflow)"
+mkdir -p "$pull_data_dest"
+rsync -a --rsync-path="sudo -n rsync" -e "$RSYNC_RSH" \
+    docker-data:/opt/de-portfolio/airflow/yt_channels.py "$pull_data_dest/"
 
 # Pulse (pulse) — Explicit bare-minimum secrets, keys, and configs
 if require_root_ssh "pulse" "${NODES["pulse"]}"; then

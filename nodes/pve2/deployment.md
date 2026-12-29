@@ -52,7 +52,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 
 ### Guest startup order
 
-Proxmox starts `nas` (101, order 1), waits 30 seconds, then starts `docker-services` (100, order 2) followed by `docker-critical` (113, order 3). The sequence controls VM starts only. It does not check application readiness.
+Proxmox starts `nas` (101, order 1), waits 30 seconds, then starts `docker-services` (100, order 2) followed by `docker-critical` (113, order 3) and `docker-data` (114, order 4). The sequence controls VM starts only. It does not check application readiness.
 
 VM 113 uses DHCP with a MikroTik reservation for `192.168.50.83` on MAC `BC:24:11:66:01:E2`. Update the reservation if the NIC changes. After rebuilding the guest, confirm its identity and restore automatic startup on `pve2`.
 
