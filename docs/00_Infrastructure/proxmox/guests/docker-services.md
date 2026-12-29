@@ -20,7 +20,7 @@ This document details the specific Proxmox Virtual Machine (QEMU VM 100) configu
 | VM Name | `docker-services` |
 | OS Type | Linux (`l26`) |
 | CPU Cores | 8 cores (`cpu: host`) |
-| RAM | 12288 MiB (12 GiB) |
+| RAM | 8192 MiB (8 GiB) |
 | Root Disk (`scsi0`) | 40 GB SSD (`local-lvm`, discard=on, iothread=1, ssd=1) |
 | App Data Disk (`scsi1`) | 100 GB SSD (`local-lvm`, discard=on, iothread=1, ssd=1) |
 | Storage Pool | `local-lvm` |
@@ -43,7 +43,7 @@ This document details the specific Proxmox Virtual Machine (QEMU VM 100) configu
      --ostype l26 \
      --cores 8 \
      --cpu host \
-     --memory 12288 \
+     --memory 8192 \
      --scsihw virtio-scsi-single \
      --scsi0 local-lvm:40,discard=on,iothread=1,ssd=1 \
      --scsi1 local-lvm:100,discard=on,iothread=1,ssd=1 \

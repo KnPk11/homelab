@@ -17,6 +17,7 @@ For detailed hardware, CPU, RAM, and disk allocation specifications, refer to th
 | :--- | :--- | :--- | :--- | :--- |
 | **`docker-services`** | VM 100 | VM | Primary Docker & Portainer Application Stack | [guests/docker-services.md](guests/docker-services.md) |
 | **`docker-critical`** | VM 113 | VM | Vaultwarden and Anytype | [guests/docker-critical.md](guests/docker-critical.md) |
+| **`docker-data`** | VM 114 | VM | Dormant data engineering workloads | [guests/docker-data.md](guests/docker-data.md) |
 | **`nas`** | VM 101 | VM | OpenMediaVault — Storage & NFS Shares | [guests/nas.md](guests/nas.md) |
 | **`lab-vm`** | VM 103 | VM | Agent Workloads & Paperclip Platform | [guests/lab-vm.md](guests/lab-vm.md) |
 | **`reverse-proxy`** | CT 104 | LXC | Caddy Reverse Proxy & Ingress Monitoring | [guests/reverse-proxy.md](guests/reverse-proxy.md) |

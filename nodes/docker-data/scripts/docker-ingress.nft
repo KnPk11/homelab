@@ -1,4 +1,4 @@
-# VM 113. Replace only this table, atomically. Docker owns its own NAT and filter chains.
+# VM 114. Replace only this table, atomically. Docker owns its own NAT and filter chains.
 destroy table inet docker_data
 table inet docker_data {
     chain ingress {

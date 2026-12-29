@@ -51,6 +51,7 @@ flowchart TD
             L5["Ops Plane: DDNS, Watch, Router Backups (CT 112)"]
             L6["AI Tools Bastion (CT 105)"]
             L2["docker-services · VM 100<br/>Portainer, Gitea & Nextcloud"]
+            DataVM["docker-data · VM 114 on pve2<br/>Dormant engineering workloads"]
             L4["Paperclip / Hermes / OpenClaw (VM 103)"]
             L3["Storage / OMV (VM 101)"]
         end
@@ -70,7 +71,7 @@ flowchart TD
     Caddy -->|Vaultwarden| Critical
     class WAN wanLayer;
     class VLAN_MIX,VLAN_LAN netLayer;
-    class Caddy,MediaMTX,AnySync,TalkHPB,L1,L2,L3,L4,L5,L6,Critical compLayer;
+    class Caddy,MediaMTX,AnySync,TalkHPB,L1,L2,L3,L4,L5,L6,Critical,DataVM compLayer;
 ```
 
 ---
