@@ -1,14 +1,19 @@
-# Replace only this table, atomically. Docker owns its own NAT and filter chains.
+# VM 113. Replace only this table, atomically. Docker owns its own NAT and filter chains.
 destroy table inet docker_critical
 table inet docker_critical {
     chain ingress {
-        type filter hook forward priority -10; policy accept;
+        type filter hook forward priority -5; policy accept;
         iifname != "eth0" return
+        oifname != "docker0" oifname != "br-*" return
         ct state established,related return
-        ip saddr 192.168.50.101 ct status dnat meta l4proto tcp ct original proto-dst 9103 counter return
-        ip saddr 192.168.50.95 ct status dnat meta l4proto tcp ct original proto-dst 9001 counter return
-        ct status dnat meta l4proto tcp ct original proto-dst 1001-1006 counter return
-        ct status dnat meta l4proto udp ct original proto-dst 1011-1016 counter return
+        ct status dnat ct original ip daddr 192.168.50.83 jump published
         counter drop
+    }
+
+    chain published {
+        ip saddr 192.168.50.101 meta l4proto tcp ct original proto-dst 9103 counter accept comment "Vaultwarden via Caddy"
+        ip saddr 192.168.50.95 meta l4proto tcp ct original proto-dst 9001 counter accept comment "Portainer Server"
+        meta l4proto tcp ct original proto-dst 1001-1006 counter accept comment "Anytype TCP"
+        meta l4proto udp ct original proto-dst 1011-1016 counter accept comment "Anytype UDP"
     }
 }

@@ -56,21 +56,20 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
 
 ### 2.2 UFW rules (host input)
 
+`scripts/ufw.sh` is non-resetting (matching `docker-critical`) and installs/reloads `scripts/docker-ingress.nft` alongside UFW. Retire obsolete UFW rules explicitly.
+
 - **Full Trust Zones:**
   - Main LAN (`192.168.88.0/24`)
   - Caddy Reverse Proxy (`192.168.50.101`)
   - AI Tools (`192.168.50.105`) & AI Tools DR (`192.168.50.115`)
   - Docker Internal Subnet (`172.16.0.0/12`)
-- **Restricted VPN Zones (`10.5.0.0/24`, `10.6.0.0/24`, `10.8.0.0/24`, `100.64.0.0/10`, plus Tailscale `vpns` SNAT `192.168.50.87`):**
+- **Restricted VPN Zones (`10.5.0.0/24`, plus Tailscale `vpns` SNAT `192.168.50.87`):**
   - SSH (`22/tcp`)
   - Gitea SSH (`2222/tcp`)
-  - Cockpit Web Console (`9090/tcp`)
-  - Syncthing Web UI (`8384/tcp`)
-  - Syncthing Sync Protocol (`22000`)
-- **UFW service allowances (forwarding is restricted separately):**
-  - MediaMTX: `1935/tcp` (RTMP), `8554/tcp` (RTSP), `8888/tcp` (HLS), `8889/tcp` (WebRTC)
-  - Nextcloud Talk: `3478/tcp+udp` (STUN/TURN), `8105/tcp` (HPB)
-  - qBittorrent: `8091/tcp` (Web UI)
+- **UFW service allowances (aligned with `100.fw` and `docker-ingress.nft`):**
+  - qBittorrent Web UI (`8091/tcp`): `192.168.88.0/24`, `10.5.0.0/24`, `192.168.50.0/24`
+  - MediaMTX: `1935/tcp` (RTMP), `8554/tcp` (RTSP), `8888/tcp` (HLS)
+  - Nextcloud Talk: `3478/tcp+udp` (STUN/TURN) — HPB (`8105/tcp`) is proxied via Caddy (`192.168.50.101`) only
 
 ### 2.3 Docker forwarding
 

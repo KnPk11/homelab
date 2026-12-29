@@ -1,83 +1,79 @@
 #!/usr/bin/env bash
 # =============================================================================
-# UFW Firewall Setup Script – Homelab Server
+# UFW + Docker Ingress Firewall Setup Script – docker-services (VM 100)
 #
-# UFW setup for docker-services (homelab server): trusted LAN/Caddy/AI/Docker,
-# restricted VPN access, and published app ports. Network topology inline.
+# Idempotent firewall setup aligned with shared/proxmox/firewall.sh (100.fw)
+# and docker-ingress.nft (canonical priority -5 Docker forward hook).
+# Preserves existing UFW rules on repeat runs; retire obsolete allows explicitly.
 #
 # Usage:
 #   sudo ./ufw.sh
 # =============================================================================
 set -euo pipefail
 
+# If not run as root, re-execute with sudo
+if [[ $EUID -ne 0 ]]; then
+    exec sudo "$0" "$@"
+fi
+
+[[ $(hostname -s) == docker-services ]]
+ip -4 -o addr show dev ens18 | grep -q ' inet 192\.168\.50\.95/'
+
 # ── Network Topology ─────────────────────────────────────────────
 # Canonical IP reference: inventory.yml
 MAIN_LAN="192.168.88.0/24"
+HOMELAB_LAN="192.168.50.0/24"
 CADDY_IP="192.168.50.101"
 AITOOLS_IP="192.168.50.105"
 AITOOLS_DR_IP="192.168.50.115"
 VPNS_IP="192.168.50.87"
 DOCKER_LAN="172.16.0.0/12"
-VPN_NETS="10.5.0.0/24 10.6.0.0/24 10.8.0.0/24 100.64.0.0/10 $VPNS_IP"
+VPN_SOURCES=("10.5.0.0/24" "$VPNS_IP")
 
-# If not run as root, re‑execute with sudo
-if [[ $EUID -ne 0 ]]; then
-    exec sudo "$0" "$@"
-fi
+SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
+cd "$SCRIPT_DIR"
 
-echo "--- Starting Firewall Configuration ---"
+echo "--- Applying Docker nftables Ingress Policy ---"
+nft -c -f docker-ingress.nft
+install -d /etc/docker /etc/systemd/system/docker.service.d
+install -m 0644 docker-ingress.nft /etc/docker/ingress.nft
+install -m 0644 ingress.conf /etc/systemd/system/docker.service.d/10-ingress.conf
+systemctl daemon-reload
+nft -f /etc/docker/ingress.nft
 
-# 1. RESET
-echo "[Step 1] Wiping all existing rules..."
-ufw --force reset
-
-# 2. DEFAULTS
-echo "[Step 2] Setting default policies (deny in, allow out)..."
+echo "--- Applying UFW Host Input Policy (non-resetting) ---"
 ufw default deny incoming
 ufw default allow outgoing
 ufw default deny routed
 
-# 3. FULL TRUST ZONES
-echo "[Step 3] Allowing full access to LAN 88, Caddy LXC, and Docker..."
+# Full trust zones (Main LAN, Caddy LXC, AI Tools, Docker internal)
 ufw allow from "$MAIN_LAN" comment 'Full Access (Main LAN)'
 ufw allow from "$CADDY_IP" comment 'Full Access (Caddy LXC)'
 ufw allow from "$AITOOLS_IP" comment 'Full Access (AI Tools)'
 ufw allow from "$AITOOLS_DR_IP" comment 'Full Access (AI Tools DR)'
 ufw allow from "$DOCKER_LAN" comment 'Full Access (Docker Internal LAN)'
 
-# 4. VPN ZONES (RESTRICTED ACCESS, incl. Tailscale vpns SNAT)
-echo "[Step 4] Applying limited access for VPNs..."
-for subnet in $VPN_NETS; do
-    ufw allow from $subnet to any port 22 proto tcp comment 'SSH (VPN)'
-    ufw allow from $subnet to any port 2222 proto tcp comment 'Gitea SSH (VPN)'
-    ufw allow from $subnet to any port 9090 proto tcp comment 'Cockpit (VPN)'
-    ufw allow from $subnet to any port 8384 proto tcp comment 'Syncthing UI (VPN)'
-    ufw allow from $subnet to any port 22000 comment 'Syncthing Sync (VPN)'
+# Restricted VPN zones (WireGuard + Tailscale vpns SNAT, aligned with 100.fw)
+for source in "${VPN_SOURCES[@]}"; do
+    ufw allow in on ens18 proto tcp from "$source" to any port 22 comment 'SSH (VPN)'
+    ufw allow in on ens18 proto tcp from "$source" to any port 2222 comment 'Gitea SSH (VPN)'
 done
 
-# 5. RESTRICTED SUBNET - Only specific services
-echo "[Step 5] Allowing restricted homelab subnet..."
+# qBittorrent Web UI (scoped to LAN, VPN, and homelab subnet — aligned with 100.fw)
+for source in "$MAIN_LAN" "10.5.0.0/24" "$HOMELAB_LAN"; do
+    ufw allow in on ens18 proto tcp from "$source" to any port 8091 comment 'qBittorrent Web UI'
+done
 
-# --- MediaMTX ---
-ufw allow 1935/tcp comment 'MediaMTX RTMP'
-ufw allow 8554/tcp comment 'MediaMTX RTSP'
-ufw allow 8888/tcp comment 'MediaMTX HLS'
-ufw allow 8889/tcp comment 'MediaMTX WebRTC'
+# Direct published services (aligned with 100.fw & docker-ingress.nft)
+ufw allow in on ens18 proto tcp to any port 1935 comment 'MediaMTX RTMP'
+ufw allow in on ens18 proto tcp to any port 8554 comment 'MediaMTX RTSP'
+ufw allow in on ens18 proto tcp to any port 8888 comment 'MediaMTX HLS'
+ufw allow in on ens18 proto tcp to any port 3478 comment 'Nextcloud Talk STUN/TURN TCP'
+ufw allow in on ens18 proto udp to any port 3478 comment 'Nextcloud Talk STUN/TURN UDP'
 
-# --- Nextcloud Talk ---
-ufw allow 3478 comment 'Nextcloud Talk STUN/TURN'
-ufw allow 8105/tcp comment 'Nextcloud Talk HPB'
-
-# --- qBittorrent ---
-ufw allow 8091/tcp comment 'qBittorrent Web UI'
-
-# 6. PUBLIC SERVICES (only Caddy needs to be public)
-echo "[Step 6] Allowing public web traffic..."
-# 7. IPv6
-echo "[Step 7] Allowing IPv6 Link-Local..."
+# IPv6 Link-Local
 ufw allow from fe80::/10 comment 'IPv6 Link-Local'
 
-# 8. ENABLE
 ufw --force enable
 ufw status verbose
 
