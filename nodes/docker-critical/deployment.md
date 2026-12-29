@@ -69,20 +69,22 @@ On 28 December 2026 the source stopped cleanly, the transferred files matched an
 
 Restore the whole `/srv/vaultwarden` tree from VM 113's PBS backup, including attachments, the signing key and SQLite sidecars. The VM 113 SOPS copies cover the environment and admin token only. The encrypted copies under VM 100 are rollback material.
 
-When rebuilding credentials from Git, use the encrypted files under `nodes/docker-critical/services/vaultwarden/`. Install the decrypted admin token as UID 1000 and the runtime environment file as root, both with mode `0600`. The stored environment supplies `VAULTWARDEN_DOMAIN` as a hostname. If `DOMAIN` is missing, add the following literal line after the hostname in the decrypted runtime file. Compose expands it when reading the service environment.
+When rebuilding credentials from Git, use the encrypted files under `nodes/docker-critical/services/vaultwarden/`. Install the decrypted admin token as UID 1000 and the runtime environment file as root, both with mode `0600`. The stored environment supplies `VAULTWARDEN_DOMAIN` as a hostname. Compose derives the HTTPS URL from this hostname.
 
-```dotenv
-DOMAIN=https://${VAULTWARDEN_DOMAIN}
-```
+### Portainer management
 
-Check that the resolved URL matches the public vault address before starting the application. Keep the encrypted project file out of Compose interpolation with `--env-file /dev/null`.
+Use the `docker-critical` environment and stack name `vaultwarden`. The Git source is the homelab repository on `refs/heads/main`, with Compose path `nodes/docker-critical/services/vaultwarden/docker-compose.yml`. Set only `VAULTWARDEN_DOMAIN` in the stack environment to the existing hostname. The admin token stays on the guest. Keep automatic updates disabled. Review Git changes before pulling and redeploying. The retired VM 100 stack is separate.
+
+For CLI recovery only, first ensure Portainer has relinquished control and no other Vaultwarden writer is running. Preserve the current /srv tree. Explicitly use the runtime environment to avoid interpolating the encrypted Git file.
 
 ```bash
 cd /opt/homelab-repo/nodes/docker-critical/services/vaultwarden
-sudo docker compose --env-file /dev/null config -q
-sudo docker compose --env-file /dev/null up -d
+sudo docker compose --env-file /srv/vaultwarden/.env config -q
+sudo docker compose --env-file /srv/vaultwarden/.env up -d --pull never --no-build
 sudo docker exec vaultwarden /healthcheck.sh
 ```
+
+Check the proxy, client sync and attachment retrieval. For a management rollback use current VM 113 data. Restore snapshots in isolation to avoid reverting Anytype or discarding newer writes.
 
 For rollback, stop VM 113's Vaultwarden container and capture its current state. Reconcile all writes since cutover before restarting the source. Restore the source Compose definition from the parent of `f3ea965` through GitOps, restore its restart policy and test the backend before reverting the Caddy route. Caddy's security module rejected a live reload at cutover. A validated restart briefly interrupts other proxied connections.
 

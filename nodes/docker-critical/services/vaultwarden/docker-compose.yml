@@ -6,10 +6,9 @@ services:
     ports:
       - "192.168.50.83:9103:80"
     restart: always
-    env_file:
-      - ${VAULTWARDEN_ENV_PATH:-/srv/vaultwarden/.env}
     environment:
-      # DOMAIN comes from /srv/vaultwarden/.env via env_file (avoid Git SOPS .env interpolation)
+      - VAULTWARDEN_DOMAIN=${VAULTWARDEN_DOMAIN:?Set the vault hostname}
+      - DOMAIN=https://${VAULTWARDEN_DOMAIN:?Set the vault hostname}
       - TZ=Europe/London
       # --- Networking & Proxy ---
       - WEBSOCKET_ENABLED=true
@@ -38,9 +37,17 @@ services:
       - SIGNUPS_VERIFY_RESEND_TIME=3600
       - SIGNUPS_VERIFY_RESEND_LIMIT=5
     volumes:
-      - /srv/vaultwarden:/data
-    secrets:
-      - vaultwarden_admin_token
+      - type: bind
+        source: /srv/vaultwarden
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/vaultwarden/vaultwarden_admin_token.secret
+        target: /run/secrets/vaultwarden_admin_token
+        read_only: true
+        bind:
+          create_host_path: false
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$"
     cap_drop:
@@ -55,7 +62,3 @@ services:
         reservations:
           cpus: '0.25'
           memory: 128M
-
-secrets:
-  vaultwarden_admin_token:
-    file: ${VAULTWARDEN_ADMIN_TOKEN_PATH:-/srv/vaultwarden/vaultwarden_admin_token.secret}
