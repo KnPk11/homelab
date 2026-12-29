@@ -2,35 +2,46 @@ name: dbt
 
 services:
   dbt:
-    image: ghcr.io/dbt-labs/dbt-bigquery@${DBT_DIGEST:?Select a verified dbt BigQuery image digest}
+    image: ghcr.io/dbt-labs/dbt-bigquery@sha256:e3b87b5fbeb3f7dfe0f3bec496e60d652c4b6726b1fb17f510865ad9547c886b
     container_name: dbt
+    restart: "no"
+    network_mode: none
+    working_dir: /tmp/project
+    cpus: 1
+    mem_limit: 1024m
     environment:
-      - GOOGLE_APPLICATION_CREDENTIALS=/root/.dbt/gcp-creds.json
-    entrypoint: ["/bin/sh", "-c"]
-    command: ["tail -f /dev/null"]
-    stdin_open: true
-    tty: true
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      DBT_PROFILES_DIR: /tmp
+      DBT_LOG_PATH: /tmp/logs
+      DBT_TARGET_PATH: /tmp/target
     volumes:
-      - ${DBT_PROJECT_PATH:-/opt/de-portfolio/dbt/thelook_ecommerce}:/usr/app
-      - ${PROFILES_YML_PATH:-/srv/dbt/rendered/profiles.yml}:/root/.dbt/profiles.yml:ro
-      - ${GCP_CREDS_PATH:-/srv/dbt/.secrets/gcp-creds.json}:/root/.dbt/gcp-creds.json:ro # GCP service account key
-    secrets:
-      - postgres_password
-    networks:
-      - dbt_network
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 1024M
-        reservations:
-          cpus: '0.50'
-          memory: 512M
-
-
-secrets:
-  postgres_password:
-    file: ${POSTGRES_PASSWORD_FILE:-/srv/dbt/.secrets/postgres_password.secret}
-
-networks:
-  dbt_network:
+      - type: bind
+        source: /opt/de-portfolio/dbt/thelook_ecommerce
+        target: /project
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/dbt/packages
+        target: /packages
+        read_only: true
+        bind:
+          create_host_path: false
+    # Offline parsing only. Keep live credentials and the rendered profile off this container.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cp -R /project/. /tmp/project/
+        ln -sfnT /packages /tmp/project/dbt_packages
+        cat > /tmp/profiles.yml <<'PROFILE'
+        bigquery_profile:
+          target: offline
+          outputs:
+            offline:
+              type: bigquery
+              method: oauth
+              project: offline-parse
+              dataset: analytics
+              threads: 1
+        PROFILE
+        exec tail -f /dev/null

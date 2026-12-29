@@ -8,17 +8,19 @@ Leave all pipelines stopped. VM 100 retains its original files. The cold copy in
 
 Preserve Docker volume `airflow_airflow-db-volume` (PostgreSQL 13) and the matching Fernet key together. Never prune volumes. For recovery, snapshot first, work on a volume copy and migrate via logical dump before upgrading the database. Check credentials against runtime, pin compatible images and review mounts, Docker socket access, GID and listeners. Keep backup and media DAGs paused. No application ingress is authorised. For rollback stop destination writers and reconcile changes before using the originals.
 
-## Dormant Compose projects
+## Portainer deployment
 
-Use the Git paths below for Portainer custom templates on the Docker Standalone environment. Choose the main branch and leave automatic updates off. Saving a template is safe while the data stays offline. Deploy only after recovery checks.
+Use the Docker Standalone environment `docker-data` and the homelab repository on `refs/heads/main`. Create each stack from Git with the matching name and path below. Keep automatic updates off. After testing, stop each stack in Portainer so that its definition remains available. Do not remove volumes. No production DAGs or cloud credentials are attached.
 
-| Project | Repository path | Before activation |
+| Stack | Repository path | Test scope |
 | --- | --- | --- |
-| Airflow | `nodes/docker-data/services/airflow/docker-compose.yml` | Restore into the separate external volume `airflow-restored`. Choose compatible PostgreSQL and Redis digests, set a URL-safe database password and check the Docker group ID. |
-| dbt | `nodes/docker-data/services/dbt/docker-compose.yml` | Select the BigQuery image digest. Set up the runtime environment and run the profile renderer. Check the DAG uses the same image and mounts. |
-| Kafka | `nodes/docker-data/services/kafka/docker-compose.yml` | Select a compatible KRaft digest. Attach consumers to the project network at kafka:29092. The host listener is loopback only. |
+| kafka | `nodes/docker-data/services/kafka/docker-compose.yml` | Single KRaft broker, local listener on loopback 9092 and project listener at kafka:29092. Use synthetic events only. |
+| dbt | `nodes/docker-data/services/dbt/docker-compose.yml` | Offline BigQuery project parse with a disposable working copy. No network or live profile. |
+| airflow | `nodes/docker-data/services/airflow/docker-compose.yml` | Isolated Celery stack with a fresh PostgreSQL 16 database, Redis and no Docker socket. No old DAGs or logs. |
 
-Use complete `sha256:…` values for `POSTGRES_DIGEST`, `REDIS_DIGEST`, `DBT_DIGEST` and `KAFKA_DIGEST`. The guards prevent accidental use of unreviewed images. Verify the target PostgreSQL data directory before choosing a major release. Build the local Airflow image from the service directory before use. The worker alone has Docker socket access, which grants host-level privileges. Check `getent group docker` for `DOCKER_GID`. Review existing DAG schedules before starting the scheduler. Flower is an optional profile. Keep the old database volume detached.
+Kafka retention is 24 hours or 512 MiB per partition, subject to segment rotation. Check actual disk usage. On dbt, mount the portfolio project and `/srv/dbt/packages` read-only. The latter contains dbt-utils 1.3.0 at `dbt_utils` (commit `e164c645238ca98f21b2ecc558912b94b3d75a9f`). Run `dbt --no-version-check parse` in the Portainer console. The old profile renderer is reserved for future online work.
+
+Before the first Airflow deployment, run `sudo /opt/homelab-repo/nodes/docker-data/services/airflow/prepare-pilot.py` once. It refuses to overwrite existing credentials. Preserve the resulting pilot directory under the Airflow runtime secrets with the pilot database. The upstream Airflow 3.0.4 image runs the test. The historical custom Dockerfile and recovery material are reserved for a later reactivation review. The init service should exit successfully. Check the scheduler, API, worker, triggerer and DAG processor separately. Do not substitute the PG13 volume or the archived keys.
 
 ## Credential recovery
 
