@@ -64,10 +64,6 @@ ufw allow 8554/tcp comment 'MediaMTX RTSP'
 ufw allow 8888/tcp comment 'MediaMTX HLS'
 ufw allow 8889/tcp comment 'MediaMTX WebRTC'
 
-# --- AnyType Sync ---
-ufw allow 1001:1006/tcp comment 'AnyType Sync TCP'
-ufw allow 1011:1016/udp comment 'AnyType Sync UDP'
-
 # --- Nextcloud Talk ---
 ufw allow 3478 comment 'Nextcloud Talk STUN/TURN'
 ufw allow 8105/tcp comment 'Nextcloud Talk HPB'

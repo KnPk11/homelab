@@ -3,7 +3,7 @@
 # =============================================================================
 # Place next to upstream compose so Docker Compose merges automatically:
 #
-#   ln -sfn /opt/dev/homelab_repo/nodes/docker-services/services/anytype/docker-compose.override.yml \
+#   ln -sfn /opt/homelab-repo/nodes/docker-critical/services/anytype/docker-compose.override.yml \
 #           /srv/anytype-sync-logic/docker-compose.override.yml
 #
 # Or:  cp this file → /srv/anytype-sync-logic/docker-compose.override.yml

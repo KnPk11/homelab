@@ -69,7 +69,6 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
   - Syncthing Sync Protocol (`22000`)
 - **Direct LAN Published Services:**
   - MediaMTX: `1935/tcp` (RTMP), `8554/tcp` (RTSP), `8888/tcp` (HLS), `8889/tcp` (WebRTC)
-  - AnyType Sync: `1001:1006/tcp`, `1011:1016/udp`
   - Nextcloud Talk: `3478/tcp+udp` (STUN/TURN), `8105/tcp` (HPB)
   - qBittorrent: `8091/tcp` (Web UI)
 
@@ -116,8 +115,6 @@ All services hosted on `docker-services` are catalogued below:
 | Service | Primary Port(s) / Network | Compose / Service Path | Secrets / Host Config | Runbook / Setup Guide |
 | :--- | :--- | :--- | :--- | :--- |
 | **Airflow** | `8094:8080` (UI), `caddy_public` | `services/airflow/docker-compose.yml` | `/srv/airflow/.secrets/`, `/srv/airflow/.env` | [Section 6.1](#61-airflow-service) |
-| **AnyType** | Internal | `services/anytype/docker-compose.override.yml` | `/srv/anytype-sync-logic` | [docs/02_Services/anytype](../../docs/02_Services/anytype/setup.md) |
-| **AnyType Sync Logic** | `1001:1006/tcp`, `1011:1016/udp` | Host scripts | `/srv/anytype-sync-logic/.env` | [docs/02_Services/anytype](../../docs/02_Services/anytype/setup.md) |
 | **Dashy** | `9102:8080`, `caddy_public`, `caddy_private` | `services/dashy/docker-compose.yml` | `/srv/dashy/dashy.env` → `config.yml` | [Section 6.3](#63-other-services-with-deploy-scripts) |
 | **DBT** | CLI / Container | `services/dbt/docker-compose.yml` | `/srv/dbt/.env`, `/srv/dbt/.secrets/` | [Section 6.2](#62-dbt-service) |
 | **Dozzle** | `9105:8080`, `caddy_public` | `services/dozzle/docker-compose.yml` | `/srv/dozzle/dozzle.env` → `users.yml` | [services/dozzle/deployment.md](services/dozzle/deployment.md) |
@@ -242,3 +239,7 @@ systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|MaxRe
 ## Retired Vaultwarden instance
 
 [VM 113](../docker-critical/deployment.md#vaultwarden) owns the live vault. Leave the old container stopped with restart policy `no`. Its data and encrypted source credentials are retained for recovery. Do not start it against stale data.
+
+## Retired Anytype stack
+
+VM 113 now runs [Anytype](../docker-critical/services/anytype/README.md). Keep the old project stopped. Retain the source data for rollback until client sync and file access have been validated. Never run both copies of the same network.

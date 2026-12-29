@@ -30,8 +30,8 @@ Keep the source routes until each service has passed its own cutover checks. Sto
 - [x] **Vaultwarden** — Caddy routes to VM 113. VM 100 has no listener on TCP 9103. Preserve its shared Caddy rules for other services.
 - [x] Authenticated Vaultwarden sync confirmed on 28 December 2026. Caddy recorded successful client sync requests. PBS verified the pre-cutover VM 100 and post-cutover VM 113 backups with zero errors.
 - [ ] Retire the stopped VM 100 copy after the rollback window.
-- [ ] **Anytype** — Update MikroTik TCP and UDP forwards and client endpoints. Verify sync and file access over LAN and remote connections. Remove the old port publications, both Anytype UFW rules in [the source script](../docker-services/scripts/ufw.sh) and the live UFW allows. Remove only VM 100's `GROUP anytype-pub` membership in [the generator](../../shared/proxmox/firewall.sh). VM 113 still needs the group.
-- [ ] Deploy the revised rules through GitOps. Check Docker port mappings, listening sockets, firewall rules and router targets. Test the old and new endpoints from the intended networks, including UDP. Broad trusted-source rules can still permit traffic, so confirm the old listeners are gone.
+- [x] **Anytype** — MikroTik forwards TCP 1001–1006 and UDP 1011–1016 to VM 113. VM 100 has no active listeners on these ports. Both transports passed independent network checks.
+- [ ] Confirm client sync and file access on separate devices before retiring source data.
 - [ ] For rollback, stop destination writes and reconcile any new data before restoring source publications, firewall rules and routing. Keep only one active writer.
 
 ## Monitoring
@@ -84,3 +84,11 @@ sudo docker exec vaultwarden /healthcheck.sh
 ```
 
 For rollback, stop VM 113's Vaultwarden container and capture its current state. Reconcile all writes since cutover before restarting the source. Restore the source Compose definition from the parent of `f3ea965` through GitOps, restore its restart policy and test the backend before reverting the Caddy route. Caddy's security module rejected a live reload at cutover. A validated restart briefly interrupts other proxied connections.
+
+## Anytype
+
+On 29 December 2026 the stack moved from VM 100 to VM 113. The source snapshot is `pre-anytype-20261229`. VM 113 uses CPU type `host` for AVX, one socket, two cores and 4 GiB RAM. The [upstream checkout and override](services/anytype/README.md) retain the source versions. The migration used `docker compose up -d --pull never --no-build` with the transferred images, including the local init builds.
+
+The new LAN address is `192.168.50.83`. For clients with the old address, copy `/srv/anytype-sync-logic/etc/client.yml` from docker-critical. The published hostname and network identity were preserved. The shared domain resolves to Caddy internally, so keep the direct LAN address in the client configuration.
+
+Restore both `/srv/anytype` and `/srv/anytype-sync-logic` from the same recovery point. Preserve the existing network ID, signing key, accounts, Garage objects, MongoDB and Redis. The encrypted VM 100 environment still advertises the former LAN address. For rollback, stop all destination writers and reconcile the latest state before moving traffic back. Restore both VM 100 firewall allowances and both MikroTik forwards. Avoid reverting the entire VM because it hosts other applications.

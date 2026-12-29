@@ -42,13 +42,12 @@ File in this directory: `docker-compose.override.yml`.
 
 Compose merges any `docker-compose.override.yml` beside upstream `docker-compose.yml`.
 
-**Install on docker-services** (repo is often only on ai-tools — use **copy**, not symlink, unless the repo is mounted on the node):
+**Install on docker-critical** after synchronising the repository.
 
 ```bash
-scp /opt/dev/homelab_repo/nodes/docker-services/services/anytype/docker-compose.override.yml \
-    root@[ANYTYPE-IP]:/srv/anytype-sync-logic/docker-compose.override.yml
-
-ssh root@[ANYTYPE-IP] 'cd /srv/anytype-sync-logic && docker compose config >/dev/null && docker compose up -d'
+sudo install -m 0644 /opt/homelab-repo/nodes/docker-critical/services/anytype/docker-compose.override.yml /srv/anytype-sync-logic/
+cd /srv/anytype-sync-logic
+sudo docker compose config -q
 ```
 
 **What it applies:**
@@ -84,7 +83,7 @@ After major upstream `git pull` / compose renames: `docker compose config` and r
 |------|-----|
 | `/srv/anytype-sync-logic/.env` | Hosts, limits, storage, pins |
 | `/srv/anytype/docker-generateconfig/` | `networkId`, signing key, node accounts |
-| `/srv/anytype-sync-logic/etc/` | **`client.yml`**, daemon configs, MinIO creds |
+| `/srv/anytype-sync-logic/etc/` | **`client.yml`**, daemon configs, Garage credentials |
 
 `client.yml` is confidential (network join file), not equivalent to a vault recovery phrase. Do **not** commit real `.env` or `etc/` to public Git. Scrape on demand only; vault offline after.
 

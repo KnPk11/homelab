@@ -135,6 +135,17 @@ if ! require_root_ssh "pve1" "${NODES["pve1"]}"; then
     exit 1
 fi
 
+critical_paths=(
+    anytype/docker-generateconfig/
+    anytype-sync-logic/etc/
+    anytype-sync-logic/.env
+    vaultwarden/.env
+    vaultwarden/vaultwarden_admin_token.secret
+    homelab-watch/telegram.env
+)
+# Verify that the source is accessible before replacing the previous backup.
+ssh "${SSH_OPTS[@]}" docker-critical "cd /srv && sudo -n stat -- ${critical_paths[*]} >/dev/null"
+
 echo "Purging previous backups in $BACKUP_DIR..."
 rm -rf "$BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
@@ -219,53 +230,17 @@ else
     echo "Warning: skipped lab-vm explicit files (root SSH to lab-vm failed)"
 fi
 
-# AnyType self-host (docker-services) — YAML/identity not matched by env/secret globs.
-# PATH_SWEEPS already gets /srv/anytype-sync-logic/.env (+ .env.override if present).
-# Full trees (vault path = host path):
-#   /srv/anytype/docker-generateconfig/  → .networkId, signing key, account*.yml, nodes.yml
-#   /srv/anytype-sync-logic/etc/         → client.yml (apps), node configs, .aws/
-# client.yml lives at etc/client.yml (not under docker-generateconfig).
 if require_root_ssh "docker-services" "$HOMELAB_IP"; then
     pull_remote_file "$HOMELAB_IP" \
         "/srv/dozzle/users.yml" \
         "$(vault_path "docker-services" "/srv/dozzle/users.yml")"
-
-    for SRC in \
-        /srv/anytype/docker-generateconfig \
-        /srv/anytype-sync-logic/etc
-    do
-        echo "Backing up $SRC on docker-services..."
-        DEST="$(vault_path "docker-services" "$SRC")"
-        if ssh_root "$HOMELAB_IP" "test -d \"$SRC\""; then
-            mkdir -p "$DEST"
-            if rsync -avz -e "$RSYNC_RSH" \
-                    "root@$HOMELAB_IP:$SRC/" \
-                    "$DEST/"; then
-                # Surface important files in scrape output (rsync -v is noisy; list key paths)
-                if [[ "$SRC" == */etc ]]; then
-                    if [[ -f "$DEST/client.yml" ]]; then
-                        echo "  OK: client.yml → $DEST/client.yml ($(wc -c <"$DEST/client.yml") bytes)"
-                    else
-                        echo "  WARNING: client.yml missing under $DEST after rsync"
-                    fi
-                fi
-                if [[ "$SRC" == */docker-generateconfig ]]; then
-                    if [[ -f "$DEST/.networkId" ]]; then
-                        echo "  OK: .networkId → $(tr -d '\n' <"$DEST/.networkId")"
-                    else
-                        echo "  WARNING: .networkId missing under $DEST after rsync"
-                    fi
-                fi
-            else
-                echo "Warning: rsync failed for $SRC on docker-services"
-            fi
-        else
-            echo "  (missing $SRC — skipped)"
-        fi
-    done
-else
-    echo "Warning: skipped AnyType trees (root SSH to docker-services failed)"
 fi
+
+# VM 113 uses the debian SSH account. Preserve the identity trees and runtime settings.
+DEST="$(vault_path docker-critical /srv)"
+mkdir -p "$DEST"
+printf '%s\n' "${critical_paths[@]}" | rsync -ar --files-from=- --rsync-path="sudo -n rsync" \
+    -e "$RSYNC_RSH" docker-critical:/srv/ "$DEST/"
 
 # Pulse (pulse) — Explicit bare-minimum secrets, keys, and configs
 if require_root_ssh "pulse" "${NODES["pulse"]}"; then

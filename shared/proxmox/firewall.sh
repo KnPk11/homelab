@@ -273,7 +273,6 @@ GROUP proxy-back
 GROUP ping-trusted
 GROUP file-svc
 GROUP streaming-pub
-GROUP anytype-pub
 GROUP nc-talk-pub
 
 # qBittorrent Web UI (direct LAN/VPN access)

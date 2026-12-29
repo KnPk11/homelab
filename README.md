@@ -50,15 +50,14 @@ flowchart TD
             L1["Core Infra: DNS, K8s, Pulse, VPNs, PBS, Syslog"]
             L5["Ops Plane: DDNS, Watch, Router Backups (CT 112)"]
             L6["AI Tools Bastion (CT 105)"]
-            L2["docker-services · VM 100<br/>Portainer, Gitea & Anytype"]
+            L2["docker-services · VM 100<br/>Portainer, Gitea & Nextcloud"]
             L4["Paperclip / Hermes / OpenClaw (VM 103)"]
             L3["Storage / OMV (VM 101)"]
         end
-        Critical["docker-critical · VM 113 on pve2<br/>Vaultwarden"]
+        Critical["docker-critical · VM 113 on pve2<br/>Vaultwarden & Anytype"]
     end
 
-    L2 -.->|Planned move of Anytype| Critical
-    AnySync --> L2
+    AnySync --> Critical
     WAN --> Network
     Network -->|Ports 80/443| Caddy
     Network -- "Port Forward" ---> DirectPorts

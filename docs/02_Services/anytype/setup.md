@@ -6,15 +6,15 @@
 
 ## 1. Description
 
-Host: **docker-services** (`[ANYTYPE-IP]`). Upstream stack is cloned under `/srv/anytype-sync-logic`; persistent data under `/srv/anytype`.
+Host: **docker-critical** (`[ANYTYPE-IP]`). Upstream stack is cloned under `/srv/anytype-sync-logic`; persistent data under `/srv/anytype`.
 
-Node-specific notes (hardening override, secrets paths):  
-`nodes/docker-services/services/anytype/README.md`
+Node-specific notes (hardening override, secrets paths):
+`nodes/docker-critical/services/anytype/README.md`
 
 ## 2. Installation
 
 > [!NOTE]
-> **Reference**: [As seen here](https://youtu.be/D8ZntmTs1Vs?si=kJRGAM0_MzkqOTrO)  
+> **Reference**: [As seen here](https://youtu.be/D8ZntmTs1Vs?si=kJRGAM0_MzkqOTrO)
 > Upstream: [anyproto/any-sync-dockercompose](https://github.com/anyproto/any-sync-dockercompose)
 
 Clone the repository:
@@ -27,7 +27,7 @@ cd anytype-sync-logic
 
 ### Configure `.env` (not `.env.override`)
 
-Current upstream expects a single **`.env`** file (copy from the example, then edit).  
+Current upstream expects a single **`.env`** file (copy from the example, then edit).
 `make start` fails if `.env` is missing. A separate `.env.override` is **not** loaded by production start/init (older guides and some test scripts still mention it — ignore for runtime).
 
 ```bash
@@ -63,21 +63,18 @@ sudo chmod -R 755 /srv/anytype
 
 ### Hardening override (recommended)
 
-Homelab overlay: `nodes/docker-services/services/anytype/docker-compose.override.yml`  
+Homelab overlay: `nodes/docker-critical/services/anytype/docker-compose.override.yml`
 (no-new-privileges, selective `cap_drop`, log rotation, resource limits). It does **not** change client port publishes.
 
 On the AnyType host, place it next to upstream compose (copy if this repo is not mounted on the node):
 
 ```bash
-# From a machine that has the GitOps repo (e.g. ai-tools):
-scp .../nodes/docker-services/services/anytype/docker-compose.override.yml \
-    root@[ANYTYPE-IP]:/srv/anytype-sync-logic/docker-compose.override.yml
-
+sudo install -m 0644 /opt/homelab-repo/nodes/docker-critical/services/anytype/docker-compose.override.yml /srv/anytype-sync-logic/
 cd /srv/anytype-sync-logic
-docker compose config >/dev/null   # merge sanity-check
+sudo docker compose config -q
 ```
 
-Details: `nodes/docker-services/services/anytype/README.md`.
+Details: `nodes/docker-critical/services/anytype/README.md`.
 
 ### Start
 
