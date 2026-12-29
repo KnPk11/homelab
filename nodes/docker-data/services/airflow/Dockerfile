@@ -1,4 +1,5 @@
 FROM apache/airflow:3.0.4
+LABEL homelab.keep="true"
 
 USER root
 

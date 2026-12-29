@@ -1,0 +1,26 @@
+{
+  ".env": "ENC[AES256_GCM,data:8Dhaa3XIgipIpAI2xc8ZldektMJLf6jpwcWSzxF+E0JEm1NmKNzrtuqhQNJGMCUhgtmxNykaB4TStPV1evQ11ZKuIh/QUFIHUh4bsQ0S3MxyeuvxIKY/wa9ywGnZb03SWhBXIg8DNws=,iv:/UIt6vWA+li5euhnlV5xxC0LaS6Af3aXwYddi5XzjR4=,tag:oK+LH9uA4a7lK/Wr8Lu9UA==,type:str]",
+  ".secrets/airflow_fernet_key.secret": "ENC[AES256_GCM,data:bIKutUAuXW6bIEF+Qn3VqSKhAufqUn2uTS1vtLpzDWIunD+EgQGAJXs0LVq4wmjgMo4imb/uve9d5LLO,iv:myKO/dlcwDmriC8bkdjChdk3kzLee/HRwjSucvuBzyM=,tag:2bPYhHbhmgJOTOvgQ6VUqg==,type:str]",
+  ".secrets/airflow_jwt_secret.secret": "ENC[AES256_GCM,data:A9SK4JJHl1Ule3Eh42isWCJ5anfESt2j4HdZqXWyzApknjghYtkOvFheB5EcCvEBp0Vz461jf8v9SmPHryM07CJVhBKyNSNn62lEaLtDxO8zvSybXUlrWw==,iv:0C5f3i3YtYDr47t4CpZk1mhkR2XGMwERo+/8XuiX+gA=,tag:AWCG03pg/Q+LLeh3kJnFaw==,type:str]",
+  "sops": {
+    "kms": null,
+    "gcp_kms": null,
+    "azure_kv": null,
+    "hc_vault": null,
+    "age": [
+      {
+        "recipient": "age1kr7vgr0zfnfkxrll08vdnheezfyd8nxdsv8suays42q5jfwedc9qn6c895",
+        "enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnd0RkSmNZR3A2SkQzUlhD\nUXRBOG5wYU00YWJ3TzRrNGREUDhMTkFPK1NNClpwNzFOeTlTbk1pV2VDUW8venE4\nZXI0WnBsSm1DUitnZlAzWkNRcEVHNTgKLS0tIDNPQ3ZFbGdaSXNGTmEyM1dOdnZz\nMk0zQmdpUEdBc0NMaEx4NVBaeXdkNlEKYBlzyrfW0wNuzr3UJNPr8rIdWO4N4Okg\n9YAW1QvlRx2JwskwnfFYrx/BkmHsekcknwuX5zfadBx+crtsyXlpCQ==\n-----END AGE ENCRYPTED FILE-----\n"
+      },
+      {
+        "recipient": "age1fzhv5pvy4pzpkvw8wzf35zsp3sfpe4spq757ctknhw7fhvaglqlsktjyst",
+        "enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmVkFYMXY5MTFlTFZFamZG\nZzhGbzJtZlZzRHZRbmZhOVZST0tHL2kzZWljCjJaaUp0Q3lmdWZkVTBwZzFRdDZS\nOTd6bXlIZCtya0lRWVM3OUNaUFhDVEkKLS0tIDhKL1dtbFBxdTBGQi9QTzFZVEw3\nMFVqd0k4WFZvREp2VWNZVHhOS2NQbXcKiRHJe1wuvn2AEOWdUrIGlfl1CEZqTve0\nDcEgDbZWm2Uq55tpmqwV4qLLpVzXtZ48nJjuLdLhh2TihUYvqhSTqQ==\n-----END AGE ENCRYPTED FILE-----\n"
+      }
+    ],
+    "lastmodified": "2026-12-29T22:55:02Z",
+    "mac": "ENC[AES256_GCM,data:F3TeV7GtvWK6NCo8XTwfQ5oqQjHDKOF/+zUzqVwU1pJhYZCj18HjCsMETulNayN8TVUQrAFeimXJP10jxHsrptSiJrWM/OthTDmwVqha1sOUeMior3F0uOWLaf1UUAbEahn7eHqk+0WHJxoO+l5BXWIADtwrswBgl7SEtRRCnNM=,iv:BdC3x3Cmf+2RJU/TA8lcUm9PV7zOGFAR3Nf6XB28jew=,tag:0tDXiblnx2pA820q5kwGcw==,type:str]",
+    "pgp": null,
+    "unencrypted_suffix": "_unencrypted",
+    "version": "3.9.4"
+  }
+}

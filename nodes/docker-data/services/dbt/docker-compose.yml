@@ -1,8 +1,8 @@
-version: '3.8'
+name: dbt
 
 services:
   dbt:
-    image: ghcr.io/dbt-labs/dbt-bigquery:latest # dbt:latest
+    image: ghcr.io/dbt-labs/dbt-bigquery@${DBT_DIGEST:?Select a verified dbt BigQuery image digest}
     container_name: dbt
     environment:
       - GOOGLE_APPLICATION_CREDENTIALS=/root/.dbt/gcp-creds.json
@@ -11,8 +11,8 @@ services:
     stdin_open: true
     tty: true
     volumes:
-      - ${DBT_PROJECT_PATH:-/srv/dbt/dbt_project}:/usr/app
-      - ${PROFILES_YML_PATH:-/srv/dbt/profiles.yml}:/root/.dbt/profiles.yml:ro
+      - ${DBT_PROJECT_PATH:-/opt/de-portfolio/dbt/thelook_ecommerce}:/usr/app
+      - ${PROFILES_YML_PATH:-/srv/dbt/rendered/profiles.yml}:/root/.dbt/profiles.yml:ro
       - ${GCP_CREDS_PATH:-/srv/dbt/.secrets/gcp-creds.json}:/root/.dbt/gcp-creds.json:ro # GCP service account key
     secrets:
       - postgres_password

@@ -3,7 +3,7 @@
 > **Hostname:** `docker-services` | **IP:** `192.168.50.95` | **Proxmox:** VM 100 | **Type:** Proxmox VM (Docker & Portainer)
 
 This node (`docker-services`, `192.168.50.95`, Proxmox VM 100) serves as the primary Docker container and Portainer application host for the homelab.
-Data engineering is dormant. Keep the Airflow, dbt and Kafka definitions and original state for rollback. Use [docker-data](../docker-data/deployment.md) for future recovery. Do not deploy these stacks here.
+Data engineering is dormant. Keep the original runtime state and encrypted credentials for rollback. The definitions moved to VM 114. Use [docker-data](../docker-data/deployment.md) for future recovery. Do not deploy these stacks here.
 
 
 ---
@@ -33,7 +33,7 @@ Data engineering is dormant. Keep the Airflow, dbt and Kafka definitions and ori
 
 1. Pull the GitOps repository to `/opt/homelab-repo`.
 2. Restore secret files under `/srv/<service>/` from the secrets vault (or recreate from `*.example` files).
-3. Run service deployment scripts where required (`dashy`, `privatebin`, `mediamtx`, `dbt`, `nextcloud`, `dozzle`, `glances`, `grafana`, `gitea`).
+3. Run service deployment scripts where required (`dashy`, `privatebin`, `mediamtx`, `nextcloud`, `dozzle`, `glances`, `grafana`, `gitea`).
 4. Re-apply host firewall rules ([`scripts/ufw.sh`](scripts/ufw.sh)).
 5. Deploy or update Portainer stacks from compose files in `nodes/docker-services/services/`.
 
@@ -143,9 +143,7 @@ All services hosted on `docker-services` are catalogued below:
 
 | Service | Primary Port(s) / Network | Compose / Service Path | Secrets / Host Config | Runbook / Setup Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Airflow** | `8094:8080` (UI), `caddy_public` | `services/airflow/docker-compose.yml` | `/srv/airflow/.secrets/`, `/srv/airflow/.env` | [Section 6.1](#61-airflow-service) |
-| **Dashy** | `9102:8080`, `caddy_public`, `caddy_private` | `services/dashy/docker-compose.yml` | `/srv/dashy/dashy.env` → `config.yml` | [Section 6.3](#63-other-services-with-deploy-scripts) |
-| **DBT** | CLI / Container | `services/dbt/docker-compose.yml` | `/srv/dbt/.env`, `/srv/dbt/.secrets/` | [Section 6.2](#62-dbt-service) |
+| **Dashy** | `9102:8080`, `caddy_public`, `caddy_private` | `services/dashy/docker-compose.yml` | `/srv/dashy/dashy.env` → `config.yml` | [Section 6.1](#61-services-with-deploy-scripts) |
 | **Dozzle** | `9105:8080`, `caddy_public` | `services/dozzle/docker-compose.yml` | `/srv/dozzle/dozzle.env` → `users.yml` | [services/dozzle/deployment.md](services/dozzle/deployment.md) |
 | **FileBrowser Quantum** | `9101:8080` | `services/filebrowser-quantum/docker-compose.yml` | `/srv/filebrowser-quantum/filebrowser_password.secret` | [docs/02_Services/filebrowser-quantum](../../docs/02_Services/filebrowser-quantum/setup.md) |
 | **Gitea** | `3000:3000`, `2222:2222` (LAN SSH), `caddy_private` | `services/gitea/docker-compose.yml` | `/srv/gitea/.env` | [services/gitea/deployment.md](services/gitea/deployment.md) |
@@ -155,17 +153,16 @@ All services hosted on `docker-services` are catalogued below:
 | **Immich** | Internal, `caddy_public` | `services/immich/docker-compose.yml` | `/srv/immich/immich_database_password.secret` | [docs/02_Services/immich](../../docs/02_Services/immich/setup.md) |
 | **InfluxDB** | `8086:8086`, `caddy_private` | `services/influxdb/docker-compose.yml` | `/srv/influxdb/influxdb_password.secret` | [docs/02_Services/influxdb](../../docs/02_Services/influxdb/setup.md) |
 | **Jellyfin** | `8096:8096`, `caddy_public` | `services/jellyfin/docker-compose.yml` | `/srv/jellyfin/config` | [docs/02_Services/jellyfin](../../docs/02_Services/jellyfin/setup.md) |
-| **Kafka** | `9092:9092` | `services/kafka/docker-compose.yml` | Compose configuration | [docs/02_Services/kafka](../../docs/02_Services/kafka/setup.md) |
 | **Lychee** | `8183:8000` | `services/lychee/docker-compose.yml` | `/srv/lychee/.env` | [docs/02_Services/lychee](../../docs/02_Services/lychee/setup.md) |
-| **MediaMTX** | `8554` (RTSP), `1935` (RTMP), `8888` (HLS) | `services/mediamtx/docker-compose.yml` | `/srv/mediamtx/.env` → `mediamtx.yml` | [Section 6.3](#63-other-services-with-deploy-scripts) |
+| **MediaMTX** | `8554` (RTSP), `1935` (RTMP), `8888` (HLS) | `services/mediamtx/docker-compose.yml` | `/srv/mediamtx/.env` → `mediamtx.yml` | [Section 6.1](#61-services-with-deploy-scripts) |
 | **MeTube** | `8181:8081`, `caddy_private` | `services/metube/docker-compose.yml` | Compose configuration | [docs/02_Services/metube](../../docs/02_Services/metube/setup.md) |
 | **n8n** | Internal, `caddy_private` | `services/n8n/docker-compose.yml` | `/srv/n8n/n8n_password.secret`, `n8n_secret_key.secret` | [docs/02_Services/n8n](../../docs/02_Services/n8n/setup.md) |
-| **Nextcloud** | `8104:80`, `8105:8081` (HPB), `3478` (TURN) | `services/nextcloud/docker-compose.yml` | `/srv/nextcloud/.env`, `nextcloud_mysql_password.secret` | [Section 6.3](#63-other-services-with-deploy-scripts) |
+| **Nextcloud** | `8104:80`, `8105:8081` (HPB), `3478` (TURN) | `services/nextcloud/docker-compose.yml` | `/srv/nextcloud/.env`, `nextcloud_mysql_password.secret` | [Section 6.1](#61-services-with-deploy-scripts) |
 | **Open-WebUI** | `3002:8080` | `services/open-webui/docker-compose.yml` | `/srv/open-webui/.env` | [docs/02_Services/open-webui](../../docs/02_Services/open-webui/setup.md) |
 | **PhotoPrism** | `2342:2342`, `caddy_public` | `services/photoprism/docker-compose.yml` | `/srv/photoprism/.env`, `photoprism_password.secret` | [docs/02_Services/photoprism](../../docs/02_Services/photoprism/setup.md) |
 | **Pinchflat** | Internal, `caddy_shared` (WireGuard) | `services/pinchflat/docker-compose.yml` | `/srv/pinchflat/config`, WireGuard config | [docs/02_Services/pinchflat](../../docs/02_Services/pinchflat/setup.md) |
 | **Portainer** | `127.0.0.1:9443` & `192.168.50.95:9443` | `services/portainer/docker-compose.yml` | `/srv/portainer/data` | [docs/02_Services/portainer](../../docs/02_Services/portainer/setup.md) |
-| **PrivateBin** | `8180:8080`, `caddy_public` | `services/privatebin/docker-compose.yml` | `/srv/privatebin/.env` → `conf.php` | [Section 6.3](#63-other-services-with-deploy-scripts) |
+| **PrivateBin** | `8180:8080`, `caddy_public` | `services/privatebin/docker-compose.yml` | `/srv/privatebin/.env` → `conf.php` | [Section 6.1](#61-services-with-deploy-scripts) |
 | **qBittorrent VPN** | `8091:8091` (UI), `8999` (Torrent TCP/UDP) | `services/qbittorrentvpn/docker-compose.yml` | `/srv/qbittorrentvpn/wireguard`, `vpn_credentials.secret` | [docs/02_Services/qbittorrentvpn](../../docs/02_Services/qbittorrentvpn/setup.md) |
 | **Syncthing** | `192.168.50.95:8384` (UI), `22000`, `21027/udp` | `services/syncthing/docker-compose.yml` | `/srv/syncthing/config` | [docs/02_Services/syncthing](../../docs/02_Services/syncthing/setup.md) |
 | **Tube-Sync** | `127.0.0.1:4848` | `services/tube-sync/docker-compose.yml` | `/srv/tubesync/config` | [docs/02_Services/tube-sync](../../docs/02_Services/tube-sync/setup.md) |
@@ -183,34 +180,7 @@ Before reactivating a dormant service, check its data format and release notes, 
 
 For Gitea, update the release tag and digest together. Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. UPSTREAM identifies the Anytype Netcheck exception. The check does not query registries or determine support status.
 
-### 6.1 Airflow Service
-
-> Architectural Reference: [docs/02_Services/airflow](../../docs/02_Services/airflow/setup.md)
-
-1. Restore secret files under `/srv/airflow/.secrets/` (`airflow_fernet_key.secret`, `airflow_jwt_secret.secret`) and `/srv/airflow/.env` (from `airflow.env`).
-2. Build the custom image locally on the Docker host:
-   ```bash
-   docker build -t custom_airflow:3.0.4 /opt/homelab-repo/nodes/docker-services/services/airflow
-   ```
-3. Deploy the stack in Portainer using the compose file in the repository (`docker-compose.yml` references `custom_airflow:3.0.4` directly without `build:` so Portainer's read-only runner does not attempt in-container builds).
-
-### 6.2 DBT Service
-
-> Architectural Reference: [docs/02_Services/dbt](../../docs/02_Services/dbt/setup.md)
-
-1. Place secrets on the host:
-   ```bash
-   sudo mkdir -p /srv/dbt/.secrets
-   sudo cp /opt/homelab-repo/nodes/docker-services/services/dbt/.env.example /srv/dbt/.env
-   # Populate postgres_password.secret and gcp-creds.json under /srv/dbt/.secrets/
-   ```
-2. Render profiles configuration:
-   ```bash
-   sudo /opt/homelab-repo/nodes/docker-services/services/dbt/deploy-app.sh
-   ```
-3. Deploy the stack in Portainer using the compose file in the repository.
-
-### 6.3 Other Services with Deploy Scripts
+### 6.1 Services with Deploy Scripts
 
 The following services utilise a local `deploy-app.sh` script to render configuration templates into `/srv/<service>/` before starting containers:
 

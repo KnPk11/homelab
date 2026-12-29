@@ -35,7 +35,7 @@ dbt (data build tool) turns SQL into versioned analytics models — transforms w
 
 ## 3. Profiles
 
-Ensure your `profiles.yml` is correctly configured in the service directory (`nodes/docker-services/services/dbt/profiles.yml`).
+Ensure your `profiles.yml` is correctly configured in the service directory (`nodes/docker-data/services/dbt/profiles.yml`).
 
 ### BigQuery Example
 

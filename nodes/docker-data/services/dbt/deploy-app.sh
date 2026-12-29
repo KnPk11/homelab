@@ -10,6 +10,9 @@
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 ENV_FILE="/srv/dbt/.env"
 DEST_DIR="/srv/dbt"
+set -euo pipefail
+umask 077
+[[ $EUID == 0 && $(hostname -s) == docker-data ]]
 
 if [ ! -f "$ENV_FILE" ]; then
     echo "Error: $ENV_FILE not found. Copy .env.example there and configure it:"
@@ -24,10 +27,13 @@ set -a
 source "$ENV_FILE"
 set +a
 
-sudo mkdir -p "$DEST_DIR"
-
-echo "Deploying profiles.yml to $DEST_DIR/profiles.yml..."
-envsubst < "$SCRIPT_DIR/profiles.yml" | sudo tee "$DEST_DIR/profiles.yml" > /dev/null
+: "${GCP_PROJECT_ID:?}" "${POSTGRES_PASSWORD:?}"
+install -d -m 700 "$DEST_DIR/rendered"
+echo "Rendering the dbt profile outside the Git checkout..."
+tmp=$(mktemp "$DEST_DIR/rendered/.profiles.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+envsubst < "$SCRIPT_DIR/profiles.yml" > "$tmp"
+mv -T "$tmp" "$DEST_DIR/rendered/profiles.yml"
 
 # Expect secrets already on the host under /srv/dbt/.secrets/ (not in the clone):
 #   postgres_password.secret, gcp-creds.json

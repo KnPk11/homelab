@@ -16,35 +16,8 @@
 # under the License.
 #
 
-# Basic Airflow cluster configuration for CeleryExecutor with Redis and PostgreSQL.
-#
-# WARNING: This configuration is for local development. Do not use it in a production deployment.
-#
-# This configuration supports basic configuration using environment variables or an .env file
-# The following variables are supported:
-#
-# AIRFLOW_IMAGE_NAME           - Docker image name used to run Airflow.
-#                                Default: apache/airflow:3.0.4
-# AIRFLOW_UID                  - User ID in Airflow containers
-#                                Default: 50000
-# AIRFLOW_PROJ_DIR             - Base path to which all the files will be volumed.
-#                                Default: .
-# Those configurations are useful mostly in case of standalone testing/running Airflow in test/try-out mode
-#
-# _AIRFLOW_WWW_USER_USERNAME   - Username for the administrator account (if requested).
-#                                Default: airflow
-# _AIRFLOW_WWW_USER_PASSWORD   - Password for the administrator account (if requested).
-#                                Default: airflow
-# _PIP_ADDITIONAL_REQUIREMENTS - Additional PIP requirements to add when starting all containers.
-#                                Use this option ONLY for quick checks. Installing requirements at container
-#                                startup is done EVERY TIME the service is started.
-#                                A better way is to build a custom image or extend the official image
-#                                as described in https://airflow.apache.org/docs/docker-stack/build.html.
-#                                Default: ''
-#
-# Feel free to modify this file to suit your needs.
-
-version: "3.8"
+# Dormant. Use a restored database and reviewed images before activation.
+name: airflow
 
 secrets:
   airflow_fernet_key:
@@ -56,15 +29,13 @@ networks:
   airflow_net:
     driver: bridge
     internal: true
-  caddy_public:
-    external: true
 
 x-airflow-common:
   &airflow-common
   # Use the pre-built local image. Do not set `build:` here: Portainer's
   # compose runner has a read-only filesystem (`mkdir /.docker` fails).
   # Rebuild on the host when the Dockerfile changes:
-  #   docker build -t custom_airflow:3.0.4 /opt/homelab-repo/nodes/docker-services/services/airflow
+  #   docker build -t custom_airflow:3.0.4 /opt/homelab-repo/nodes/docker-data/services/airflow
   # image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:3.0.4}
   image: ${AIRFLOW_IMAGE_NAME:-custom_airflow:3.0.4}
   environment:
@@ -72,8 +43,8 @@ x-airflow-common:
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
     AIRFLOW__WEBSERVER__AUTHENTICATE: 'true'
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
-    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres/airflow
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?Set a URL-safe database password}@postgres/airflow
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:${AIRFLOW_DB_PASSWORD:?Set a URL-safe database password}@postgres/airflow
     AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
     # AIRFLOW__CELERY__BROKER_URL: 'redis://redis:6379/0'
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
@@ -94,10 +65,7 @@ x-airflow-common:
   volumes:
     - ${AIRFLOW_DAGS_PATH:-/srv/airflow/dags}:/opt/airflow/dags
     - ${AIRFLOW_LOGS_PATH:-/srv/airflow/logs}:/opt/airflow/logs
-    - /var/run/docker.sock:/var/run/docker.sock
   user: "${AIRFLOW_UID:-1000}:0"
-  group_add:
-    - "989" # For Docker sock permissions
   secrets:
     - airflow_fernet_key
     - airflow_jwt_secret
@@ -110,11 +78,11 @@ x-airflow-common:
 
 services:
   postgres:
-    image: postgres:13
+    image: postgres@${POSTGRES_DIGEST:?Select a supported image for the restored database}
     container_name: airflow_postgres
     environment:
       POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:?Set a URL-safe database password}
       POSTGRES_DB: airflow
     volumes:
       - airflow-db-volume:/var/lib/postgresql/data
@@ -125,7 +93,7 @@ services:
       interval: 10s
       retries: 5
       start_period: 15s
-    restart: unless-stopped
+    restart: "no"
     deploy:
       resources:
         limits:
@@ -138,7 +106,7 @@ services:
   redis:
     # Redis is limited to 7.2-bookworm due to licencing change
     # https://redis.io/blog/redis-adopts-dual-source-available-licensing/
-    image: redis:7.2-bookworm
+    image: redis@${REDIS_DIGEST:?Verify the Redis 7.2 bookworm digest}
     container_name: airflow_redis
     expose:
       - 6379
@@ -151,7 +119,7 @@ services:
       timeout: 30s
       retries: 50
       start_period: 30s
-    restart: unless-stopped
+    restart: "no"
     deploy:
       resources:
         limits:
@@ -166,17 +134,16 @@ services:
     command: api-server
     container_name: airflow_apiserver
     ports:
-      - "8094:8080"
+      - "127.0.0.1:8094:8080"
     networks:
       - airflow_net
-      - caddy_public
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/version"]
       interval: 30s
       timeout: 10s
       retries: 10
       start_period: 30s
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -202,7 +169,7 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -228,7 +195,7 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -245,6 +212,12 @@ services:
   airflow-worker:
     <<: *airflow-common
     command: celery worker
+    group_add:
+      - "${DOCKER_GID:?Set the guest Docker group ID}"
+    volumes:
+      - ${AIRFLOW_DAGS_PATH:-/srv/airflow/dags}:/opt/airflow/dags
+      - ${AIRFLOW_LOGS_PATH:-/srv/airflow/logs}:/opt/airflow/logs
+      - /var/run/docker.sock:/var/run/docker.sock
     container_name: airflow_celery_worker
     networks:
       - airflow_net
@@ -261,7 +234,7 @@ services:
       # Required to handle warm shutdown of the celery workers properly
       # See https://airflow.apache.org/docs/docker-stack/entrypoint.html#signal-propagation
       DUMB_INIT_SETSID: "0"
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       <<: *airflow-common-depends-on
       airflow-apiserver:
@@ -289,7 +262,7 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -388,7 +361,7 @@ services:
     environment:
       <<: *airflow-common-env
       _AIRFLOW_DB_MIGRATE: 'true'
-      _AIRFLOW_WWW_USER_CREATE: 'true'
+      _AIRFLOW_WWW_USER_CREATE: 'false'
       _PIP_ADDITIONAL_REQUIREMENTS: ''
     user: "0:0"
     networks:
@@ -418,5 +391,36 @@ services:
           cpus: '0.15'
           memory: 128M
 
+  flower:
+    <<: *airflow-common
+    command: celery flower
+    container_name: airflow_celery_flower
+    profiles:
+      - flower
+    ports:
+      - "127.0.0.1:5555:5555"
+    networks:
+      - airflow_net
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:5555/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: "no"
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
 volumes:
   airflow-db-volume:
+    external: true
+    name: airflow-restored
