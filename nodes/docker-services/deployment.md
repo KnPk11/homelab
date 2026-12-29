@@ -54,7 +54,7 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
    sudo firewall
    ```
 
-### 2.2 Network Topology & Enforced Rules
+### 2.2 UFW rules (host input)
 
 - **Full Trust Zones:**
   - Main LAN (`192.168.88.0/24`)
@@ -67,10 +67,38 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
   - Cockpit Web Console (`9090/tcp`)
   - Syncthing Web UI (`8384/tcp`)
   - Syncthing Sync Protocol (`22000`)
-- **Direct LAN Published Services:**
+- **UFW service allowances (forwarding is restricted separately):**
   - MediaMTX: `1935/tcp` (RTMP), `8554/tcp` (RTSP), `8888/tcp` (HLS), `8889/tcp` (WebRTC)
   - Nextcloud Talk: `3478/tcp+udp` (STUN/TURN), `8105/tcp` (HPB)
   - qBittorrent: `8091/tcp` (Web UI)
+
+### 2.3 Docker forwarding
+
+`scripts/docker-ingress.nft` filters new traffic from ens18 to docker0 and br-* after CrowdSec and before Docker. Only DNAT to published ports on the VM address qualifies. An accept here still passes through Docker’s filter. Host SSH, userland proxies, container egress and bridge-to-bridge traffic are outside this policy.
+
+Allow the current Caddy backends (including HPB 8105) from the proxy, Gitea SSH and qBittorrent UI from their respective Proxmox source lists, and direct MediaMTX TCP 1935/8554/8888 and Talk TCP/UDP 3478. Review both layers when changing ports, clients, NICs or bridge names. WebRTC 8889 and torrent 8999 have no direct exception.
+
+For first installation only, run as root after GitOps sync. Check for an existing table before scheduling deletion. For updates use the previous installed policy as the rollback command instead.
+
+```bash
+cd /opt/homelab-repo/nodes/docker-services/scripts
+nft -c -f docker-ingress.nft
+systemd-run --unit=rollback-ingress --on-active=5min /usr/sbin/nft delete table inet docker_services
+nft -f docker-ingress.nft
+nft list table inet docker_services
+```
+
+Check fresh SSH, proxy backends, allowed Gitea SSH and denied proxy access to TCP 2222. After successful checks and while the timer is still pending, persist the policy alongside the existing network wait override.
+
+```bash
+install -Dm644 docker-ingress.nft /etc/docker/ingress.nft
+install -Dm644 ingress.conf /etc/systemd/system/docker.service.d/10-ingress.conf
+systemctl daemon-reload
+systemctl show docker -p ExecStartPre
+systemctl stop rollback-ingress.timer
+```
+
+Docker reloads the table before each daemon start. After any full ruleset flush, reapply the file with `nft -f /etc/docker/ingress.nft` and check counters.
 
 ---
 

@@ -173,16 +173,11 @@ Docker [bypasses UFW rules](https://www.reddit.com/r/selfhosted/comments/1atjsra
 If anything binds to `0.0.0.0` or `::`, it's potentially exposed — even if UFW rules seem safe, **Docker can still bypass** UFW!
 
 ## 7. Hardening Docker
-If you haven’t yet, consider adding this to `/etc/docker/daemon.json`:
+Keep Docker’s firewall management enabled. Setting `"iptables": false` can break bridge masquerading and isolation. Ordinary UFW input rules cannot replace those functions. See [Docker’s firewall guidance](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
 
-   ```json
-   {
-     "iptables": false
-   }
-   ```
+On the services VM, Docker translates a published port such as TCP 8104 to container port 80 before forwarding. Docker can accept the packet before UFW’s forwarding rules run. The dedicated nftables chain checks the original destination address and port before Docker’s filter. An empty `DOCKER-USER` chain is expected with this approach. See [Docker’s iptables documentation](https://docs.docker.com/engine/network/firewall-iptables/).
 
-> [!WARNING]
-> Docker will no longer manage firewall rules at all. You **must** then define `ufw` rules manually for published ports.
+Check the forwarding policy as well as the listening sockets. Host processes and userland proxy listeners still need input filtering.
 
 Make sure nothing unexpected is listening on `0.0.0.0:*` or `[::]:*`.
 
