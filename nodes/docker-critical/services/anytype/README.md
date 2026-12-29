@@ -85,7 +85,18 @@ After major upstream `git pull` / compose renames: `docker compose config` and r
 | `/srv/anytype/docker-generateconfig/` | `networkId`, signing key, node accounts |
 | `/srv/anytype-sync-logic/etc/` | **`client.yml`**, daemon configs, Garage credentials |
 
-`client.yml` is confidential (network join file), not equivalent to a vault recovery phrase. Do **not** commit real `.env` or `etc/` to public Git. Scrape on demand only; vault offline after.
+Keep `client.yml` confidential as a network join file. Keep plaintext credentials and generated network identities out of Git. Run the scrape on demand and move the vault offline afterwards.
+
+## Credential recovery
+
+Use the SOPS files under `nodes/docker-critical/services/anytype/` on VM 113. Restore the decrypted files to these runtime paths with mode `0600` and the ownership required by the service.
+
+| Encrypted file | Runtime destination |
+| --- | --- |
+| `.env` | `/srv/anytype-sync-logic/.env` |
+| `etc/.aws/credentials` | `/srv/anytype-sync-logic/etc/.aws/credentials` |
+
+The VM 113 environment includes the Garage and S3 settings, daemon versions and new LAN address. The VM 100 Git copy predates Garage. Compare parsed environment values when validating a restore because SOPS can remove blank lines. Run `sudo docker compose config -q` from the upstream checkout at `/srv/anytype-sync-logic`. Recover network identity and application data separately from the same backup point before starting services.
 
 ## Install / update docs
 
