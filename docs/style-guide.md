@@ -150,7 +150,7 @@ Service-specific runbooks on multi-service hubs must follow these rules:
    ```markdown
    > **Prerequisite:** Host bootstrapped via the [<hostname> Master Guide](../../deployment.md).
    ```
-2. **No Redundant Host Actions**: Never duplicate host OS bootstrap instructions (e.g. installing base `git`/`rsync`, cloning `/opt/homelab-repo`, or GitOps sync tooling).
+2. **No Redundant Host Actions**: Never duplicate host OS bootstrap instructions (e.g. installing base `git`/`rsync`, cloning `/opt/dev/homelab_repo`, or GitOps sync tooling).
 3. **Focus Areas**: Focus exclusively on service-specific concerns: port mappings, systemd units or compose definitions, decryption of `/srv/<service>/` secrets, service restart, and live endpoint verification.
 
 ## 13. File & Directory Naming Conventions

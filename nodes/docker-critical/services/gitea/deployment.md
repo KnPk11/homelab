@@ -12,7 +12,7 @@ Gitea is deployed on `docker-critical` (`192.168.50.83`) as a hardened Docker Co
 
 1. Decrypt runtime environment file on the host:
    ```bash
-   cd /opt/homelab-repo/nodes/docker-critical/services/gitea
+   cd /opt/dev/homelab_repo/nodes/docker-critical/services/gitea
    sudo ./deploy-app.sh
    ```
 2. Manage the live Git stack in Portainer on `docker-critical` (stack 151). Leave the retired stack 142 on `docker-services` inactive. Use one writer at a time.
@@ -34,6 +34,6 @@ Install `nfs-common`, `age` and `unzip`. The [NAS export](../../../nas/deploymen
 
 To install or refresh the backup timer:
 ```bash
-cd /opt/homelab-repo/nodes/docker-critical/services/gitea/backup
+cd /opt/dev/homelab_repo/nodes/docker-critical/services/gitea/backup
 sudo ./install.sh
 ```

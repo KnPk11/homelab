@@ -46,9 +46,9 @@ rm -rf /tmp/dashy-build
 1. Edit `config.yml.tmpl` in the repo and push.
 2. On reverse-proxy, pull the repo and run the deploy script:
    ```bash
-   cd /opt/homelab-repo
+   cd /opt/dev/homelab_repo
    git pull
-   sudo /opt/homelab-repo/nodes/reverse-proxy/services/dashy/deploy-dashy.sh
+   sudo /opt/dev/homelab_repo/nodes/reverse-proxy/services/dashy/deploy-dashy.sh
    ```
 
 ### Caddy routing

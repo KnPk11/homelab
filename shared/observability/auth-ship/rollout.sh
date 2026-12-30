@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 REPO="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 SSH_CFG="${SSH_CFG:-$REPO/shared/ssh/config}"
-REMOTE_DEPLOY="/opt/homelab-repo/shared/observability/auth-ship/deploy.sh"
+source "$REPO/shared/scripts/repo-path.sh"
 DEFAULT_HOSTS=(
   pve1
   pve2
@@ -33,6 +33,7 @@ echo "Rollout auth-ship → ${HOSTS[*]}"
 fail=0
 this="$(hostname -s 2>/dev/null || true)"
 for h in "${HOSTS[@]}"; do
+  REMOTE_DEPLOY="$(repo_path_for_node "$h")/shared/observability/auth-ship/deploy.sh"
   echo "----- $h -----"
   if [[ "$h" == "ai-tools" || "$h" == "$this" ]]; then
     if ! "$SCRIPT_DIR/deploy.sh"; then

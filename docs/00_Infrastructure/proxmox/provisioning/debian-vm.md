@@ -115,16 +115,12 @@ Set a unique local root password on each clone after first boot. This gives you 
 
 ### 3. Prepare the shared workspace
 
-After the [universal bootstrap](../../universal-node-bootstrap.md), run these commands as the Remote-SSH user on a fresh VM with a trusted, root-owned checkout. Check any existing link before replacing it.
+After the [universal bootstrap](../../universal-node-bootstrap.md), run these commands as the Remote-SSH user for a trusted, root-owned checkout.
 
 ```bash
-sudo mkdir -p /opt/dev
-sudo ln -sT /opt/homelab-repo /opt/dev/homelab_repo
-for path in /opt/homelab-repo /opt/dev/homelab_repo; do
-    git config --global --get-all safe.directory | grep -Fxq "$path" ||
-        git config --global --add safe.directory "$path"
-done
+git config --global --get-all safe.directory | grep -Fxq /opt/dev/homelab_repo ||
+    git config --global --add safe.directory /opt/dev/homelab_repo
 git -C /opt/dev/homelab_repo rev-parse --short HEAD
 ```
 
-Open `/opt/homelab-repo/shared/vscode/home.code-workspace` in VS Code. The **Dev Area** folder uses `/opt/dev` regardless of the login name.
+Open `/opt/dev/homelab_repo/shared/vscode/home.code-workspace` in VS Code. The **Dev Area** folder uses `/opt/dev` regardless of the login name.

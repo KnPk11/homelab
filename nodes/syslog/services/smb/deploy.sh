@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only SMB of /mnt/logs (plaintext auth/) for Windows backup. Same loguser as reverse-proxy.
 set -euo pipefail
-REPO="${REPO:-/opt/homelab-repo}"
+REPO="${REPO:-/opt/dev/homelab_repo}"
 SRC="$REPO/nodes/syslog/services/smb"
 
 if [[ ! -d /mnt/logs ]]; then

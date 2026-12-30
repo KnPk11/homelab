@@ -29,8 +29,8 @@ The host firewall is managed via the tracked script [`scripts/ufw.sh`](scripts/u
 
 1. Symlink the tracked firewall script into `/usr/local/bin/firewall`:
    ```bash
-   sudo chmod +x /opt/homelab-repo/nodes/lab-vm/scripts/ufw.sh
-   sudo ln -sfn /opt/homelab-repo/nodes/lab-vm/scripts/ufw.sh /usr/local/bin/firewall
+   sudo chmod +x /opt/dev/homelab_repo/nodes/lab-vm/scripts/ufw.sh
+   sudo ln -sfn /opt/dev/homelab_repo/nodes/lab-vm/scripts/ufw.sh /usr/local/bin/firewall
    ```
 
 2. Apply the firewall configuration:
@@ -103,4 +103,4 @@ curl -s -o /dev/null -w "OpenClaw Gateway: %{http_code}\n" http://127.0.0.1:1878
 
 ## Five-minute disk alerts
 
-Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for the root filesystem.
+Run `sudo /opt/dev/homelab_repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for the root filesystem.

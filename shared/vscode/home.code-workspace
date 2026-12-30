@@ -13,6 +13,8 @@
 	"settings": {
 		"git.scanRepositories": [
 			"/opt/dev/homelab_repo",
+			"/opt/dev/de-portfolio",
+			"/opt/dev/web-apps",
 			"/opt/homelab-repo"
 		],
 		"files.exclude": {

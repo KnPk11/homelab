@@ -18,7 +18,7 @@ Register only the public recipient alongside Master Admin in [the SOPS creation 
 Install UFW and nftables. Verify that eth0 has the reserved address, review existing allows with `sudo ufw show added` and keep a Proxmox console available. For first activation from an inactive UFW installation, schedule a timed `ufw --force disable` on the guest. Run the following after GitOps synchronisation.
 
 ```bash
-sudo /opt/homelab-repo/nodes/docker-critical/scripts/ufw.sh
+sudo /opt/dev/homelab_repo/nodes/docker-critical/scripts/ufw.sh
 sudo nft list table inet docker_critical
 sudo systemctl show docker -p ExecStartPre
 ```
@@ -46,7 +46,7 @@ Run the shared auth-ship, SSH Doorbell and web-compromise-watch rollouts from ai
 On the guest, install the weekly sweep and disk timer after GitOps synchronisation.
 
 ```bash
-cd /opt/homelab-repo
+cd /opt/dev/homelab_repo
 sudo shared/observability/weekly-sweep/deploy.sh --checks reboot,disk
 sudo shared/observability/disk-watch/deploy.sh
 ```
@@ -55,7 +55,7 @@ The five-minute check warns once at 75%, repeats daily at 85% and hourly at 92%.
 
 ## Maintenance
 
-On the empty VM run `sudo /opt/homelab-repo/nodes/docker-critical/scripts/maintenance.sh`. This validates merged Docker settings before restarting the daemon. New containers use Docker's local driver with three 20 MB files unless Compose specifies its own logging configuration. Anytype defines its own limits. The journal has a 500 MB cap. Debian's existing TRIM timer handles the root disk.
+On the empty VM run `sudo /opt/dev/homelab_repo/nodes/docker-critical/scripts/maintenance.sh`. This validates merged Docker settings before restarting the daemon. New containers use Docker's local driver with three 20 MB files unless Compose specifies its own logging configuration. Anytype defines its own limits. The journal has a 500 MB cap. Debian's existing TRIM timer handles the root disk.
 
 The Sunday 03:30 Europe/London timer prunes unused images and build cache older than seven days. Image age counts from creation, so an old image may qualify immediately after replacement. For local builds set the image label `homelab.keep=true` to retain a rollback image. A tag alone does not protect it. The jobs leave stopped containers and volumes intact. Check `journalctl -u docker-prune.service` after a run.
 
@@ -63,7 +63,7 @@ The Sunday 03:30 Europe/London timer prunes unused images and build cache older 
 
 The [agent](services/portainer-agent/docker-compose.yml) gives the existing Portainer server on VM 100 administrative control of this Docker engine. Keep both versions aligned. Only VM 100 may reach TCP 9001 through the Proxmox, UFW and Docker forwarding policies. The agent uses the Docker socket and volume directory. Host filesystem management is disabled.
 
-After applying those policies, run `sudo docker compose -f /opt/homelab-repo/nodes/docker-critical/services/portainer-agent/docker-compose.yml up -d`. In Portainer select **Environments → Add environment → Docker Standalone → Agent**. Use `docker-critical` and `192.168.50.83:9001` without a protocol. Connect and check the environment is up. If the agent times out before first registration, restart the agent and retry. Preserve access from the management server when retiring the source application ports.
+After applying those policies, run `sudo docker compose -f /opt/dev/homelab_repo/nodes/docker-critical/services/portainer-agent/docker-compose.yml up -d`. In Portainer select **Environments → Add environment → Docker Standalone → Agent**. Use `docker-critical` and `192.168.50.83:9001` without a protocol. Connect and check the environment is up. If the agent times out before first registration, restart the agent and retry. Preserve access from the management server when retiring the source application ports.
 
 ## Gitea
 
@@ -84,7 +84,7 @@ Use the `docker-critical` environment and stack name `vaultwarden`. The Git sour
 For CLI recovery only, first ensure Portainer has relinquished control and no other Vaultwarden writer is running. Preserve the current /srv tree. Explicitly use the runtime environment to avoid interpolating the encrypted Git file.
 
 ```bash
-cd /opt/homelab-repo/nodes/docker-critical/services/vaultwarden
+cd /opt/dev/homelab_repo/nodes/docker-critical/services/vaultwarden
 sudo docker compose --env-file /srv/vaultwarden/.env config -q
 sudo docker compose --env-file /srv/vaultwarden/.env up -d --pull never --no-build
 sudo docker exec vaultwarden /healthcheck.sh

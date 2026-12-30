@@ -92,7 +92,7 @@ deploy_host() {
   fi
   if [[ "$host" == "docker-critical" || "$host" == "docker-data" ]]; then
     ssh -F "$SSH_CFG" -o BatchMode=yes -o ConnectTimeout=8 "$host" \
-      "sudo -n /opt/homelab-repo/shared/observability/weekly-sweep/deploy.sh --checks '$checks'"
+      "sudo -n /opt/dev/homelab_repo/shared/observability/weekly-sweep/deploy.sh --checks '$checks'"
     return $?
   fi
   if [[ "$host" == "ai-tools" || "$host" == "$THIS" ]]; then

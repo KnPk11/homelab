@@ -29,13 +29,13 @@ Logic lives only here. **Do not copy this into `nodes/`.** `rollout.sh` loops `D
 
 ```bash
 # All inventory Linux SSH hosts (from ai-tools, God Mode key loaded):
-sudo /opt/homelab-repo/shared/observability/ssh-doorbell/rollout.sh
+sudo /opt/dev/homelab_repo/shared/observability/ssh-doorbell/rollout.sh
 
 # Subset:
-sudo /opt/homelab-repo/shared/observability/ssh-doorbell/rollout.sh --hosts scratch-pc,dns
+sudo /opt/dev/homelab_repo/shared/observability/ssh-doorbell/rollout.sh --hosts scratch-pc,dns
 
 # Single node (already pulled):
-sudo /opt/homelab-repo/shared/observability/ssh-doorbell/deploy.sh
+sudo /opt/dev/homelab_repo/shared/observability/ssh-doorbell/deploy.sh
 ```
 
 Telegram secret stays runtime (`/etc/ssh/telegram.env` or `/srv/homelab-watch/telegram.env`). The SOPS-encrypted `telegram.env` in this directory is canonical restore material (decrypt to `/etc/ssh/telegram.env` with mode `600` when bootstrapping a host).

@@ -18,11 +18,11 @@ The widget reads **only** `banned-history.jsonl` over a rolling 24h window. Fail
 
 ### Deployment Strategy
 
-> **Prerequisite:** Node must be bootstrapped via the [reverse-proxy Master Guide](../../deployment.md) so `/opt/homelab-repo` is present and syncing.
+> **Prerequisite:** Node must be bootstrapped via the [reverse-proxy Master Guide](../../deployment.md) so `/opt/dev/homelab_repo` is present and syncing.
 
 1. **Run the deploy script**:
    ```bash
-   sudo "/opt/homelab-repo/nodes/reverse-proxy/services/fail2ban-monitor/deploy-fail2ban.sh"
+   sudo "/opt/dev/homelab_repo/nodes/reverse-proxy/services/fail2ban-monitor/deploy-fail2ban.sh"
    ```
 
    This will:

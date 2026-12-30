@@ -2,7 +2,7 @@
 # =============================================================================
 # auto-pull-repo.sh
 #
-# Safely synchronises /opt/homelab-repo and /opt/de-portfolio with origin/main.
+# Safely synchronises this checkout and the adjacent de-portfolio repository with origin/main.
 # Protects against silent data loss:
 #   - Verifies the working tree is clean before pulling.
 #   - Uses non-destructive fast-forward merge (--ff-only) by default.
@@ -76,7 +76,8 @@ sync_repo() {
 }
 
 rc=0
-sync_repo "/opt/homelab-repo" "main" || rc=1
-sync_repo "/opt/de-portfolio" "main" || rc=1
+repo_dir=$(realpath "$(dirname "$(readlink -f "$0")")/../..")
+sync_repo "$repo_dir" "main" || rc=1
+sync_repo "$(dirname "$repo_dir")/de-portfolio" "main" || rc=1
 exit "$rc"
 

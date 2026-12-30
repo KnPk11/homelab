@@ -6,7 +6,7 @@
 rsyslog on this CT listens on TCP **514** and writes `/mnt/logs/auth/<host>/auth.log`. Nodes forward `auth,authpriv.*` with [auth-ship](../../../../shared/observability/auth-ship/deployment.md). Not Grafana Alloy, and not the Loki on `docker-services`.
 
 ```bash
-sudo /opt/homelab-repo/nodes/syslog/services/auth-store/deploy.sh
+sudo /opt/dev/homelab_repo/nodes/syslog/services/auth-store/deploy.sh
 ```
 
 Do not install auth-ship on **syslog** itself (that would loop).

@@ -26,6 +26,8 @@ SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SSH_CFG="${SSH_CFG:-$REPO_DIR/shared/ssh/config}"
 
+source "$SCRIPT_DIR/repo-path.sh"
+
 # Shared agent env from ai-key-unlock
 if [[ -f "${HOME}/.ssh/ai-key-agent.sh" ]]; then
     # shellcheck disable=SC1091
@@ -98,15 +100,16 @@ fi
 
 check_status() {
     local node="$1"
-    local commit_info
+    local commit_info repo
+    repo=$(repo_path_for_node "$node")
     if ! commit_info=$(ssh "${SSH_OPTS[@]}" "$node" \
-        'if [ -d /opt/homelab-repo/.git ]; then git -C /opt/homelab-repo log -1 --format="%h (%cr) - %s"; else echo "NO_REPO"; fi' 2>/dev/null); then
+        "if [ -d '$repo/.git' ]; then git -C '$repo' log -1 --format='%h (%cr) - %s'; else echo NO_REPO; fi" 2>/dev/null); then
         printf "%-18s [OFFLINE / UNREACHABLE]\n" "$node:"
         return 1
     fi
 
     if [[ "$commit_info" == "NO_REPO" ]]; then
-        printf "%-18s [NO REPO FOUND at /opt/homelab-repo]\n" "$node:"
+        printf "%-18s [NO REPO FOUND at $repo]\n" "$node:"
     else
         printf "%-18s %s\n" "$node:" "$commit_info"
     fi
@@ -121,7 +124,9 @@ sync_node() {
     if [[ "$node" == "docker-critical" || "$node" == "docker-data" ]]; then
         prefix="sudo -n "
     fi
-    local remote_cmd="if [ ! -d /opt/homelab-repo/.git ]; then echo '[SKIP] /opt/homelab-repo is not a Git repository on $node'; exit 0; fi; ${prefix}/opt/homelab-repo/shared/scripts/auto-pull-repo.sh $FORCE_FLAG"
+    local repo
+    repo=$(repo_path_for_node "$node")
+    local remote_cmd="if [ ! -d $repo/.git ]; then echo '[SKIP] $repo is not a Git repository on $node'; exit 0; fi; ${prefix}$repo/shared/scripts/auto-pull-repo.sh $FORCE_FLAG"
     local output
     if ! output=$(ssh "${SSH_OPTS[@]}" "$node" "$remote_cmd" 2>&1); then
         echo "[ERROR] Failed to run sync on $node:" >&2
@@ -132,7 +137,7 @@ sync_node() {
 }
 
 if [[ "$STATUS_ONLY" == "true" ]]; then
-    echo "=== Fleet Repository Status (/opt/homelab-repo) ==="
+    echo "=== Fleet Repository Status ==="
     for node in "${TARGET_NODES[@]}"; do
         check_status "$node" || true
     done

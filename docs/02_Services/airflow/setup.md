@@ -115,7 +115,7 @@ Update and launch the stack.
 > 
 > - **Custom Image Build**: When extending Airflow with custom utilities (`ffmpeg`, `restic`, `yt-dlp`, Docker CLI), build the image locally on the Docker host prior to launching the stack:
 >   ```bash
->   docker build -t custom_airflow:3.0.4 /opt/homelab-repo/nodes/docker-data/services/airflow
+>   docker build -t custom_airflow:3.0.4 /opt/dev/homelab_repo/nodes/docker-data/services/airflow
 >   ```
 >   Do not declare `build:` in `docker-compose.yml` when deploying via Portainer Git repository stacks, as Portainer's internal compose runner operates with a read-only filesystem (`mkdir /.docker: read-only file system`).
 > - **Docker Operator**: Use Airflow's native `DockerOperator` to execute Docker commands and call external containerised jobs (such as dbt models).

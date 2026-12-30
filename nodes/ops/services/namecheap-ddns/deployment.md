@@ -40,7 +40,7 @@ crontab -e
 Add the job (running every 5 minutes):
 
 ```cron
-*/5 * * * * /opt/homelab-repo/nodes/ops/services/namecheap-ddns/update-namecheap-ddns.sh >> /var/log/namecheap-ddns.log 2>&1
+*/5 * * * * /opt/dev/homelab_repo/nodes/ops/services/namecheap-ddns/update-namecheap-ddns.sh >> /var/log/namecheap-ddns.log 2>&1
 ```
 
 ---

@@ -6,7 +6,7 @@
 Read-only Windows backup of `/mnt/logs`, same idea as reverse-proxy `\\…\logs`.
 
 ```bash
-sudo /opt/homelab-repo/nodes/syslog/services/smb/deploy.sh
+sudo /opt/dev/homelab_repo/nodes/syslog/services/smb/deploy.sh
 sudo smbpasswd -a loguser   # same password as //reverse-proxy/logs
 ```
 

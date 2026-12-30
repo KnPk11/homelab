@@ -2,10 +2,6 @@
 # Forward auth,authpriv to the syslog LXC. Run on each trusted Linux SSH host.
 set -euo pipefail
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-REPO_DIR="/opt/homelab-repo/shared/observability/auth-ship"
-if [[ ! -d "$REPO_DIR" ]]; then
-  REPO_DIR="$SCRIPT_DIR"
-fi
 
 if ! dpkg -s rsyslog >/dev/null 2>&1; then
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq rsyslog
@@ -27,9 +23,9 @@ if [[ "$host" == "syslog" ]]; then
   echo "syslog is the collector — skip omfwd (would loop). Use auth-store deploy.sh."
   exit 0
 fi
-install -m 644 "$REPO_DIR/99-auth-offbox.conf" /etc/rsyslog.d/99-auth-offbox.conf
-install -m 644 "$REPO_DIR/auth-ship-heartbeat.service" /etc/systemd/system/auth-ship-heartbeat.service
-install -m 644 "$REPO_DIR/auth-ship-heartbeat.timer" /etc/systemd/system/auth-ship-heartbeat.timer
+install -m 644 "$SCRIPT_DIR/99-auth-offbox.conf" /etc/rsyslog.d/99-auth-offbox.conf
+install -m 644 "$SCRIPT_DIR/auth-ship-heartbeat.service" /etc/systemd/system/auth-ship-heartbeat.service
+install -m 644 "$SCRIPT_DIR/auth-ship-heartbeat.timer" /etc/systemd/system/auth-ship-heartbeat.timer
 systemctl daemon-reload
 systemctl enable --now rsyslog.service
 systemctl restart rsyslog.service

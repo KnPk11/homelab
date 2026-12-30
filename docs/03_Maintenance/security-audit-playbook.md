@@ -153,7 +153,7 @@ Tag each finding: `fix now` | `track` | `accept` | `needs-baseline-update`. Do n
 **Pass:** no unexpected privileged/host-net/host-pid; public apps lack whole-tree private mounts; Bench WARN/FAIL triaged (many acceptable on single-VM + Proxmox FW).
 
 ```bash
-ssh docker-services 'cd /opt/docker-bench-security 2>/dev/null || cd "$HOME/docker-bench-security"
+ssh docker-services 'cd /opt/dev/docker-bench-security 2>/dev/null || cd "$HOME/docker-bench-security"
   sudo sh docker-bench-security.sh'
 
 ssh docker-services 'docker ps -q | xargs -r docker inspect --format \

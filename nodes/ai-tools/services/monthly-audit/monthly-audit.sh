@@ -348,7 +348,7 @@ EOS
   log "docker bench"
   remote docker-services "$SNAP/docker-bench.txt" bash -s <<'EOS' || true
 dir=""
-for d in /opt/docker-bench-security "$HOME/docker-bench-security"; do
+for d in /opt/dev/docker-bench-security "$HOME/docker-bench-security"; do
   [[ -x "$d/docker-bench-security.sh" ]] && dir=$d && break
 done
 if [[ -z "$dir" ]]; then echo "docker-bench-security not found"; exit 0; fi

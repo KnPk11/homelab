@@ -24,16 +24,16 @@ See [OliveTin Setup](../../../../docs/02_Services/olivetin/setup.md) and [OliveT
 
 ### Deployment Strategy
 
-> **Prerequisite:** Node must be bootstrapped via the [reverse-proxy Master Guide](../../deployment.md) so `/opt/homelab-repo` is present and syncing, and the node `age` key is installed at `/root/.config/sops/age/keys.txt`.
+> **Prerequisite:** Node must be bootstrapped via the [reverse-proxy Master Guide](../../deployment.md) so `/opt/dev/homelab_repo` is present and syncing, and the node `age` key is installed at `/root/.config/sops/age/keys.txt`.
 
 1. **Standard deploy / disaster recovery rebuild** (auto-decrypts `olivetin.env` via SOPS if `/srv/olivetin/olivetin.env` is absent):
    ```bash
-   sudo /opt/homelab-repo/nodes/reverse-proxy/services/olivetin/deploy-olivetin.sh
+   sudo /opt/dev/homelab_repo/nodes/reverse-proxy/services/olivetin/deploy-olivetin.sh
    ```
 
 2. **Rotate admin password** (and then re-encrypt `olivetin.env` with SOPS before committing):
    ```bash
-   sudo /opt/homelab-repo/nodes/reverse-proxy/services/olivetin/set-olivetin-password.sh
+   sudo /opt/dev/homelab_repo/nodes/reverse-proxy/services/olivetin/set-olivetin-password.sh
    ```
 
 3. **Verify service status**:

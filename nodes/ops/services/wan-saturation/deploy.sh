@@ -20,7 +20,7 @@ fi
 TG=/etc/ssh/telegram.env
 [[ -s "$TG" ]] || TG=/srv/homelab-watch/telegram.env
 
-SSH_PATH="/opt/homelab-repo/shared/ssh/config"
+SSH_PATH="/opt/dev/homelab_repo/shared/ssh/config"
 [[ -f "$SSH_PATH" ]] || SSH_PATH="/opt/dev/homelab_repo/shared/ssh/config"
 
 cat > /etc/default/wan-saturation <<EOF

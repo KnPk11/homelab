@@ -34,14 +34,14 @@
 1. **Decrypt Secrets:**
    ```bash
    sudo mkdir -p /srv/homelab-watch /srv/web-compromise-watch
-   sops -d /opt/homelab-repo/nodes/reverse-proxy/services/web-compromise-watch/telegram.env > /srv/homelab-watch/telegram.env
+   sops -d /opt/dev/homelab_repo/nodes/reverse-proxy/services/web-compromise-watch/telegram.env > /srv/homelab-watch/telegram.env
    sudo chmod 600 /srv/homelab-watch/telegram.env
    ```
 
 2. **Run Host Provisioning Script:**
    Execute the tracked deploy script from the shared observability suite:
    ```bash
-   sudo /opt/homelab-repo/shared/observability/web-compromise-watch/deploy.sh
+   sudo /opt/dev/homelab_repo/shared/observability/web-compromise-watch/deploy.sh
    ```
    *(This generates `/srv/web-compromise-watch/exec-watch.env` for `reverse-proxy`, copies the binary to `/usr/local/sbin/web-compromise-exec-watch`, and enables `web-compromise-exec-watch.service`).*
 

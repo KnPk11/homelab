@@ -18,7 +18,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 * **LXC Spec:** [k8s Proxmox LXC](../../docs/00_Infrastructure/proxmox/guests/k8s.md) — VMID 110, unprivileged container with nesting, keyctl, and AppArmor unconfined.
 * **k3s Control Plane Initialisation:** Execute the tracked provisioning script [`scripts/setup-k3s.sh`](scripts/setup-k3s.sh) to deploy k3s `v1.30.2+k3s1` with TLS SAN, external IP, secrets encryption, and audit logging:
   ```bash
-  bash /opt/homelab-repo/nodes/k8s/scripts/setup-k3s.sh
+  bash /opt/dev/homelab_repo/nodes/k8s/scripts/setup-k3s.sh
   ```
 
 ---
@@ -61,11 +61,11 @@ Unified analytics engine utilised for processing reverse-proxy and firewall logs
   * Systemd Unit: [`services/spark/mnt-caddy-logs.service`](services/spark/mnt-caddy-logs.service)
   * Installer: [`services/spark/deploy-caddy-logs-mount.sh`](services/spark/deploy-caddy-logs-mount.sh) (supports `--enable` / `--disable`; kept disabled on dormant workers when Spark analytics jobs are idle).
 * **Batch Analytics Dispatchers:**
-  The distributed data pipelines are authored and maintained in the Data Engineering Portfolio repository (`/opt/de-portfolio/spark/`), submitted to Kubernetes via the tracked shell dispatchers below:
+  The distributed data pipelines are authored and maintained in the Data Engineering Portfolio repository (`/opt/dev/de-portfolio/spark/`), submitted to Kubernetes via the tracked shell dispatchers below:
   * [Caddy Geo Map Dispatcher](services/spark/run-caddy-geo-map.sh) — submits `caddy_geo_map.py` to map incoming reverse-proxy traffic geography.
   * [Caddy Security Scan Dispatcher](services/spark/run-caddy-security-scan.sh) — submits `caddy_security_scan.py` to identify exploit probes and anomalous HTTP user agents.
   * [MikroTik Log Insights Dispatcher](services/spark/run-mikrotik-insights.sh) — executes `mikrotik_log_insights.py` to analyse firewall drops and connection spikes.
-  * **Throughput Benchmark** — submits `spark_benchmark.py` from `/opt/de-portfolio/spark/` to test distributed executor throughput and memory pressure.
+  * **Throughput Benchmark** — submits `spark_benchmark.py` from `/opt/dev/de-portfolio/spark/` to test distributed executor throughput and memory pressure.
 
 ---
 

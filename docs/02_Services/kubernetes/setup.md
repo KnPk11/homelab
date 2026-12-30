@@ -165,7 +165,7 @@ helm repo add headlamp https://kubernetes-sigs.github.io/headlamp/
 KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade --install headlamp headlamp/headlamp \
   --namespace kubernetes-dashboard \
   --create-namespace \
-  -f /opt/homelab-repo/nodes/k8s/services/dashboard/headlamp-values.yaml
+  -f /opt/dev/homelab_repo/nodes/k8s/services/dashboard/headlamp-values.yaml
 ```
 
 ### Deploy admin identity & cluster role bindings

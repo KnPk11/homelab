@@ -2,7 +2,7 @@
 
 > **Hostname:** `ai-tools` | **IP:** `192.168.50.105` | **Proxmox:** CT 105 | **Type:** Proxmox LXC (Management / AI tooling)
 
-This node is the **management / AI tooling** host. It holds the primary working copy of the GitOps repo under `/opt/dev/homelab_repo` (not only `/opt/homelab-repo`), runs central jobs such as secrets scrape and MikroTik config capture, and should stay isolated from general app workloads.
+This node is the **management / AI tooling** host. It holds the primary working copy of the GitOps repo under `/opt/dev/homelab_repo`, runs central jobs such as secrets scrape and MikroTik config capture, and should stay isolated from general app workloads.
 
 This node follows **Infrastructure as Intent**: prefer tracked scripts and docs in Git; keep real secrets and generated exports out of the remote repository.
 

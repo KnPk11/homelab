@@ -68,7 +68,7 @@ PATH_SWEEPS=(
     "scratch-pc:/srv"
     "docker-services:/srv"
     "docker-services:/opt/scripts/Security"
-    "lab-vm:/opt/web-apps"
+    "lab-vm:/opt/dev/web-apps"
     "nas:/opt/scripts/Security"
     "pve1:/opt/scripts/Security"
 )
@@ -250,10 +250,10 @@ DEST="$(vault_path docker-data /srv)"
 mkdir -p "$DEST"
 printf '%s\n' "${data_paths[@]}" | rsync -ar --files-from=- --rsync-path="sudo -n rsync" \
     -e "$RSYNC_RSH" docker-data:/srv/ "$DEST/"
-pull_data_dest="$(vault_path docker-data /opt/de-portfolio/airflow)"
+pull_data_dest="$(vault_path docker-data /opt/dev/de-portfolio/airflow)"
 mkdir -p "$pull_data_dest"
 rsync -a --rsync-path="sudo -n rsync" -e "$RSYNC_RSH" \
-    docker-data:/opt/de-portfolio/airflow/yt_channels.py "$pull_data_dest/"
+    docker-data:/opt/dev/de-portfolio/airflow/yt_channels.py "$pull_data_dest/"
 
 # Pulse (pulse) — Explicit bare-minimum secrets, keys, and configs
 if require_root_ssh "pulse" "${NODES["pulse"]}"; then

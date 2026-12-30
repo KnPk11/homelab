@@ -37,15 +37,15 @@ Hermes is an AI agent management and dashboard system executed as user-level sys
 1. Restore configuration and credentials from the secrets vault (`secrets_vault/configs_and_secrets/lab-vm/home/k/.hermes/`) or seed from reference:
    ```bash
    mkdir -p /home/k/.hermes
-   cp /opt/homelab-repo/nodes/lab-vm/services/hermes/hermes.reference.yaml /home/k/.hermes/config.yaml
+   cp /opt/dev/homelab_repo/nodes/lab-vm/services/hermes/hermes.reference.yaml /home/k/.hermes/config.yaml
    chmod 600 /home/k/.hermes/config.yaml /home/k/.hermes/.env
    ```
 
 2. Symlink the tracked systemd user units:
    ```bash
    mkdir -p /home/k/.config/systemd/user
-   ln -sfn /opt/homelab-repo/nodes/lab-vm/services/hermes/hermes-gateway.service /home/k/.config/systemd/user/hermes-gateway.service
-   ln -sfn /opt/homelab-repo/nodes/lab-vm/services/hermes/hermes-dashboard.service /home/k/.config/systemd/user/hermes-dashboard.service
+   ln -sfn /opt/dev/homelab_repo/nodes/lab-vm/services/hermes/hermes-gateway.service /home/k/.config/systemd/user/hermes-gateway.service
+   ln -sfn /opt/dev/homelab_repo/nodes/lab-vm/services/hermes/hermes-dashboard.service /home/k/.config/systemd/user/hermes-dashboard.service
    ```
 
 3. Reload and enable the services:

@@ -45,7 +45,7 @@ Compose merges any `docker-compose.override.yml` beside upstream `docker-compose
 **Install on docker-critical** after synchronising the repository.
 
 ```bash
-sudo install -m 0644 /opt/homelab-repo/nodes/docker-critical/services/anytype/docker-compose.override.yml /srv/anytype-sync-logic/
+sudo install -m 0644 /opt/dev/homelab_repo/nodes/docker-critical/services/anytype/docker-compose.override.yml /srv/anytype-sync-logic/
 cd /srv/anytype-sync-logic
 sudo docker compose config -q
 ```

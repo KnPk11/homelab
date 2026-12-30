@@ -4,7 +4,7 @@
 
 This node operates on a strict **Infrastructure as Intent** methodology. Do not edit tracked config directly on the server. Instead, push updates to Git, synchronise the node from `ai-tools` (`sync-nodes <node>`), and re-run the service deploy steps below.
 
-**Secrets are not in Git.** Real `.env` / secret files live under `/srv/<service>/` so the clone at `/opt/homelab-repo` stays disposable. After a nuke-and-pave you must restore those from the secrets vault (or recreate from `*.env.example`) before services will work — a bare `git pull` is not enough.
+**Secrets are not in Git.** Real `.env` / secret files live under `/srv/<service>/` so the clone at `/opt/dev/homelab_repo` stays disposable. After a nuke-and-pave you must restore those from the secrets vault (or recreate from `*.env.example`) before services will work — a bare `git pull` is not enough.
 
 If this machine ever suffers a catastrophic failure, follow the guides below in order.
 
@@ -13,7 +13,7 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 *   **Proxmox LXC Spec:** Review container allocation in **[Proxmox LXC Spec](../../docs/00_Infrastructure/proxmox/guests/reverse-proxy.md)** (CT 104, 2 cores, 1 GB RAM).
 *   Follow the **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install prerequisites and link this node to GitOps.
 *   **Process Logs Script:** Tracked script — cron may point at the repo path directly:
-    `0 0 * * * /opt/homelab-repo/nodes/reverse-proxy/scripts/process-logs.sh`
+    `0 0 * * * /opt/dev/homelab_repo/nodes/reverse-proxy/scripts/process-logs.sh`
 
 ## 2. Reverse Proxy & Security
 

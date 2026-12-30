@@ -71,7 +71,7 @@ kubectl taint nodes k8s node-role.kubernetes.io/master=true:NoSchedule --overwri
 
 ### Benchmark Overview
 
-Multi-node CPU load balancing is verified using `spark_benchmark.py` (maintained in `/opt/de-portfolio/spark/`), which executes unpruned trigonometric and SHA-512 cryptographic calculations across partitions with a `noop` stream sink.
+Multi-node CPU load balancing is verified using `spark_benchmark.py` (maintained in `/opt/dev/de-portfolio/spark/`), which executes unpruned trigonometric and SHA-512 cryptographic calculations across partitions with a `noop` stream sink.
 
 | Workload | Cluster Topology | Execution Time | Performance Impact |
 | :--- | :--- | :--- | :--- |
@@ -127,7 +127,7 @@ TOKEN=$(kubectl create token spark -n spark --duration=24h)
 
 ### Security scan (Caddy + Fail2Ban + CrowdSec + MikroTik)
 
-Job: `caddy_security_scan.py` (maintained in `/opt/de-portfolio/spark/`) · runner: [`run-caddy-security-scan.sh`](../../../nodes/k8s/services/spark/run-caddy-security-scan.sh)
+Job: `caddy_security_scan.py` (maintained in `/opt/dev/de-portfolio/spark/`) · runner: [`run-caddy-security-scan.sh`](../../../nodes/k8s/services/spark/run-caddy-security-scan.sh)
 
 | Source | What is scanned |
 | :--- | :--- |
@@ -233,9 +233,9 @@ EOF
 chmod 600 /etc/credstore.encrypted/smb-logs
 
 # Deploy mount helper and enable/start on an active worker
-/opt/homelab-repo/nodes/k8s/services/spark/deploy-caddy-logs-mount.sh --enable
+/opt/dev/homelab_repo/nodes/k8s/services/spark/deploy-caddy-logs-mount.sh --enable
 
 # Keep disabled on dormant workers (start on demand with: systemctl start mnt-caddy-logs)
-/opt/homelab-repo/nodes/k8s/services/spark/deploy-caddy-logs-mount.sh --disable
+/opt/dev/homelab_repo/nodes/k8s/services/spark/deploy-caddy-logs-mount.sh --disable
 ```
 

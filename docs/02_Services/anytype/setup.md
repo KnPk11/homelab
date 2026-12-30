@@ -69,7 +69,7 @@ Homelab overlay: `nodes/docker-critical/services/anytype/docker-compose.override
 On the AnyType host, place it next to upstream compose (copy if this repo is not mounted on the node):
 
 ```bash
-sudo install -m 0644 /opt/homelab-repo/nodes/docker-critical/services/anytype/docker-compose.override.yml /srv/anytype-sync-logic/
+sudo install -m 0644 /opt/dev/homelab_repo/nodes/docker-critical/services/anytype/docker-compose.override.yml /srv/anytype-sync-logic/
 cd /srv/anytype-sync-logic
 sudo docker compose config -q
 ```

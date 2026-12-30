@@ -21,7 +21,7 @@ services:
     working_dir: /tmp
     volumes:
       - type: bind
-        source: /opt/de-portfolio/spark
+        source: /opt/dev/de-portfolio/spark
         target: /jobs
         read_only: true
         bind:

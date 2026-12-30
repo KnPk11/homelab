@@ -10,7 +10,6 @@ PAM_FILE="/etc/pam.d/sshd"
 MARKER="ssh-telegram-notify"
 # Keep a stable PAM path; point it at the GitOps clone so there is one script.
 TARGET_BIN="/usr/local/sbin/ssh-telegram-notify"
-REPO_BIN="/opt/homelab-repo/shared/observability/ssh-doorbell/ssh-telegram-notify"
 LINE="session optional pam_exec.so quiet ${TARGET_BIN}"
 
 if [[ ! -f "$PAM_FILE" ]]; then
@@ -49,11 +48,7 @@ if [[ ! -r /etc/ssh/telegram.env ]]; then
 fi
 chmod 600 /etc/ssh/telegram.env
 
-if [[ -e "$REPO_BIN" ]]; then
-  ln -sfn "$REPO_BIN" "$TARGET_BIN"
-else
-  ln -sfn "$NOTIFY" "$TARGET_BIN"
-fi
+ln -sfn "$NOTIFY" "$TARGET_BIN"
 
 if grep -qF "$MARKER" "$PAM_FILE"; then
   echo "PAM line already present in $PAM_FILE"

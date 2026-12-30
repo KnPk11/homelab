@@ -11,7 +11,7 @@
 set -e
 
 # Secrets live under /srv/adguard/ (not in the disposable GitOps clone).
-REPO_DIR="/opt/homelab-repo/nodes/dns/services/adguard"
+REPO_DIR="/opt/dev/homelab_repo/nodes/dns/services/adguard"
 ENV_FILE="/srv/adguard/adguard.env"
 TEMPLATE_FILE="${REPO_DIR}/AdGuardHome.template.yaml"
 LIVE_FILE="/srv/adguard/AdGuardHome.yaml"

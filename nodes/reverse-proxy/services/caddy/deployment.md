@@ -78,8 +78,8 @@ sudo install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
 - **SOPS restore**: Both `caddy.env` and `users.json` are tracked SOPS-encrypted under `nodes/reverse-proxy/services/caddy/` (wrapped for `reverse-proxy` + Master Admin). Restore them on `reverse-proxy` with:
 
   ```bash
-  sudo sh -c 'sops -d /opt/homelab-repo/nodes/reverse-proxy/services/caddy/caddy.env > /srv/caddy/caddy.env && chmod 600 /srv/caddy/caddy.env && chown root:root /srv/caddy/caddy.env'
-  sudo sh -c 'sops -d /opt/homelab-repo/nodes/reverse-proxy/services/caddy/users.json > /srv/caddy/auth/users.json && chmod 600 /srv/caddy/auth/users.json && chown caddy:caddy /srv/caddy/auth/users.json'
+  sudo sh -c 'sops -d /opt/dev/homelab_repo/nodes/reverse-proxy/services/caddy/caddy.env > /srv/caddy/caddy.env && chmod 600 /srv/caddy/caddy.env && chown root:root /srv/caddy/caddy.env'
+  sudo sh -c 'sops -d /opt/dev/homelab_repo/nodes/reverse-proxy/services/caddy/users.json > /srv/caddy/auth/users.json && chmod 600 /srv/caddy/auth/users.json && chown caddy:caddy /srv/caddy/auth/users.json'
   ```
 
   Re-encrypt after rotating secrets or changing portal passwords/MFA so Git stays in sync.
@@ -89,12 +89,12 @@ sudo install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
 
 ### Deployment Strategy
 
-> **Prerequisite:** Node must be bootstrapped via the [reverse-proxy Master Guide](../../deployment.md) so `/opt/homelab-repo` is present and syncing.
+> **Prerequisite:** Node must be bootstrapped via the [reverse-proxy Master Guide](../../deployment.md) so `/opt/dev/homelab_repo` is present and syncing.
 
 1. **Create the secrets file** under the service directory:
    ```bash
    sudo mkdir -p /srv/caddy
-   sudo cp /opt/homelab-repo/nodes/reverse-proxy/services/caddy/Caddyfile.env.example /srv/caddy/caddy.env
+   sudo cp /opt/dev/homelab_repo/nodes/reverse-proxy/services/caddy/Caddyfile.env.example /srv/caddy/caddy.env
    sudo chmod 600 /srv/caddy/caddy.env
    # edit /srv/caddy/caddy.env with real DOMAIN_NAME, hashes, IPV6_PREFIX
    ```
@@ -115,7 +115,7 @@ sudo install -d -o caddy -g caddy -m 0700 /srv/caddy/auth
 4. **Install the [Syncthing upstream certificate](#syncthing-upstream-tls)** before loading the tracked Caddyfile.
 5. **Symlink tracked Caddyfile only**:
    ```bash
-   sudo ln -sfn /opt/homelab-repo/nodes/reverse-proxy/services/caddy/Caddyfile /srv/caddy/Caddyfile
+   sudo ln -sfn /opt/dev/homelab_repo/nodes/reverse-proxy/services/caddy/Caddyfile /srv/caddy/Caddyfile
    ```
 6. **Apply**:
    ```bash

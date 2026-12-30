@@ -7,7 +7,7 @@ This is “the pipe is full,” not a DDoS label. A family download can trip it.
 Circuit defaults: **900 Mbps down / 110 Mbps up**. Edit `/etc/default/wan-saturation` if the ISP rate changes.
 
 ```bash
-sudo /opt/homelab-repo/nodes/ops/services/wan-saturation/deploy.sh
+sudo /opt/dev/homelab_repo/nodes/ops/services/wan-saturation/deploy.sh
 wan-saturation --dry-run
 ```
 

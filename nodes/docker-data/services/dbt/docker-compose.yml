@@ -16,7 +16,7 @@ services:
       DBT_TARGET_PATH: /tmp/target
     volumes:
       - type: bind
-        source: /opt/de-portfolio/dbt/thelook_ecommerce
+        source: /opt/dev/de-portfolio/dbt/thelook_ecommerce
         target: /project
         read_only: true
         bind:

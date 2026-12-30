@@ -28,13 +28,13 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 
 1. On `nas`, decrypt the SOPS-encrypted firewall environment file (or restore from vault):
    ```bash
-   sops -d /opt/homelab-repo/nodes/nas/scripts/firewall.env > /opt/homelab-repo/nodes/nas/scripts/firewall.env
+   sops -d /opt/dev/homelab_repo/nodes/nas/scripts/firewall.env > /opt/dev/homelab_repo/nodes/nas/scripts/firewall.env
    ```
 
 2. Symlink the script to an execution path:
    ```bash
-   ln -s /opt/homelab-repo/nodes/nas/scripts/firewall.sh /usr/local/bin/firewall
-   chmod +x /opt/homelab-repo/nodes/nas/scripts/firewall.sh
+   ln -s /opt/dev/homelab_repo/nodes/nas/scripts/firewall.sh /usr/local/bin/firewall
+   chmod +x /opt/dev/homelab_repo/nodes/nas/scripts/firewall.sh
    ```
 
 3. Run the firewall script to apply the rules:

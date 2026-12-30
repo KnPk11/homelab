@@ -15,7 +15,7 @@ The reminder job itself runs completely unprivileged on `ops` without SSH keys, 
 ## 2. Installation
 
 ```bash
-sudo /opt/homelab-repo/nodes/ops/services/monthly-audit-reminder/deploy.sh
+sudo /opt/dev/homelab_repo/nodes/ops/services/monthly-audit-reminder/deploy.sh
 ```
 
 ---

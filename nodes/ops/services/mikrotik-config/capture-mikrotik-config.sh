@@ -9,7 +9,7 @@
 #
 # Usage:
 #   # cron on ops
-#   0 */3 * * * /opt/homelab-repo/nodes/ops/services/mikrotik-config/capture-mikrotik-config.sh >> /var/log/capture-mikrotik-config.log 2>&1
+#   0 */3 * * * /opt/dev/homelab_repo/nodes/ops/services/mikrotik-config/capture-mikrotik-config.sh >> /var/log/capture-mikrotik-config.log 2>&1
 # =============================================================================
 
 set -euo pipefail

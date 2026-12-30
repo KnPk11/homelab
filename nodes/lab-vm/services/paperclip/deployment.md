@@ -44,9 +44,9 @@ Paperclip is a self-hosted platform for orchestrating autonomous coding agents, 
 
 2. Decrypt runtime environment and signing keys using SOPS:
    ```bash
-   sops -d /opt/homelab-repo/nodes/lab-vm/services/paperclip/.env > /opt/paperclip/data/instances/default/.env
-   sops -d /opt/homelab-repo/nodes/lab-vm/services/paperclip/secrets/master.key.secret | jq -r .data > /opt/paperclip/data/instances/default/secrets/master.key
-   sops -d /opt/homelab-repo/nodes/lab-vm/services/paperclip/secrets/decision-signing.key.secret | jq -r .data > /opt/paperclip/data/instances/default/secrets/decision-signing.key
+   sops -d /opt/dev/homelab_repo/nodes/lab-vm/services/paperclip/.env > /opt/paperclip/data/instances/default/.env
+   sops -d /opt/dev/homelab_repo/nodes/lab-vm/services/paperclip/secrets/master.key.secret | jq -r .data > /opt/paperclip/data/instances/default/secrets/master.key
+   sops -d /opt/dev/homelab_repo/nodes/lab-vm/services/paperclip/secrets/decision-signing.key.secret | jq -r .data > /opt/paperclip/data/instances/default/secrets/decision-signing.key
    ```
 
 3. Secure file permissions:
@@ -57,7 +57,7 @@ Paperclip is a self-hosted platform for orchestrating autonomous coding agents, 
 
 4. Install the tracked systemd service unit:
    ```bash
-   sudo cp /opt/homelab-repo/nodes/lab-vm/services/paperclip/paperclip.service /etc/systemd/system/paperclip.service
+   sudo cp /opt/dev/homelab_repo/nodes/lab-vm/services/paperclip/paperclip.service /etc/systemd/system/paperclip.service
    ```
 
 5. Reload systemd and start the service:

@@ -12,7 +12,7 @@ Data engineering is dormant. Keep the original runtime state and encrypted crede
 
 1. **Proxmox VM Provisioning:** Review resource allocation in **[Proxmox VM Spec](../../docs/00_Infrastructure/proxmox/guests/docker-services.md)** (VM 100, 8 cores, 8 GB RAM).
 2. **Universal Bootstrap:** Follow the **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install base prerequisites and link GitOps.
-3. **GitOps Clone (`/opt/homelab-repo`):** Holds tracked compose files, templates, and deployment scripts only. It is strictly disposable and updated on-demand via `sync-nodes`.
+3. **GitOps Clone (`/opt/dev/homelab_repo`):** Holds tracked compose files, templates, and deployment scripts only. It is strictly disposable and updated on-demand via `sync-nodes`.
 4. **Runtime Secrets (`/srv/<service>/`):** Live as real files on the host only. Never commit decrypted secret files or create reverse-symlinks pointing back into the clone.
 5. **Host Scripts (`/opt/scripts/...`):** Host-level operational scripts (e.g. UFW) with dedicated runtime configuration.
 6. **Compose `${VAR}` Interpolation:** Set environment variables in Portainer stack definitions or keep a host-local `.env` **only under `/srv/<service>/`** when running compose with that project directory.
@@ -31,7 +31,7 @@ Data engineering is dormant. Keep the original runtime state and encrypted crede
 
 ### Recovery / Restore Checklist
 
-1. Pull the GitOps repository to `/opt/homelab-repo`.
+1. Pull the GitOps repository to `/opt/dev/homelab_repo`.
 2. Restore secret files under `/srv/<service>/` from the secrets vault (or recreate from `*.example` files).
 3. Run service deployment scripts where required (`dashy`, `privatebin`, `mediamtx`, `nextcloud`, `dozzle`, `glances`, `grafana`).
 4. Re-apply host firewall rules ([`scripts/ufw.sh`](scripts/ufw.sh)).
@@ -47,8 +47,8 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
 
 1. Symlink the tracked firewall script into `/usr/local/bin/firewall`:
    ```bash
-   sudo chmod +x /opt/homelab-repo/nodes/docker-services/scripts/ufw.sh
-   sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/ufw.sh /usr/local/bin/firewall
+   sudo chmod +x /opt/dev/homelab_repo/nodes/docker-services/scripts/ufw.sh
+   sudo ln -sfn /opt/dev/homelab_repo/nodes/docker-services/scripts/ufw.sh /usr/local/bin/firewall
    ```
 
 2. Apply the firewall configuration:
@@ -81,7 +81,7 @@ Allow the current Caddy backends (including HPB 8105) from the proxy, qBittorren
 For first installation only, run as root after GitOps sync. Check for an existing table before scheduling deletion. For updates use the previous installed policy as the rollback command instead.
 
 ```bash
-cd /opt/homelab-repo/nodes/docker-services/scripts
+cd /opt/dev/homelab_repo/nodes/docker-services/scripts
 nft -c -f docker-ingress.nft
 systemd-run --unit=rollback-ingress --on-active=5min /usr/sbin/nft delete table inet docker_services
 nft -f docker-ingress.nft
@@ -107,18 +107,18 @@ Docker reloads the table before each daemon start. After any full ruleset flush,
 - **Docker Service Lifecycle (`scripts/docker-ctl.sh`):**
   Stops or starts Docker socket, daemon, and containerd cleanly for host maintenance without triggering systemd auto-restarts:
   ```bash
-  sudo /opt/homelab-repo/nodes/docker-services/scripts/docker-ctl.sh stop
-  sudo /opt/homelab-repo/nodes/docker-services/scripts/docker-ctl.sh start
+  sudo /opt/dev/homelab_repo/nodes/docker-services/scripts/docker-ctl.sh stop
+  sudo /opt/dev/homelab_repo/nodes/docker-services/scripts/docker-ctl.sh start
   ```
 - **Network Wait Helper (`scripts/wait-for-network.sh`):**
   Blocks execution until `ens18` receives static IP `192.168.50.95`. Installed via the tracked systemd drop-in [`scripts/docker-service-override.conf`](scripts/docker-service-override.conf) at `/etc/systemd/system/docker.service.d/override.conf`.
 - **Weekly Docker Prune (`scripts/docker-prune.sh` + `docker-prune.timer`):**
   Prunes unused Docker images and build cache older than 7 days (`until=168h`) every Sunday at `03:30` (before the `04:20` PBS backup) and runs `fstrim` on `/`. Never touches Docker volumes or stopped containers.
   ```bash
-  sudo chmod +x /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.sh
-  sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.sh /usr/local/sbin/docker-prune.sh
-  sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.service /etc/systemd/system/docker-prune.service
-  sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.timer /etc/systemd/system/docker-prune.timer
+  sudo chmod +x /opt/dev/homelab_repo/nodes/docker-services/scripts/docker-prune.sh
+  sudo ln -sfn /opt/dev/homelab_repo/nodes/docker-services/scripts/docker-prune.sh /usr/local/sbin/docker-prune.sh
+  sudo ln -sfn /opt/dev/homelab_repo/nodes/docker-services/scripts/docker-prune.service /etc/systemd/system/docker-prune.service
+  sudo ln -sfn /opt/dev/homelab_repo/nodes/docker-services/scripts/docker-prune.timer /etc/systemd/system/docker-prune.timer
   sudo systemctl daemon-reload && sudo systemctl enable --now docker-prune.timer
   ```
 - **Web-Compromise Watchdog:**
@@ -193,7 +193,7 @@ The following services utilise a local `deploy-app.sh` script to render configur
 
 Execute any required deploy script from the repository:
 ```bash
-cd /opt/homelab-repo/nodes/docker-services/services/<service>
+cd /opt/dev/homelab_repo/nodes/docker-services/services/<service>
 sudo ./deploy-app.sh
 ```
 
@@ -216,18 +216,18 @@ curl -kI https://127.0.0.1:9443
 
 ## Five-minute disk alerts
 
-Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for `/`. The 64 GiB root filesystem holds `/srv`, `/data`, `/var/lib/docker` and `/var/lib/containerd` directly.
+Run `sudo /opt/dev/homelab_repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for `/`. The 64 GiB root filesystem holds `/srv`, `/data`, `/var/lib/docker` and `/var/lib/containerd` directly.
 
 ## Docker log limits
 
-Run `sudo /opt/homelab-repo/shared/scripts/configure-docker-logging.sh` to stage the local driver with three 20 MB files per container. It validates the merged configuration and leaves running containers alone. Restart Docker in a maintenance window and check `docker info --format '{{.LoggingDriver}}'`. Recreate containers using their existing deployment definitions to inherit the default. Preserve stricter explicit Compose limits and capture any required old logs first.
+Run `sudo /opt/dev/homelab_repo/shared/scripts/configure-docker-logging.sh` to stage the local driver with three 20 MB files per container. It validates the merged configuration and leaves running containers alone. Restart Docker in a maintenance window and check `docker info --format '{{.LoggingDriver}}'`. Recreate containers using their existing deployment definitions to inherit the default. Preserve stricter explicit Compose limits and capture any required old logs first.
 
 ## System journal
 
 The persistent journal is capped at 500 MB with a maximum retention of one month. After GitOps synchronisation, apply the [journald drop-in](scripts/99-homelab-size.conf) independently of Docker.
 
 ```bash
-sudo install -m 0644 /opt/homelab-repo/nodes/docker-services/scripts/99-homelab-size.conf /etc/systemd/journald.conf.d/99-homelab-size.conf
+sudo install -m 0644 /opt/dev/homelab_repo/nodes/docker-services/scripts/99-homelab-size.conf /etc/systemd/journald.conf.d/99-homelab-size.conf
 sudo systemctl restart systemd-journald
 systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|MaxRetentionSec)='
 ```

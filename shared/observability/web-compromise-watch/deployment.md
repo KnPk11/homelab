@@ -22,7 +22,7 @@ Logic lives only here. `rollout.sh` installs on the HTTP-facing hosts (not the w
 > * **`lab-vm` & `scratch-pc`**: Run developer workloads under user `k` (UID `1000`) and utilise the generic reverse-shell fallback profile (`nc`, `socat`). They have no in-repo secrets (reusing `/etc/ssh/telegram.env` from the SSH doorbell) and do not need stub directories in Git.
 
 ```bash
-sudo /opt/homelab-repo/shared/observability/web-compromise-watch/rollout.sh
-sudo /opt/homelab-repo/shared/observability/web-compromise-watch/rollout.sh --hosts lab-vm,scratch-pc
-sudo /opt/homelab-repo/shared/observability/web-compromise-watch/deploy.sh   # this host
+sudo /opt/dev/homelab_repo/shared/observability/web-compromise-watch/rollout.sh
+sudo /opt/dev/homelab_repo/shared/observability/web-compromise-watch/rollout.sh --hosts lab-vm,scratch-pc
+sudo /opt/dev/homelab_repo/shared/observability/web-compromise-watch/deploy.sh   # this host
 ```

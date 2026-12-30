@@ -11,6 +11,10 @@ This repository (`github.com:KnPk11/homelab.git`) is live across the homelab fle
 
 ## 📂 Deployment & Secrets Strategy
 
+### Guest repository layout
+
+Use real checkouts under `/opt/dev` on Linux VMs and LXCs. Use `/opt/dev/homelab_repo` for GitOps and keep sibling project names such as `de-portfolio`. Physical hosts use `/opt/homelab-repo`. Resolve remote paths with `shared/scripts/repo-path.sh`.
+
 ### 1. Secrets Management (SOPS + `age` & Runtime-Only Vault)
 - **Active System**: SOPS with `age` keys is configured in [`.sops.yaml`](./.sops.yaml) for key-bearing appliance nodes (`pve1`, `docker-services`, `docker-critical`, `docker-data`, `nas`, `lab-vm`, `reverse-proxy`, `ai-tools`, `dns`, `pulse`, `vpns`, `pbs`). Nodes without a local `age` key (`pve2`, `ops`, `k8s`, `scratch-pc`, `syslog`) fall back to the Master Admin recipient or keep credentials out of Git in `/srv/<service>/`.
 - **Security Architecture**:
@@ -24,7 +28,7 @@ This repository (`github.com:KnPk11/homelab.git`) is live across the homelab fle
   - **Standalone Secret Files (`.secret`, `.pwd`, `.json`)**: Single-value credentials (e.g. `gcp-creds.json`, `airflow_fernet_key.secret`, `glances.pwd`, `vaultwarden_admin_token.secret`) are SOPS-encrypted in Git where tracked.
   - **Third-Party Static Assets (VPN Profiles)**: Bulk raw WireGuard/OpenVPN `.conf` profiles reside outside Git (`/opt/dev/secrets_vault/vpn-configs/` and `/srv/vpns/`) and are backed up off-repo via `scrape-configs-and-secrets.sh`.
 - **File Permission Rules**:
-  - **In Git (`/opt/homelab-repo/`)**: Files keep standard Git permissions (`644` for files, `755` for scripts).
+  - **In Git (`/opt/dev/homelab_repo/`)**: Files keep standard Git permissions (`644` for files, `755` for scripts).
   - **In Live Runtime (`/srv/<service>/`)**: Decrypted/runtime secret files receive `600` permissions upon deployment (except `glances.pwd`, `mediamtx/.env`, and `nextcloud_hpb_secrets.env`, which use `644` for unprivileged container processes).
 - **Configuration File Secret Strategy**:
   1. **Primary Strategy (Default)**: Extract sensitive values into `.env` files (encrypted with SOPS) and use `${VAR}` substitution inside `.yml` / `.yaml` application configs. Keep config files clean and unencrypted in Git.

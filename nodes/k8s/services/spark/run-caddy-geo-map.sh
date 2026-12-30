@@ -24,7 +24,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 JOB_PY="${SCRIPT_DIR}/caddy_geo_map.py"
-[[ -f /opt/de-portfolio/spark/caddy_geo_map.py ]] && JOB_PY=/opt/de-portfolio/spark/caddy_geo_map.py
+[[ -f /opt/dev/de-portfolio/spark/caddy_geo_map.py ]] && JOB_PY=/opt/dev/de-portfolio/spark/caddy_geo_map.py
 [[ -f /opt/spark/caddy_geo_map.py && ! -f "$JOB_PY" ]] && JOB_PY=/opt/spark/caddy_geo_map.py
 
 REVERSE_PROXY_HOST="${REVERSE_PROXY_HOST:-reverse-proxy}"
@@ -50,7 +50,7 @@ DRIVER_HOST="${DRIVER_HOST:-192.168.50.96}"
 SPREAD_EXECUTORS="${SPREAD_EXECUTORS:-1}"
 POD_TEMPLATE="${POD_TEMPLATE:-}"
 
-SSH_CFG="${SSH_CFG:-/opt/homelab-repo/shared/ssh/config}"
+SSH_CFG="${SSH_CFG:-/opt/dev/homelab_repo/shared/ssh/config}"
 if [[ ! -f "$SSH_CFG" && -f /opt/dev/homelab_repo/shared/ssh/config ]]; then
   SSH_CFG=/opt/dev/homelab_repo/shared/ssh/config
 fi

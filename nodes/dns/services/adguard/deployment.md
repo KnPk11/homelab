@@ -20,7 +20,7 @@ Secrets live under **`/srv/adguard/`** so the GitOps clone stays disposable. The
 1. On `dns`, create the secrets file under the service directory:
    ```bash
    sudo mkdir -p /srv/adguard
-   sudo cp /opt/homelab-repo/nodes/dns/services/adguard/adguard.env.example /srv/adguard/adguard.env
+   sudo cp /opt/dev/homelab_repo/nodes/dns/services/adguard/adguard.env.example /srv/adguard/adguard.env
    sudo chmod 600 /srv/adguard/adguard.env
    sudo nano /srv/adguard/adguard.env
    ```
@@ -28,7 +28,7 @@ Secrets live under **`/srv/adguard/`** so the GitOps clone stays disposable. The
 
 2. Run the deployment script:
    ```bash
-   sudo /opt/homelab-repo/nodes/dns/services/adguard/deploy-adguard.sh
+   sudo /opt/dev/homelab_repo/nodes/dns/services/adguard/deploy-adguard.sh
    ```
 
 ## Updating Configuration

@@ -23,7 +23,7 @@ Install `age`, `zip`, `unzip` and `diffutils` on the host.
 
 2. Run installer:
    ```bash
-   cd /opt/homelab-repo/nodes/docker-services/services/github-backup
+   cd /opt/dev/homelab_repo/nodes/docker-services/services/github-backup
    sudo ./install.sh
    ```
 

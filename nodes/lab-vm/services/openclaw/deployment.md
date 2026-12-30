@@ -38,14 +38,14 @@ OpenClaw is an agentic AI orchestration environment executed as a persistent use
 1. Restore or configure `/home/k/.openclaw/openclaw.json` from the secrets vault or seed from the reference file:
    ```bash
    mkdir -p /home/k/.openclaw
-   cp /opt/homelab-repo/nodes/lab-vm/services/openclaw/openclaw.reference.json /home/k/.openclaw/openclaw.json
+   cp /opt/dev/homelab_repo/nodes/lab-vm/services/openclaw/openclaw.reference.json /home/k/.openclaw/openclaw.json
    chmod 600 /home/k/.openclaw/openclaw.json
    ```
 
 2. Symlink the tracked systemd user unit:
    ```bash
    mkdir -p /home/k/.config/systemd/user
-   ln -sfn /opt/homelab-repo/nodes/lab-vm/services/openclaw/openclaw-gateway.service /home/k/.config/systemd/user/openclaw-gateway.service
+   ln -sfn /opt/dev/homelab_repo/nodes/lab-vm/services/openclaw/openclaw-gateway.service /home/k/.config/systemd/user/openclaw-gateway.service
    ```
 
 3. Reload and enable the service:

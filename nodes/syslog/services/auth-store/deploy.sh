@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Plaintext auth archive on /mnt/logs/auth. Stops Loki/Promtail on this CT.
 set -euo pipefail
-REPO="${REPO:-/opt/homelab-repo}"
+REPO="${REPO:-/opt/dev/homelab_repo}"
 SRC="$REPO/nodes/syslog/services/auth-store"
 
 if [[ ! -d /mnt/logs ]]; then

@@ -18,9 +18,9 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
   To support the standard multi-folder [`home.code-workspace`](../../shared/vscode/home.code-workspace) with clean Git scanning:
   ```bash
   mkdir -p /opt/dev /data /srv /mnt
-  ln -sfn /opt/homelab-repo /opt/dev/homelab_repo
-  ln -sfn /opt/homelab-repo/shared/vscode/home.code-workspace /root/home.code-workspace
-  git config --global --add safe.directory /opt/homelab-repo
+  ln -sfn /opt/dev/homelab_repo /opt/dev/homelab_repo
+  ln -sfn /opt/dev/homelab_repo/shared/vscode/home.code-workspace /root/home.code-workspace
+  git config --global --add safe.directory /opt/dev/homelab_repo
   git config --global --add safe.directory /opt/dev/homelab_repo
   ```
   When connecting via VS Code Remote-SSH to `ops`, open `/root/home.code-workspace`.

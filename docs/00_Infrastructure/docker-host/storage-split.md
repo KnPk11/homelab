@@ -17,7 +17,7 @@ A step-by-step runbook for migrating Docker, containerd, and data directories fr
 ### Stop Docker
 
 ```bash
-/opt/homelab-repo/nodes/docker-services/scripts/docker-ctl.sh stop
+/opt/dev/homelab_repo/nodes/docker-services/scripts/docker-ctl.sh stop
 ```
 
 ### Clean Up (Optional but Recommended)
@@ -137,7 +137,7 @@ df -h
 ## Phase 6: Restart & Verify
 
 ```bash
-/opt/homelab-repo/nodes/docker-services/scripts/docker-ctl.sh start
+/opt/dev/homelab_repo/nodes/docker-services/scripts/docker-ctl.sh start
 ```
 
 Verify containers start correctly and volumes are accessible.
