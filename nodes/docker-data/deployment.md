@@ -17,6 +17,9 @@ Use the Docker Standalone environment `docker-data` and the homelab repository o
 | kafka | `nodes/docker-data/services/kafka/docker-compose.yml` | Single KRaft broker, local listener on loopback 9092 and project listener at kafka:29092. Use synthetic events only. |
 | dbt | `nodes/docker-data/services/dbt/docker-compose.yml` | Offline BigQuery project parse with a disposable working copy. No network or live profile. |
 | airflow | `nodes/docker-data/services/airflow/docker-compose.yml` | Isolated Celery stack with a fresh PostgreSQL 16 database, Redis and no Docker socket. No old DAGs or logs. |
+| spark | `nodes/docker-data/services/spark/docker-compose.yml` | Local PySpark, two cores and 2 GiB. No Kubernetes requirement, published ports or external network. |
+
+Spark runs the portfolio benchmark on 10,000 synthetic records each time the container starts. A healthy status means that run completed. Check the container logs for the timing. Open the container console in Portainer to run another job, for example `/opt/spark/bin/spark-submit --master 'local[2]' --conf spark.ui.enabled=false /jobs/spark_benchmark.py 100000 2`. The job directory maps to the read-only Spark checkout in /opt/de-portfolio. Treat /tmp as disposable. Stop the stack when finished. Distributed analytics and log mounts remain separate on [the K3s control plane](../k8s/deployment.md).
 
 Kafka retention is 24 hours or 512 MiB per partition, subject to segment rotation. Check actual disk usage. On dbt, mount the portfolio project and `/srv/dbt/packages` read-only. The latter contains dbt-utils 1.3.0 at `dbt_utils` (commit `e164c645238ca98f21b2ecc558912b94b3d75a9f`). Run `dbt --no-version-check parse` in the Portainer console. The old profile renderer is reserved for future online work.
 

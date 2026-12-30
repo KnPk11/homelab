@@ -4,6 +4,8 @@
 
 This node (`k8s`, `192.168.50.96`, Proxmox CT 110) is the dedicated **Kubernetes control plane** running a lightweight, hardened single-node `k3s` distribution. It orchestrates distributed analytics jobs (such as Apache Spark) across dedicated worker nodes (`lab-vm` and `scratch-pc`) and provides cluster management interfaces.
 
+The former inventory name `mini-k8s` referred to this same CT 110. K3s runs as a systemd service here. The legacy Docker Compose definition on VM 100 is separate and should stay retired. The [local PySpark stack](../docker-data/deployment.md) runs independently on VM 114.
+
 This node operates on a strict **Infrastructure as Intent** methodology. Do not edit tracked configuration directly on the server. Instead, push updates to Git, synchronise the node from `ai-tools` (`sync-nodes <node>`), and apply manifests using `kubectl`.
 
 **Plaintext secrets are not stored in Git.** Tracked [`services/spark/spark.env`](services/spark/spark.env) is SOPS-encrypted for the Master Admin `age` key (decrypt from `ai-tools` after `sops-key-unlock`); cluster/k3s runtime state and `systemd-creds` (`/etc/credstore.encrypted/smb-logs`) live on the host under `/srv/k8s/`, `/srv/spark/`, and `/etc/credstore.encrypted/`.

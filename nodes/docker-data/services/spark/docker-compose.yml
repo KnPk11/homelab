@@ -1,0 +1,43 @@
+name: spark
+
+services:
+  spark:
+    image: apache/spark:3.5.8-scala2.12-java17-python3-ubuntu@sha256:dbe5f3b3926b01fa0b818ae8463c2994bfd2945d8db96d2337e23dc62d6fa73d
+    container_name: spark
+    restart: "no"
+    network_mode: none
+    hostname: spark-local
+    extra_hosts:
+      - "spark-local=127.0.0.1"
+    cpus: 2
+    mem_limit: 2g
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SPARK_LOCAL_IP: 127.0.0.1
+      PYSPARK_PYTHON: python3
+      HOME: /tmp
+    working_dir: /tmp
+    volumes:
+      - type: bind
+        source: /opt/de-portfolio/spark
+        target: /jobs
+        read_only: true
+        bind:
+          create_host_path: false
+    # Run a small synthetic job on start, then allow interactive jobs in the console.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        rm -f /tmp/benchmark-passed
+        /opt/spark/bin/spark-submit --master 'local[2]' --conf spark.ui.enabled=false /jobs/spark_benchmark.py 10000 2
+        touch /tmp/benchmark-passed
+        exec sleep infinity
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/benchmark-passed"]
+      interval: 10s
+      timeout: 3s
+      start_period: 60s
+      retries: 3
