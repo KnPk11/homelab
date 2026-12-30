@@ -37,7 +37,7 @@ Kafka retention is 24 hours or 512 MiB per partition, subject to segment rotatio
 
 Set the Portainer stack variable `AIRFLOW_PUBLIC_URL` to the full HTTPS origin without a trailing slash. Only the API server joins the web bridge. Caddy alone reaches TCP 8094 through the VM firewall, UFW and Docker ingress filter. The existing WAN rate limit applies. Verify FAB login and denial of unauthenticated DAG requests. Use FAB authentication.
 
-Before the first Airflow deployment, run `sudo /opt/dev/homelab_repo/nodes/docker-data/services/airflow/prepare-pilot.py` once. It refuses to overwrite existing credentials. Preserve the resulting pilot directory under the Airflow runtime secrets with the live PG16 database. Use the pinned upstream Airflow 3.0.4 image. The init service should exit successfully. Check the scheduler, API, worker, triggerer and DAG processor separately.
+For a fresh Airflow database, create the credential parent with `sudo mkdir -p -m 0700 /srv/airflow/.secrets` and follow the [Airflow installation guide](../../docs/02_Services/airflow/setup.md#3-prepare-credentials). Run `prepare-pilot.py` once. It refuses to overwrite existing credentials. Preserve the resulting pilot directory under the Airflow runtime secrets with the live PG16 database. Use the pinned upstream Airflow 3.0.4 image. The init service should exit successfully. Check the scheduler, API, worker, triggerer and DAG processor separately.
 
 ## Credential recovery
 
