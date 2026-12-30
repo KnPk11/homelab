@@ -19,7 +19,7 @@ logger -t "$LOG_TAG" "Starting Gitea backup to $BACKUP_ROOT..."
 echo "[$(date -u +'%Y-%m-%d %H:%M:%SZ')] Starting Gitea backup to $BACKUP_ROOT..."
 
 # Fail closed if the NAS is unavailable.
-findmnt -rn -M "$BACKUP_ROOT" -t nfs4 -S 192.168.50.90:/files/Apps/gitea_backups >/dev/null
+findmnt -rn -M "$BACKUP_ROOT" -t nfs4 -S 192.168.50.90:/ >/dev/null
 
 # 2. Check Gitea container status
 if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
