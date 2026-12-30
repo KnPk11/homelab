@@ -3,6 +3,39 @@
 > [!NOTE]
 > #Proxmox #Infrastructure #Hardware #Storage #Networking
 
+## Debian VM swap policy
+
+Use **ZRAM as the only swap device by default** on Debian VMs, including Cloud-Init clones. Keep the system disk free of swap partitions and swap files so the root filesystem can grow into adjacent space. Proxmox hosts and LXCs have separate memory policies.
+
+### Default configuration
+
+Use Debian’s `zram-tools` with the following settings in `/etc/default/zramswap`. Enable `zramswap.service` at boot.
+
+| Setting | Value |
+| --- | --- |
+| `ALGO` | `lz4` |
+| `PERCENT` | `50` |
+| `PRIORITY` | `100` |
+
+The 50% limit sets the logical size of the compressed swap device. ZRAM consumes RAM as pages are stored, and the memory saved depends on how well those pages compress. Review workload limits and RAM allocation if pressure persists.
+
+### When to add disk swap
+
+Consider disk-backed swap if representative workloads still cause short bursts of memory pressure or out-of-memory kills after checking guest and container limits. Attach a **dedicated virtual disk** so its capacity can change independently of the system disk. Record the reason and size in the guest runbook.
+
+Register the swap disk by UUID in `/etc/fstab` with a lower priority than ZRAM, for example `sw,pri=10,nofail`. Verify both priorities with `swapon --show` after reboot. If the disk is excluded from backups, document how to recreate it after a restore.
+
+### Verification
+
+Run these checks after provisioning and after reboot. Expect an active `/dev/zram0` at priority 100 and only documented additional swap devices.
+
+```bash
+systemctl is-enabled zramswap
+systemctl is-active zramswap
+sudo zramctl
+sudo swapon --show
+```
+
 ## Drive Management
 
 ### Thin Provisioning Strategy
@@ -33,30 +66,21 @@ sudo systemctl enable --now fstrim.timer
 3. Select the target **Hard Disk** and choose **Resize** from **Disk Action**.
 4. Specify the **Size Increment**.
 
-#### Step 2: Address Swap Partition Conflict
+#### Step 2: Check the partition layout and grow the root partition
 
-The swap partition often blocks new space. Temporarily remove and recreate it:
+Use this procedure for a plain ext4 root partition with adjacent free space or a single trailing swap partition. Inspect `lsblk -f` and `findmnt /` first. Take a Proxmox snapshot before editing the partition table.
 
-```bash
-# Disable swap
-sudo swapoff -a
+If an old swap partition blocks growth, verify [ZRAM](#debian-vm-swap-policy) and sufficient available RAM first. Disable only the identified disk swap device with `swapoff`. Remove its entry from `/etc/fstab`. For guests without hibernation, set `RESUME=none` in `/etc/initramfs-tools/conf.d/resume`, clear any obsolete kernel resume argument and rebuild all boot images with `sudo update-initramfs -u -k all`.
 
-# Open partition editor (replace [DEVICE] with your device, e.g., sda)
-sudo cfdisk /dev/[DEVICE]
-```
-
-**In cfdisk:**
-- Delete the existing swap partition.
-- Resize the main partition (leave 2-4GB free at the end).
-- Create a new swap partition in the free space.
-- Choose **Type** → `82: Linux swap`.
-- Write changes and quit.
+Remove the identified inactive swap partition if present. Extend the root partition into the available space, preserving its start sector and boot flags.
 
 #### Step 3: Refresh Partition Table
 
 ```bash
 sudo partprobe /dev/[DEVICE]
 ```
+
+Confirm the kernel sees the new partition size with `lsblk`. If the old size persists, reboot and check again before continuing.
 
 #### Step 4: Expand Filesystem
 
@@ -67,42 +91,9 @@ Grow the filesystem to fill the new partition space:
 sudo resize2fs /dev/[PARTITION]
 ```
 
-#### Step 5: Reconfigure Swap
+#### Step 5: Verify
 
-1. Enable the swap partition:
-
-   ```bash
-   sudo mkswap /dev/[SWAP-PARTITION]
-   ```
-
-2. Get the new swap UUID:
-
-   ```bash
-   lsblk -no UUID /dev/[SWAP-PARTITION]
-   ```
-
-3. Update `/etc/fstab`:
-
-   ```bash
-   sudo nano /etc/fstab
-   ```
-
-   Replace the old swap UUID with the new one `[DISK-UUID]`.
-
-4. Update boot image:
-
-   ```bash
-   sudo update-initramfs -u -k all
-   ```
-
-#### Step 6: Verify
-
-```bash
-# Confirm new size
-df -h
-# Verify swap is active
-sudo swapon --show
-```
+Check the expanded filesystem with `df -h /`. After reboot, verify the root mount, [swap configuration](#verification) and guest services.
 
 ### NVMe Controller Hangs & APST (`nvme_core.default_ps_max_latency_us=0`)
 

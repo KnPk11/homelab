@@ -180,4 +180,4 @@ qm rescan
 
 ### 3. GParted: Final Resize
 
-Resize the main partition back, leaving a few GB for swap. Create and map the swap partition.
+Extend the main partition into the remaining free space. Follow the [Debian VM swap policy](../proxmox/hardware.md#debian-vm-swap-policy) for ZRAM and any dedicated swap disk.

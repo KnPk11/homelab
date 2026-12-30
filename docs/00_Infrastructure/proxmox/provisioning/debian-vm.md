@@ -58,7 +58,7 @@ Launch the **Console** and select **Graphical Install**.
     - **User Account**: Create a standard user `[USER]` and set a password.
 4. **Partitioning**:
     - Select **Guided - use entire disk**.
-    - Select **All files in one partition**.
+    - Review the proposed layout before writing it. Keep required boot partitions and allocate the remaining space to root. Use manual partitioning if the guided layout adds swap.
     - **Confirm**: You must select **YES** to write changes to disk.
 5. **Software Selection**:
     - **Uncheck**: `Debian desktop environment` and `GNOME`.
@@ -66,6 +66,8 @@ Launch the **Console** and select **Graphical Install**.
 6. **GRUB**: Install the GRUB boot loader to your primary drive (`/dev/sda`).
 
 ## Phase 4: Post-Install Configuration
+
+For both manual installs and Cloud-Init clones, install `zram-tools` and apply the [Debian VM swap policy](../hardware.md#debian-vm-swap-policy). Verify ZRAM after the first reboot.
 
 ### 1. Install QEMU Guest Agent
 Log in as root or use `su -` and run:
