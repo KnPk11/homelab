@@ -8,7 +8,13 @@ Use the [emergency console access procedure](../../docs/00_Infrastructure/proxmo
 
 Start stacks on demand. VM 100 source files have been retired. The cold copy includes /srv/airflow, /srv/dbt and /opt/dev/de-portfolio including local files. Preserve symlinks. Both runtime dbt profile links point directly to nodes/docker-data/services/dbt/profiles.yml. Keep symbolic links outside Git because Portainer rejects repositories containing them. The definitions at revision 50fafc2 are the rollback reference. No Kafka state was found.
 
-Preserve Docker volume `airflow_airflow-db-volume` (PostgreSQL 13) and the matching Fernet key together. Never prune volumes. For recovery, snapshot first, work on a volume copy and migrate via logical dump before upgrading the database. Check credentials against runtime, pin compatible images and review mounts, Docker socket access, GID and listeners. Keep backup and media DAGs paused. No application ingress is authorised. For rollback stop destination writers and reconcile changes before using the originals.
+Preserve Docker volume `airflow_airflow-db-volume` (PostgreSQL 13) and the matching Fernet key together. Never prune volumes. For recovery, snapshot first, work on a volume copy and migrate via logical dump before upgrading the database. Check credentials against runtime, pin compatible images and review mounts, Docker socket access, GID and listeners. Keep backup and media DAGs paused. Keep the archived database offline.
+
+### Airflow metadata recovery
+
+On 30 December 2026 the PG13 logical dump from a disposable volume copy replaced the empty pilot database. The live database is `airflow` in `airflow_pilot-pg16`. Both schemas matched Airflow 3.0.4. All 59 non-session tables matched before cutover. Old sessions were excluded. The five recovered DAGs are paused and stale because the Python source is deliberately unmounted. Review code and dependencies before enabling any DAG. Historical task logs remain separate.
+
+For rollback, stop the Airflow application containers and check for remaining database clients. From the maintenance database, rename the live database to a unique recovery name and rename `airflow_pilot_rollback` to `airflow` in one transaction. Restart the applications and verify login and health. Both databases share the PG16 volume. VM 114 snapshot `pre-airflow-history` is a separate short-term rollback point.
 
 ## Portainer deployment
 
@@ -22,16 +28,16 @@ Use the Docker Standalone environment `docker-data` and the homelab repository o
 | --- | --- | --- |
 | kafka | `nodes/docker-data/services/kafka/docker-compose.yml` | Single KRaft broker, local listener on loopback 9092 and project listener at kafka:29092. Use synthetic events only. |
 | dbt | `nodes/docker-data/services/dbt/docker-compose.yml` | Offline BigQuery project parse with a disposable working copy. No network or live profile. |
-| airflow | `nodes/docker-data/services/airflow/docker-compose.yml` | Isolated Celery stack with a fresh PostgreSQL 16 database, Redis and no Docker socket. No old DAGs or logs. |
+| airflow | `nodes/docker-data/services/airflow/docker-compose.yml` | Celery stack with restored PostgreSQL 16 metadata, Redis and no Docker socket. |
 | spark | `nodes/docker-data/services/spark/docker-compose.yml` | Local PySpark, two cores and 2 GiB. No Kubernetes requirement, published ports or external network. |
 
 Spark runs the portfolio benchmark on 10,000 synthetic records each time the container starts. A healthy status means that run completed. Check the container logs for the timing. Open the container console in Portainer to run another job, for example `/opt/spark/bin/spark-submit --master 'local[2]' --conf spark.ui.enabled=false /jobs/spark_benchmark.py 100000 2`. The job directory maps to the read-only Spark checkout in /opt/dev/de-portfolio. Treat /tmp as disposable. Stop the stack when finished. Distributed analytics and log mounts remain separate on [the K3s control plane](../k8s/deployment.md).
 
 Kafka retention is 24 hours or 512 MiB per partition, subject to segment rotation. Check actual disk usage. On dbt, mount the portfolio project and `/srv/dbt/packages` read-only. The latter contains dbt-utils 1.3.0 at `dbt_utils` (commit `e164c645238ca98f21b2ecc558912b94b3d75a9f`). Run `dbt --no-version-check parse` in the Portainer console. The old profile renderer is reserved for future online work.
 
-Set the Portainer stack variable `AIRFLOW_PUBLIC_URL` to the full HTTPS origin without a trailing slash. Only the API server joins the web bridge. Caddy alone reaches TCP 8094 through the VM firewall, UFW and Docker ingress filter. The existing WAN rate limit applies. Verify FAB login and denial of unauthenticated DAG requests. The pilot administrator belongs to PG16. Keep its password in the password manager.
+Set the Portainer stack variable `AIRFLOW_PUBLIC_URL` to the full HTTPS origin without a trailing slash. Only the API server joins the web bridge. Caddy alone reaches TCP 8094 through the VM firewall, UFW and Docker ingress filter. The existing WAN rate limit applies. Verify FAB login and denial of unauthenticated DAG requests. Use the historical FAB account. The temporary administrator exists only in the rollback database.
 
-Before the first Airflow deployment, run `sudo /opt/dev/homelab_repo/nodes/docker-data/services/airflow/prepare-pilot.py` once. It refuses to overwrite existing credentials. Preserve the resulting pilot directory under the Airflow runtime secrets with the pilot database. The upstream Airflow 3.0.4 image runs the test. The historical custom Dockerfile and recovery material are reserved for a later reactivation review. The init service should exit successfully. Check the scheduler, API, worker, triggerer and DAG processor separately. Do not substitute the PG13 volume or the archived keys.
+Before the first Airflow deployment, run `sudo /opt/dev/homelab_repo/nodes/docker-data/services/airflow/prepare-pilot.py` once. It refuses to overwrite existing credentials. Preserve the resulting pilot directory under the Airflow runtime secrets with the live PG16 database. Use the pinned upstream Airflow 3.0.4 image. The historical custom Dockerfile and recovery material are reserved for a later reactivation review. The init service should exit successfully. Check the scheduler, API, worker, triggerer and DAG processor separately. Do not substitute the PG13 volume or the archived keys.
 
 ## Credential recovery
 
