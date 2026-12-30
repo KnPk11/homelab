@@ -131,7 +131,6 @@ Docker reloads the table before each daemon start. After any full ruleset flush,
 | Backup Target | Type | Runbook / Script | Destination |
 | :--- | :--- | :--- | :--- |
 | **Kopia Backups (Archived)** | Client filesystem snapshot (retired) | [archive/scripts/kopia](../../archive/scripts/kopia/deployment.md) | OMV NFS (`/mnt/nas/Apps/Kopia/homelab-backup`) |
-| **GitHub Mirroring** | Gickup sync + rotating timestamped .zip (keep last 7) | [services/github-backup/deployment.md](services/github-backup/deployment.md) | OMV NFS (`/mnt/nas/Apps/github_backups`) |
 
 ---
 
@@ -144,7 +143,6 @@ All services hosted on `docker-services` are catalogued below:
 | **Dashy** | `9102:8080`, `caddy_public`, `caddy_private` | `services/dashy/docker-compose.yml` | `/srv/dashy/dashy.env` → `config.yml` | [Section 6.1](#61-services-with-deploy-scripts) |
 | **Dozzle** | `9105:8080`, `caddy_public` | `services/dozzle/docker-compose.yml` | `/srv/dozzle/dozzle.env` → `users.yml` | [services/dozzle/deployment.md](services/dozzle/deployment.md) |
 | **FileBrowser Quantum** | `9101:8080` | `services/filebrowser-quantum/docker-compose.yml` | `/srv/filebrowser-quantum/filebrowser_password.secret` | [docs/02_Services/filebrowser-quantum](../../docs/02_Services/filebrowser-quantum/setup.md) |
-| **GitHub Backup** | Host systemd timer (`03:00 UTC`) | `services/github-backup/github-backup.service` | `/srv/github-backup/.env` | [services/github-backup/deployment.md](services/github-backup/deployment.md) |
 | **Glances** | `61208:61208`, `caddy_private` | `services/glances/docker-compose.yml` | `/srv/glances/glances.pwd`, `glances_influx_token.secret` | [docs/02_Services/glances](../../docs/02_Services/glances/setup.md) |
 | **Grafana** | `3005:3000`, `3100:3100` (Loki), `caddy_private` | `services/grafana/docker-compose.yml` | `/srv/grafana/.env`, `grafana_password.secret` | [docs/02_Services/grafana](../../docs/02_Services/grafana/setup.md) |
 | **Immich** | Internal, `caddy_public` | `services/immich/docker-compose.yml` | `/srv/immich/immich_database_password.secret` | [docs/02_Services/immich](../../docs/02_Services/immich/setup.md) |

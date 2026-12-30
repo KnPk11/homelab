@@ -1,0 +1,6 @@
+[Unit]
+Description=Notify Homelab Watch of a failed GitHub backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-watch-send "GitHub backup failed on %H. Check journalctl -u github-backup.service."

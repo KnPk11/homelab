@@ -65,6 +65,10 @@ The [agent](services/portainer-agent/docker-compose.yml) gives the existing Port
 
 After applying those policies, run `sudo docker compose -f /opt/dev/homelab_repo/nodes/docker-critical/services/portainer-agent/docker-compose.yml up -d`. In Portainer select **Environments → Add environment → Docker Standalone → Agent**. Use `docker-critical` and `192.168.50.83:9001` without a protocol. Connect and check the environment is up. If the agent times out before first registration, restart the agent and retry. Preserve access from the management server when retiring the source application ports.
 
+## GitHub archives
+
+[GitHub Backup](services/github-backup/deployment.md) runs Gickup daily at 03:00 UTC with up to ten minutes of jitter. It publishes encrypted archives to the dedicated GitHub export. Check both backup timers after NAS changes.
+
 ## Gitea
 
 Use the [Gitea runbook](services/gitea/deployment.md) for the pinned image, SOPS and encrypted archive timer. Caddy reaches TCP 3000. The shared Git alias uses the built-in SSH listener on TCP 2222. Verify both paths and retain the original SSH host keys. VM 100 has no runtime copy. Leave its backup timer disabled. Reconcile newer writes before reverting.

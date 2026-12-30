@@ -1,2 +1,0 @@
-# The NFSv4 root for VM 113 exposes only the Gitea archive directory.
-/export/files/Apps/gitea_backups 192.168.50.83/32(fsid=0,rw,all_squash,anonuid=1001,anongid=1000,subtree_check,secure)

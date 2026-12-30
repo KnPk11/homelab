@@ -7,12 +7,12 @@
 set -euo pipefail
 umask 077
 
-BACKUP_ROOT="/mnt/nas/Apps/github_backups"
+BACKUP_ROOT="/mnt/github"
 MIRROR_DIR="/srv/github-backup/mirror"
 CONF_FILE="/srv/github-backup/conf.yml"
 ENV_FILE="/srv/github-backup/.env"
 LOG_TAG="github-backup"
-IMAGE_NAME="buddyspencer/gickup:ubuntu-0.10.47"
+IMAGE_NAME="buddyspencer/gickup:ubuntu-0.10.47@sha256:03426055edc52f21cca38ff1f40d357924d9e2fee10f5567b66b562b18c39e2a"
 KEEP_ARCHIVES="${KEEP_ARCHIVES:-7}"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 # Master Admin public recipient from the fallback rule in .sops.yaml
@@ -38,16 +38,9 @@ fi
 logger -t "$LOG_TAG" "Starting GitHub backup to $BACKUP_ROOT (keep last $KEEP_ARCHIVES)..."
 echo "[$(date -u +'%Y-%m-%d %H:%M:%SZ')] Starting GitHub backup to $BACKUP_ROOT (keep last $KEEP_ARCHIVES)..."
 
-# 1. Ensure NFS backup destination is mounted
-if ! mountpoint -q /mnt/nas; then
-    mount /mnt/nas || {
-        logger -s -t "$LOG_TAG" "ERROR: /mnt/nas is not mounted and failed to mount."
-        echo "ERROR: /mnt/nas is not mounted and failed to mount." >&2
-        exit 1
-    }
-fi
-
-mkdir -p "$BACKUP_ROOT" "$MIRROR_DIR"
+# Require the dedicated export even when invoked outside systemd.
+findmnt -rn -M "$BACKUP_ROOT" -t nfs4 -S 192.168.50.90:/github >/dev/null
+mkdir -p "$MIRROR_DIR"
 
 # 2. Check configuration, secret environment, and archive tooling
 if [[ ! -f "$CONF_FILE" ]]; then

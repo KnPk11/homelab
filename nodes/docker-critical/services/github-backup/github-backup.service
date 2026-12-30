@@ -1,7 +1,9 @@
 [Unit]
 Description=Automated GitHub Account and Repositories Backup to OMV
-After=docker.service mnt-nas.mount
+After=docker.service
+RequiresMountsFor=/mnt/github
 Wants=docker.service
+OnFailure=github-backup-alert.service
 
 [Service]
 Type=oneshot

@@ -49,6 +49,11 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 *   [NAS Proxmox VM Spec & Storage Pass-through](../../docs/00_Infrastructure/proxmox/guests/nas.md)
 *   [OpenMediaVault Post-Install Configuration](../../docs/00_Infrastructure/openmediavault/setup.md)
 
-## Gitea archives
+## Source control archives
 
-Install [gitea.exports](services/gitea-backups/gitea.exports) as `/etc/exports.d/gitea.exports` (0644) and run `exportfs -ra`. Check `exportfs -v` for the VM 113 client. Only the existing Gitea archive directory is writable by that guest. OMV manages the parent share for VM 100.
+VM 113 has a read-only NFSv4 root with two writable archive directories. OMV retains the original parent share for VM 100. The [critical backup files](services/critical-backups/) bind existing storage without copying archives. Do not export the parent Apps directory.
+
+1. Stop the client backup mounts between jobs. Install both `srv-archives-*.mount` units in `/etc/systemd/system/` and create `/srv/archives` as root with mode 0755.
+2. Run `systemctl daemon-reload` and `systemctl start srv-archives-gitea.mount srv-archives-github.mount`. Verify both bind sources.
+3. Replace the former `/etc/exports.d/gitea.exports` with `/etc/exports.d/critical.exports` (0644). Run `systemctl daemon-reload` so the NFS generator adds mount dependencies. Run `exportfs -ra`. Check `exportfs -v` and the dependencies of `nfs-server.service`.
+4. On VM 113 install both client mount units and matching runners. Verify each directory independently. To revert, stop both client mounts, restore the previous single export, reload exports and restore the matching Gitea unit and runner together.

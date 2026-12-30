@@ -1,0 +1,4 @@
+# Read-only NFSv4 namespace for VM 113. Export children only when bound.
+/srv/archives 192.168.50.83/32(fsid=0,ro,all_squash,anonuid=1001,anongid=1000,subtree_check,secure)
+/srv/archives/gitea 192.168.50.83/32(fsid=11301,rw,mountpoint,all_squash,anonuid=1001,anongid=1000,subtree_check,secure)
+/srv/archives/github 192.168.50.83/32(fsid=11302,rw,mountpoint,all_squash,anonuid=1001,anongid=1000,subtree_check,secure)

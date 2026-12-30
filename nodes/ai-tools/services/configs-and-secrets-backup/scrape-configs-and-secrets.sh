@@ -140,6 +140,7 @@ critical_paths=(
     anytype-sync-logic/etc/
     anytype-sync-logic/.env
     gitea/.env
+    github-backup/.env
     vaultwarden/.env
     vaultwarden/vaultwarden_admin_token.secret
     homelab-watch/telegram.env

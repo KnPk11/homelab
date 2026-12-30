@@ -1,0 +1,12 @@
+[Unit]
+Description=Expose github archives in the VM 113 NFS namespace
+RequiresMountsFor=/export/files/Apps/github_backups
+After=export-files.mount
+Requires=export-files.mount
+Before=nfs-server.service
+
+[Mount]
+What=/export/files/Apps/github_backups
+Where=/srv/archives/github
+Type=none
+Options=bind

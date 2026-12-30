@@ -30,7 +30,7 @@ Check `/api/healthz` through Caddy and compare the same repository head over HTT
 ## Automated Backups
 
 The [backup runner](backup/README.md) encrypts each `gitea dump` with age before publication to OMV NFS storage (`/mnt/gitea`).
-Install `nfs-common`, `age` and `unzip`. The [NAS export](../../../nas/deployment.md#gitea-archives) mounts at `/mnt/gitea` on demand.
+Install `nfs-common`, `age` and `unzip`. The [NAS export](../../../nas/deployment.md#source-control-archives) mounts at `/mnt/gitea` on demand.
 
 To install or refresh the backup timer:
 ```bash
