@@ -17,6 +17,12 @@ Data engineering is dormant. The migrated runtime trees and duplicate PG13 volum
 5. **Host Scripts (`/opt/scripts/...`):** Host-level operational scripts (e.g. UFW) with dedicated runtime configuration.
 6. **Compose `${VAR}` Interpolation:** Set environment variables in Portainer stack definitions or keep a host-local `.env` **only under `/srv/<service>/`** when running compose with that project directory.
 
+### SSH access
+
+VM 100 accepts SSH public keys only. Use `k@docker-services` for VS Code. The shared SSH alias uses root for automation. Keep the local root password for console recovery. The existing `k` account owns files under `/srv`, uses UID 1000 shared by container processes and has a VS Code profile in `/home/k`. Preserve its UID, home and group memberships during SSH changes.
+
+From an existing root session, verify a second key login first. Install [10-key-only.conf](services/ssh/10-key-only.conf) as root with mode 0644 under `/etc/ssh/sshd_config.d/`. Run `sshd -t`, check `sshd -T` and reload `ssh.service`. Keep the session open until independent key logins work. For rollback remove only the new drop-in, validate and reload from the existing session or Proxmox console.
+
 ### Secret Naming Conventions
 
 | Kind | Pattern | Examples |
