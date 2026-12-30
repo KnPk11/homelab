@@ -36,6 +36,12 @@ x-airflow-common: &airflow-common
       read_only: true
       bind:
         create_host_path: false
+    - type: bind
+      source: /opt/dev/de-portfolio/airflow
+      target: /opt/airflow/dags
+      read_only: true
+      bind:
+        create_host_path: false
     - pilot-logs:/opt/airflow/logs
   entrypoint:
     - /usr/bin/dumb-init

@@ -12,7 +12,7 @@ Preserve Docker volume `airflow_airflow-db-volume` (PostgreSQL 13) and the match
 
 ### Airflow metadata recovery
 
-On 30 December 2026 the PG13 logical dump from a disposable volume copy replaced the empty pilot database. The live database is `airflow` in `airflow_pilot-pg16`. Both schemas matched Airflow 3.0.4. All 59 non-session tables matched before cutover. Old sessions were excluded. The five recovered DAGs are paused and stale because the Python source is deliberately unmounted. Review code and dependencies before enabling any DAG. Historical task logs remain separate.
+On 30 December 2026 the PG13 logical dump from a disposable volume copy replaced the empty pilot database. The live database is `airflow` in `airflow_pilot-pg16`. Both schemas matched Airflow 3.0.4. All 59 non-session tables matched before cutover. Old sessions were excluded. The five recovered DAGs were paused before restoring the read-only bind from `/opt/dev/de-portfolio/airflow` to `/opt/airflow/dags`. Compose requires the source directory to exist. Review changes before syncing the portfolio because Airflow executes Python during parsing even for paused DAGs. Verify zero import errors and five paused DAGs after deployment. Review runtime dependencies separately before enabling tasks. Historical task logs remain separate.
 
 For rollback, stop the Airflow application containers and check for remaining database clients. From the maintenance database, rename the live database to a unique recovery name and rename `airflow_pilot_rollback` to `airflow` in one transaction. Restart the applications and verify login and health. Both databases share the PG16 volume. VM 114 snapshot `pre-airflow-history` is a separate short-term rollback point.
 
@@ -22,7 +22,7 @@ Long-running services use `restart: unless-stopped`. Stop a stack in Portainer t
 
 When migrating paths, check the saved Git revision for dbt and Spark before starting either stack. In Portainer, use **Pull and redeploy** from `main` if the saved Compose file still references the previous portfolio location. This starts the selected workload. Verify the project or job bind source under `/opt/dev/de-portfolio` before use.
 
-Use the Docker Standalone environment `docker-data` and the homelab repository on `refs/heads/main`. Create each stack from Git with the matching name and path below. Keep automatic updates off. After testing, stop each stack in Portainer so that its definition remains available. Do not remove volumes. No production DAGs or cloud credentials are attached.
+Use the Docker Standalone environment `docker-data` and the homelab repository on `refs/heads/main`. Create each stack from Git with the matching name and path below. Keep automatic updates off. After testing, stop each stack in Portainer so that its definition remains available. Do not remove volumes. The Airflow DAG source is attached. Cloud credentials and the Docker socket remain disconnected.
 
 | Stack | Repository path | Test scope |
 | --- | --- | --- |
