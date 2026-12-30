@@ -2,7 +2,7 @@
 
 > **Hostname:** `pve2` | **IP:** `192.168.50.110` | **Proxmox:** Host (Hypervisor, Standalone / Unclustered) | **Type:** Bare-Metal (Lenovo ThinkCentre M70q Gen 2)
 
-This node is the **secondary standalone Proxmox VE hypervisor**. Shared hypervisor scripts live under [`shared/proxmox/`](../../shared/proxmox/) and are synced to `/opt/homelab-repo` via GitOps.
+This node is the **secondary standalone Proxmox VE hypervisor**. Shared hypervisor scripts live under [`shared/proxmox/`](../../shared/proxmox/) and are synced to `/opt/dev/homelab_repo` via GitOps.
 
 This node operates on a strict **Infrastructure as Intent** methodology. Do not treat one-off shell edits on the host as source of truth — update the repo, push to `main`, and sync via `sync-nodes.sh pve2`.
 
@@ -22,7 +22,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 
 ## 2. System Bootstrap & Base Configuration
 
-*   Follow the **[Proxmox Installation Guide](../../docs/00_Infrastructure/proxmox/installation.md)** and **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install Proxmox VE, configure no-subscription repos, and clone `/opt/homelab-repo`.
+*   Follow the **[Proxmox Installation Guide](../../docs/00_Infrastructure/proxmox/installation.md)** and **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install Proxmox VE, configure no-subscription repos, and clone `/opt/dev/homelab_repo`.
 *   **Headless GRUB & NVMe Stability (`/etc/default/grub`):**
     *   `GRUB_TIMEOUT=0`, `GRUB_RECORDFAIL_TIMEOUT=0`, `GRUB_TERMINAL=console` (unattended headless boots).
     *   `GRUB_CMDLINE_LINUX_DEFAULT="quiet nvme_core.default_ps_max_latency_us=0"` (disables NVMe APST deep sleep to prevent controller drops).
@@ -86,10 +86,10 @@ Allow DHCP, trusted SSH and ping, the Anytype group, TCP 9103 from the reverse p
 
 ```bash
 # Apply host & guest firewall rules (auto-detects hostname pve2)
-sudo /opt/homelab-repo/shared/proxmox/firewall.sh
+sudo /opt/dev/homelab_repo/shared/proxmox/firewall.sh
 
 # Ensure symlinks for cron & CLI scripts
-ln -sfn /opt/homelab-repo/shared/proxmox/proxmox-snapshot.sh /usr/local/bin/proxmox-snapshot.sh
-ln -sfn /opt/homelab-repo/shared/proxmox/fix-network.sh /usr/local/bin/fix-network.sh
-ln -sfn /opt/homelab-repo/shared/proxmox/pve-cpu-mode.sh /usr/local/sbin/pve-cpu-mode
+ln -sfn /opt/dev/homelab_repo/shared/proxmox/proxmox-snapshot.sh /usr/local/bin/proxmox-snapshot.sh
+ln -sfn /opt/dev/homelab_repo/shared/proxmox/fix-network.sh /usr/local/bin/fix-network.sh
+ln -sfn /opt/dev/homelab_repo/shared/proxmox/pve-cpu-mode.sh /usr/local/sbin/pve-cpu-mode
 ```

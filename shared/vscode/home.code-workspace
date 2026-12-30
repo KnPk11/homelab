@@ -15,7 +15,8 @@
 			"/opt/dev/homelab_repo",
 			"/opt/dev/de-portfolio",
 			"/opt/dev/web-apps",
-			"/opt/homelab-repo"
+			"/opt/dev/personal-toolkit",
+			"/opt/dev/scratch-apps-backup"
 		],
 		"files.exclude": {
 			"**/.git": true,

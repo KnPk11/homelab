@@ -157,8 +157,8 @@ The auto-heal script is tracked in Git under [`shared/proxmox/fix-network.sh`](.
 
 1. **Deploy Symlink & Permissions**:
    ```bash
-   chmod +x /opt/homelab-repo/shared/proxmox/fix-network.sh
-   ln -sfn /opt/homelab-repo/shared/proxmox/fix-network.sh /usr/local/bin/fix-network.sh
+   chmod +x /opt/dev/homelab_repo/shared/proxmox/fix-network.sh
+   ln -sfn /opt/dev/homelab_repo/shared/proxmox/fix-network.sh /usr/local/bin/fix-network.sh
    ```
 
 2. **Schedule via Crontab**:
@@ -176,7 +176,7 @@ The auto-heal script is tracked in Git under [`shared/proxmox/fix-network.sh`](.
 Ensure the script confirms reachability without touching the NIC:
 
 ```bash
-/opt/homelab-repo/shared/proxmox/fix-network.sh --dry-run --verbose
+/opt/dev/homelab_repo/shared/proxmox/fix-network.sh --dry-run --verbose
 ```
 
 - **Success**: Exits `0` after confirming active ICMP or `REACHABLE` L2 ARP on at least one off-host peer.
@@ -186,7 +186,7 @@ Ensure the script confirms reachability without touching the NIC:
 Verify that an unreachable target triggers the two-strike confirmation and logs the planned bounce without actually dropping the link:
 
 ```bash
-/opt/homelab-repo/shared/proxmox/fix-network.sh --dry-run --verbose --targets "192.168.50.253"
+/opt/dev/homelab_repo/shared/proxmox/fix-network.sh --dry-run --verbose --targets "192.168.50.253"
 ```
 
 - **Success**: Runs two rounds 10 seconds apart and prints `[DRY-RUN] ... Would run: ip link set nic0 down && sleep 3 && ip link set nic0 up`.

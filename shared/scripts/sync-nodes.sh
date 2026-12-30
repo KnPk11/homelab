@@ -26,7 +26,6 @@ SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SSH_CFG="${SSH_CFG:-$REPO_DIR/shared/ssh/config}"
 
-source "$SCRIPT_DIR/repo-path.sh"
 
 # Shared agent env from ai-key-unlock
 if [[ -f "${HOME}/.ssh/ai-key-agent.sh" ]]; then
@@ -101,7 +100,7 @@ fi
 check_status() {
     local node="$1"
     local commit_info repo
-    repo=$(repo_path_for_node "$node")
+    repo=/opt/dev/homelab_repo
     if ! commit_info=$(ssh "${SSH_OPTS[@]}" "$node" \
         "if [ -d '$repo/.git' ]; then git -C '$repo' log -1 --format='%h (%cr) - %s'; else echo NO_REPO; fi" 2>/dev/null); then
         printf "%-18s [OFFLINE / UNREACHABLE]\n" "$node:"
@@ -125,7 +124,7 @@ sync_node() {
         prefix="sudo -n "
     fi
     local repo
-    repo=$(repo_path_for_node "$node")
+    repo=/opt/dev/homelab_repo
     local remote_cmd="if [ ! -d $repo/.git ]; then echo '[SKIP] $repo is not a Git repository on $node'; exit 0; fi; ${prefix}$repo/shared/scripts/auto-pull-repo.sh $FORCE_FLAG"
     local output
     if ! output=$(ssh "${SSH_OPTS[@]}" "$node" "$remote_cmd" 2>&1); then

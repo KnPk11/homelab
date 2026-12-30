@@ -10,7 +10,6 @@ set -euo pipefail
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 REPO="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 SSH_CFG="${SSH_CFG:-$REPO/shared/ssh/config}"
-source "$REPO/shared/scripts/repo-path.sh"
 
 # Every inventory Linux SSH host (skip Windows). Keep in sync with inventory.yml.
 DEFAULT_HOSTS=(
@@ -43,7 +42,7 @@ echo "Rollout SSH doorbell → ${HOSTS[*]}"
 fail=0
 this="$(hostname -s 2>/dev/null || true)"
 for h in "${HOSTS[@]}"; do
-  REMOTE_DEPLOY="$(repo_path_for_node "$h")/shared/observability/ssh-doorbell/deploy.sh"
+  REMOTE_DEPLOY="/opt/dev/homelab_repo/shared/observability/ssh-doorbell/deploy.sh"
   echo "----- $h -----"
   if [[ "$h" == "ai-tools" || "$h" == "$this" ]]; then
     if ! "$SCRIPT_DIR/deploy.sh"; then

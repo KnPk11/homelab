@@ -23,7 +23,7 @@ Sanitised views of the Dashy control surfaces — public entrypoint vs private s
 ---
 
 ## 🏗️ The Architecture
-My lab is built on a **Defence-in-Depth** philosophy, utilising a dual-router physical isolation strategy and two standalone (unclustered) Proxmox VE hypervisors (`pve1` at `192.168.50.100` and `pve2` at `192.168.50.110`). Workload placement across the two hosts is kept flexible and subject to change. Both nodes are identically wired into GitOps (`/opt/homelab-repo`, `sync-nodes.sh`), parameterised `pve-firewall`, Proxmox Backup Server (`pbs-linux`/`pbs-windows`), Pulse, and observability (`ssh-doorbell`, `auth-ship`, `weekly-sweep`).
+My lab is built on a **Defence-in-Depth** philosophy, utilising a dual-router physical isolation strategy and two standalone (unclustered) Proxmox VE hypervisors (`pve1` at `192.168.50.100` and `pve2` at `192.168.50.110`). Workload placement across the two hosts is kept flexible and subject to change. Both nodes are identically wired into GitOps (`/opt/dev/homelab_repo`, `sync-nodes.sh`), parameterised `pve-firewall`, Proxmox Backup Server (`pbs-linux`/`pbs-windows`), Pulse, and observability (`ssh-doorbell`, `auth-ship`, `weekly-sweep`).
 
 ```mermaid
 flowchart TD

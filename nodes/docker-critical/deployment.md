@@ -31,10 +31,10 @@ Keep the source routes until each service has passed its own cutover checks. Sto
 
 - [x] **Vaultwarden** — Caddy routes to VM 113. VM 100 has no listener on TCP 9103. Preserve its shared Caddy rules for other services.
 - [x] Authenticated Vaultwarden sync confirmed on 28 December 2026. Caddy recorded successful client sync requests. PBS verified the pre-cutover VM 100 and post-cutover VM 113 backups with zero errors.
-- [ ] Retire the stopped VM 100 copy after the rollback window.
+- [x] VM 100 runtime copies retired on 30 December 2026. Restore only the required files from backup before rollback.
 - [x] **Anytype** — MikroTik forwards TCP 1001–1006 and UDP 1011–1016 to VM 113. VM 100 has no active listeners on these ports. Both transports passed independent network checks.
 - [x] Anytype sync confirmed over VPN and Android mobile data after restarting the client.
-- [ ] Verify home LAN sync and open an existing attachment on another device before retiring source data.
+- [ ] Verify home LAN sync and open an existing attachment on another device.
 - [ ] For rollback, stop destination writes and reconcile any new data before restoring source publications, firewall rules and routing. Keep only one active writer.
 
 ## Monitoring
@@ -67,7 +67,7 @@ After applying those policies, run `sudo docker compose -f /opt/dev/homelab_repo
 
 ## Gitea
 
-Use the [Gitea runbook](services/gitea/deployment.md) for the pinned image, SOPS and encrypted archive timer. Caddy reaches TCP 3000. The shared Git alias uses the built-in SSH listener on TCP 2222. Verify both paths and retain the original SSH host keys. VM 100 holds a stopped rollback copy with its backup timer disabled. Reconcile newer writes before reverting.
+Use the [Gitea runbook](services/gitea/deployment.md) for the pinned image, SOPS and encrypted archive timer. Caddy reaches TCP 3000. The shared Git alias uses the built-in SSH listener on TCP 2222. Verify both paths and retain the original SSH host keys. VM 100 has no runtime copy. Leave its backup timer disabled. Reconcile newer writes before reverting.
 
 ## Vaultwarden
 
@@ -102,4 +102,4 @@ The new LAN address is `192.168.50.83`. For clients with the old address, copy `
 
 Restore both `/srv/anytype` and `/srv/anytype-sync-logic` from the same recovery point. Preserve the existing network ID, signing key, accounts, Garage objects, MongoDB and Redis. See the [credential recovery notes](services/anytype/README.md#credential-recovery) for the current Garage configuration.
 
-For rollback, stop all destination writers and reconcile the latest state before moving traffic back. Use the preserved runtime configuration on VM 100 after checking its versions and advertised addresses. Its old Git environment predates Garage. Restore both VM 100 firewall allowances and both MikroTik forwards. Avoid reverting the entire VM because it hosts other applications.
+For rollback, stop all destination writers and reconcile the latest state before moving traffic back. Recover the VM 100 runtime configuration from backup after checking its versions and advertised addresses. Its old Git environment predates Garage. Restore both VM 100 firewall allowances and both MikroTik forwards. Avoid reverting the entire VM because it hosts other applications.

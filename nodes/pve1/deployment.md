@@ -48,11 +48,11 @@ If this machine ever suffers a catastrophic failure, follow the guides below in 
 
 ```bash
 # On pve1, next to the script (or after symlink layout you prefer):
-sudo cp /opt/homelab-repo/shared/proxmox/firewall.env.example \
-  /opt/homelab-repo/shared/proxmox/firewall.env
-sudo chmod 600 /opt/homelab-repo/shared/proxmox/firewall.env
+sudo cp /opt/dev/homelab_repo/shared/proxmox/firewall.env.example \
+  /opt/dev/homelab_repo/shared/proxmox/firewall.env
+sudo chmod 600 /opt/dev/homelab_repo/shared/proxmox/firewall.env
 # edit firewall.env — then:
-sudo /opt/homelab-repo/shared/proxmox/firewall.sh
+sudo /opt/dev/homelab_repo/shared/proxmox/firewall.sh
 ```
 
 > Prefer moving `firewall.env` out of the clone later (same pattern as UFW on `.95`) if you want the GitOps tree fully free of host secrets.

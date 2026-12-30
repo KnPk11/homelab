@@ -25,7 +25,7 @@ The thermal safety watchdog continuously monitors the CPU package temperature vi
 
 1. Link the script to PATH:
    ```bash
-   REPO=/opt/homelab-repo/shared/proxmox
+   REPO=/opt/dev/homelab_repo/shared/proxmox
    sudo chmod +x "$REPO/thermal-safety-watchdog.sh"
    sudo ln -sfn "$REPO/thermal-safety-watchdog.sh" /usr/local/bin/thermal-safety-watchdog.sh
    ```

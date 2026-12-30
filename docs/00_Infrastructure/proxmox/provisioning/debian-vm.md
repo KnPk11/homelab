@@ -98,6 +98,8 @@ ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=ens18 --time
 
 ## Cloud-Init and VS Code on Docker guests
 
+Install [Docker Bench](../../../02_Services/docker-bench/setup.md) under `/opt/dev/docker-bench-security` for deep audits. Check the new guest appears in both Docker audit loops.
+
 ### 1. Clone the template
 
 On `pve2`, create a full clone of Debian 13 template 9000. Choose a unique VM ID, hostname and MAC address. Set the disk size, CPU and memory before first boot. Review the inherited SSH public keys for `debian`, which has passwordless sudo. Reserve the guest address in DHCP and check the host fingerprint before adding it to the SSH inventory.

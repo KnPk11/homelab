@@ -3,7 +3,7 @@
 > **Hostname:** `docker-services` | **IP:** `192.168.50.95` | **Proxmox:** VM 100 | **Type:** Proxmox VM (Docker & Portainer)
 
 This node (`docker-services`, `192.168.50.95`, Proxmox VM 100) serves as the primary Docker container and Portainer application host for the homelab.
-Data engineering is dormant. Keep the original runtime state and encrypted credentials for rollback. The definitions moved to VM 114. Use [docker-data](../docker-data/deployment.md) for future recovery. Do not deploy these stacks here.
+Data engineering is dormant. The migrated runtime trees and duplicate PG13 volume were removed on 30 December 2026. Recover individual files from `pre-source-cleanup` while retained or an appropriate PBS backup. Keep encrypted Git history. The definitions moved to VM 114. Use [docker-data](../docker-data/deployment.md) for future recovery. Do not deploy these stacks here.
 
 
 ---

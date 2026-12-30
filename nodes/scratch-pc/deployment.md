@@ -88,7 +88,7 @@ Filename        Type        Size (KiB)    Priority    Role
 * **NVIDIA Model Benchmark (`nvidia-model-bench`)**: Port `8585`, systemd service `nvidia-model-bench.service`.
 * **Night-Time Ambient Web App (`night-time`)**: Port `10750`, systemd unit `night-time.service`. Reverse-proxied via `https://sleep.example.com`.
 * **Eurostar Price Tracker (`eurostar-tracker`)**: Port `5000`, systemd unit `eurostar-tracker.service`.
-* **Markpress Preview Server (`markpress`)**: Port `8010`, systemd unit `markpress.service` (located in `/opt/web-apps-private/markpress`).
+* **Markpress Preview Server (`markpress`)**: Port `8010`, systemd unit `markpress.service` (located in `/opt/dev/web-apps-private/markpress`).
 
 ### 4.1 Host Observability & Security Daemons
 
@@ -150,3 +150,7 @@ Apply changes with `update-grub`.
 > - **USB 3.0 Port Enumeration:** The built-in `Realtek RTL8152` NIC (`usb 1-3`) and internal 4-port hub (`usb 1-4`) fail to enumerate (`can't set config #2, error -110` / `unable to enumerate USB device`) at boot unless an active USB **data** device (e.g. a wireless mouse nano-dongle or USB flash drive; a 5V-only USB device is not sufficient) is plugged into the **USB 3.0 port (`1-2`)**. Once booted and Ethernet is up, the dongle can be unplugged — since AC power-loss auto-boot does not work anyway (see below), it is only needed temporarily during initial boot (unless you want unattended OS reboots to recover without re-inserting one).
 > - **AC Power-Loss Recovery:** In BIOS (`Advanced` → `Chipset Configuration` → `Miscellaneous` → `State After G3`), `S0` (Power On) is already set, but auto power-on after AC power loss does not function reliably on this hardware. Expect manual power-on after mains outages.
 
+
+## Repository layout
+
+Use real directories under `/opt/dev` for `homelab_repo`, `web-apps`, `web-apps-private` and `scratch-apps-backup`. The backup timer runs the installed script in `/usr/local/bin`. Check paths before reinstalling external scripts or units. Older upstream copies still refer to the former application directories. Recreate Python environments at their new paths on a fresh installation.

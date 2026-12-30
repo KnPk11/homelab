@@ -53,7 +53,7 @@ Unlock God Mode first (ai-key-unlock && source ~/.ssh/ai-key-agent.sh).
 --from-snap skips SSH collect (no unlock needed); default DIR is /var/lib/monthly-audit/latest.
 
   --light        playbook monthly light (CrowdSec/Caddy, DSTNAT, keys, reboot, updates)
-  --deep         light plus Lynis on guests and Docker Bench on docker-services
+  --deep         light plus Lynis on guests and Docker Bench on all three Docker VMs
   --llm agy|grok  required when the model runs (no default)
   --from-snap [DIR]  reuse a snapshot; skip collect and God Mode
   --lock         unload God Mode before the LLM (default: leave the TTL watchdog to lock)
@@ -255,35 +255,8 @@ echo "=== site blocks (names only) ==="
 grep -E '^[A-Za-z0-9.*_-]+ \{' /etc/caddy/Caddyfile 2>/dev/null | head -n 80 || true
 EOS
 
-log "docker-services images + secret perms (modes only)"
-remote docker-services "$SNAP/docker-images.txt" bash -s <<'EOS' || true
-echo "=== docker ps ==="
-docker ps --format '{{.Names}} {{.Image}} {{.Status}}' 2>/dev/null | head -n 80
-echo "=== Image pin review (running containers) ==="
-if ids=$(docker ps -q) && [[ -n "$ids" ]]; then
-  if refs=$(docker inspect --type container --format '{{.Name}} {{.Config.Image}}' $ids); then
-    while read -r name ref; do
-      [[ $ref =~ @sha256:[0-9a-f]{64}$ ]] && continue
-      leaf=${ref##*/}
-      tag=${leaf##*:}
-      if [[ $name == /anytype-sync-logic-netcheck-1 && $ref == ghcr.io/anyproto/any-sync-tools:latest ]]; then
-        echo "UPSTREAM $name $ref"
-      elif [[ $tag =~ ^[0-9]{6,8}$ && $leaf == *:* ]]; then
-        continue
-      elif [[ $leaf != *:* || $tag =~ ^(latest|stable|edge|nightly|main|master|dev|beta)(-|$) || $tag =~ ^v?[0-9]+([.][0-9]+)?(-[a-zA-Z].*)?$ ]]; then
-        echo "REVIEW $name $ref"
-      fi
-    done <<< "$refs"
-  else
-    echo "INCOMPLETE container inspection failed"
-  fi
-else
-  echo "INCOMPLETE no running containers returned or Docker unavailable"
-fi
-echo "=== secret file modes (no contents) ==="
-find /srv -maxdepth 3 \( -name '*.env' -o -name '*.secret' -o -name '*.pwd' \) \
-  -printf '%m %u:%g %p\n' 2>/dev/null | head -n 50
-EOS
+source "$REPO/shared/observability/homelab-audit/docker.sh"
+collect_docker_images
 
 log "mikrotik dstnat + resource (svc_backup job key; God Mode router is not used here)"
 remote mikrotik-backup "$SNAP/mikrotik.txt" \
@@ -345,16 +318,7 @@ lynis audit system --quick --no-log >/dev/null
 grep -E 'warning|suggestion' /var/log/lynis-report.dat 2>/dev/null | tail -n 80 || echo "no report"
 EOS
   done
-  log "docker bench"
-  remote docker-services "$SNAP/docker-bench.txt" bash -s <<'EOS' || true
-dir=""
-for d in /opt/dev/docker-bench-security "$HOME/docker-bench-security"; do
-  [[ -x "$d/docker-bench-security.sh" ]] && dir=$d && break
-done
-if [[ -z "$dir" ]]; then echo "docker-bench-security not found"; exit 0; fi
-cd "$dir"
-sh docker-bench-security.sh 2>/dev/null | grep -E '\[WARN\]|\[FAIL\]|\[INFO\] Score' | tail -n 120
-EOS
+  collect_docker_bench
 fi
 
 log "snapshot complete"

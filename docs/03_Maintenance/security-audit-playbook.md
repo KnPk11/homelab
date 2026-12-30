@@ -148,13 +148,13 @@ Tag each finding: `fix now` | `track` | `accept` | `needs-baseline-update`. Do n
 
 ### 5.3 Docker Bench + privilege/mount skim
 
-**Where:** docker-services. Path may vary — see [docker-bench/setup.md](../02_Services/docker-bench/setup.md).
+**Where:** docker-services, docker-critical and docker-data. The deep collectors run all three. The manual example uses docker-services — see [docker-bench/setup.md](../02_Services/docker-bench/setup.md).
 
 **Pass:** no unexpected privileged/host-net/host-pid; public apps lack whole-tree private mounts; Bench WARN/FAIL triaged (many acceptable on single-VM + Proxmox FW).
 
 ```bash
-ssh docker-services 'cd /opt/dev/docker-bench-security 2>/dev/null || cd "$HOME/docker-bench-security"
-  sudo sh docker-bench-security.sh'
+ssh docker-services 'cd /opt/dev/docker-bench-security
+  sudo bash docker-bench-security.sh -b'
 
 ssh docker-services 'docker ps -q | xargs -r docker inspect --format \
   "{{.Name}} privileged={{.HostConfig.Privileged}} net={{.HostConfig.NetworkMode}} pid={{.HostConfig.PidMode}}"'

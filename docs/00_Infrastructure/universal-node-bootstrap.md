@@ -16,7 +16,7 @@ apk add git rsync
 
 ## 2. Clone the Repository
 
-On Linux VMs and LXCs, use real checkouts under `/opt/dev`. Keep the directory root-owned. Physical hosts (`pve1`, `pve2` and `scratch-pc`) use `/opt/homelab-repo`.
+On Linux guests and physical hosts, use real checkouts under `/opt/dev`. Keep the directory root-owned.
 
 ```bash
 install -d -m 0755 /opt/dev
@@ -63,7 +63,7 @@ When executed (either via `sync-nodes` over SSH or manually on the host), `/opt/
 | Repository | Auto-Pull Enabled? | Rationale |
 | :--- | :--- | :--- |
 | **`/opt/dev/homelab_repo`** | **Yes** (managed guests) | Fleet-wide infrastructure configs, maintenance playbooks and shared system utilities. The authoring node is excluded. Updates take effect on subsequent script executions without requiring process restarts. |
-| **`/opt/dev/de-portfolio`** | **Yes** (`docker-data`, `docker-services` and `k8s`) | Apache Airflow DAGs (`/srv/airflow/dags -> /opt/dev/de-portfolio/airflow`) on `docker-data` and its rollback copy on `docker-services`. Spark reads `/opt/dev/de-portfolio/spark` on `docker-data` and `k8s`. |
+| **`/opt/dev/de-portfolio`** | **Yes** (`docker-data` and `k8s`) | Apache Airflow DAGs (`/srv/airflow/dags -> /opt/dev/de-portfolio/airflow`) on `docker-data`. Spark reads `/opt/dev/de-portfolio/spark` on `docker-data` and `k8s`. |
 | **`/opt/dev/web-apps` on `lab-vm` or `/opt/web-apps` on `scratch-pc`** | **No** (Deliberately excluded) | Web applications (`story-cards`, `homelab-dashboard`) run persistent in-memory processes (Python, Node). Background Git pulls do not restart running daemons and risk desynchronising dependencies (`venv`, `npm`) or database schemas. Web applications are updated via deliberate push/SSH deployments (`git pull` followed by process restart and verification). |
 | **`/opt/dev/web-apps-private` on `lab-vm` or `/opt/web-apps-private` on `scratch-pc`** | **No** (Ad-hoc / Private) | Ad-hoc, experimental, or untracked private applications and background monitors on `scratch-pc` or `lab-vm` (e.g. `rtx-5090-scan-monitor`). Managed locally or synced from `ai-tools:/opt/dev/projects_private/`. Decoupled completely from public GitOps automation. |
 

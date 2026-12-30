@@ -9,7 +9,6 @@ set -euo pipefail
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 REPO="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 SSH_CFG="${SSH_CFG:-$REPO/shared/ssh/config}"
-source "$REPO/shared/scripts/repo-path.sh"
 DEFAULT_HOSTS=(reverse-proxy docker-services docker-critical docker-data lab-vm scratch-pc)
 
 HOSTS=("${DEFAULT_HOSTS[@]}")
@@ -21,7 +20,7 @@ echo "Rollout web-compromise-watch → ${HOSTS[*]}"
 fail=0
 this="$(hostname -s 2>/dev/null || true)"
 for h in "${HOSTS[@]}"; do
-  REMOTE_DEPLOY="$(repo_path_for_node "$h")/shared/observability/web-compromise-watch/deploy.sh"
+  REMOTE_DEPLOY="/opt/dev/homelab_repo/shared/observability/web-compromise-watch/deploy.sh"
   echo "----- $h -----"
   if [[ "$h" == "ai-tools" || "$h" == "$this" ]]; then
     if ! "$SCRIPT_DIR/deploy.sh"; then
