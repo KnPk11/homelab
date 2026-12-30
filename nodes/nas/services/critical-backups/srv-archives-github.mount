@@ -10,3 +10,6 @@ What=/export/files/Apps/github_backups
 Where=/srv/archives/github
 Type=none
 Options=bind
+
+[Install]
+WantedBy=nfs-server.service

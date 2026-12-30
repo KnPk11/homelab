@@ -10,3 +10,6 @@ What=/export/files/Apps/gitea_backups
 Where=/srv/archives/gitea
 Type=none
 Options=bind
+
+[Install]
+WantedBy=nfs-server.service

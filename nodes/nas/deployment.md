@@ -54,6 +54,6 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 VM 113 has a read-only NFSv4 root with two writable archive directories. OMV retains the original parent share for VM 100. The [critical backup files](services/critical-backups/) bind existing storage without copying archives. Do not export the parent Apps directory.
 
 1. Stop the client backup mounts between jobs. Install both `srv-archives-*.mount` units in `/etc/systemd/system/` and create `/srv/archives` as root with mode 0755.
-2. Run `systemctl daemon-reload` and `systemctl start srv-archives-gitea.mount srv-archives-github.mount`. Verify both bind sources.
-3. Replace the former `/etc/exports.d/gitea.exports` with `/etc/exports.d/critical.exports` (0644). Run `systemctl daemon-reload` so the NFS generator adds mount dependencies. Run `exportfs -ra`. Check `exportfs -v` and the dependencies of `nfs-server.service`.
+2. Run `systemctl daemon-reload` and `systemctl enable --now srv-archives-gitea.mount srv-archives-github.mount`. Verify both bind sources.
+3. Replace the former `/etc/exports.d/gitea.exports` with `/etc/exports.d/critical.exports` (0644). Run `systemctl daemon-reload` to refresh NFS dependencies. Run `exportfs -ra`. Check `exportfs -v` and confirm both units appear in `systemctl show nfs-server.service -p Wants -p After`.
 4. On VM 113 install both client mount units and matching runners. Verify each directory independently. To revert, stop both client mounts, restore the previous single export, reload exports and restore the matching Gitea unit and runner together.
