@@ -13,7 +13,7 @@ Repeatable workflow executed from `ai-tools` across all nodes in `inventory.yml`
 
 1. **Audit & remove leftover upgrade backups and temp files**
 
-   Scan `/root`, `/home`, `/tmp`, `/var/tmp`, `/srv`, `/opt`, `/etc` (plus `/mnt/appdata` on `docker-services`) for stale `.bak*`, `.pre-*`, `.sql`, `.tar*`, `.tgz`, `.zip`, `.tmp`, `.swp`, and upgrade backup directories.
+   Scan `/root`, `/home`, `/tmp`, `/var/tmp`, `/srv`, `/opt`, `/etc` for stale `.bak*`, `.pre-*`, `.sql`, `.tar*`, `.tgz`, `.zip`, `.tmp`, `.swp`, and upgrade backup directories.
 
    - **Known recurring spots:**
      - `pulse`: `/opt/pulse/config-backups/pulse.backup.*` and `/etc/pulse.backup.*` (upgrade copies containing large `metrics.db` files).
@@ -87,7 +87,7 @@ Automated via `shared/scripts/prune-vscode-server.sh` every 3 days at `03:00` ac
 
 **Automated weekly prune:**
 
-A systemd timer (`docker-prune.timer`, weekly on Sunday at `03:30` ahead of the `04:20` PBS window) runs `nodes/docker-services/scripts/docker-prune.sh` to reclaim unused images and build cache older than 7 days (`until=168h`), followed by `fstrim` on `/mnt/appdata`:
+A systemd timer (`docker-prune.timer`, weekly on Sunday at `03:30` ahead of the `04:20` PBS window) runs `nodes/docker-services/scripts/docker-prune.sh` to reclaim unused images and build cache older than 7 days (`until=168h`), followed by `fstrim` on `/`:
 
 ```bash
 # Check timer & last run

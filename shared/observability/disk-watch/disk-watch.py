@@ -66,5 +66,5 @@ def check(mount):
 
 if __name__ == "__main__":
     check("/")
-    if HOST == "docker-services":
+    if HOST == "docker-services" and os.path.ismount("/mnt/appdata"):
         check("/mnt/appdata")

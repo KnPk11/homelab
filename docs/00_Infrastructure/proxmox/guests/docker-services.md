@@ -21,8 +21,7 @@ This document details the specific Proxmox Virtual Machine (QEMU VM 100) configu
 | OS Type | Linux (`l26`) |
 | CPU Cores | 8 cores (`cpu: host`) |
 | RAM | 8192 MiB (8 GiB) |
-| Root Disk (`scsi0`) | 40 GB SSD (`local-lvm`, discard=on, iothread=1, ssd=1) |
-| App Data Disk (`scsi1`) | 100 GB SSD (`local-lvm`, discard=on, iothread=1, ssd=1) |
+| Root Disk (`scsi0`) | 64 GiB SSD (`local-lvm`, discard=on, iothread=1, ssd=1) |
 | Storage Pool | `local-lvm` |
 | SCSI Controller | `virtio-scsi-single` |
 | QEMU Agent | Enabled |
@@ -45,8 +44,7 @@ This document details the specific Proxmox Virtual Machine (QEMU VM 100) configu
      --cpu host \
      --memory 8192 \
      --scsihw virtio-scsi-single \
-     --scsi0 local-lvm:40,discard=on,iothread=1,ssd=1 \
-     --scsi1 local-lvm:100,discard=on,iothread=1,ssd=1 \
+     --scsi0 local-lvm:64,discard=on,iothread=1,ssd=1 \
      --net0 virtio,bridge=vmbr0,firewall=1 \
      --agent 1 \
      --onboot 1

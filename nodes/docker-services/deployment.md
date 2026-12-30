@@ -114,7 +114,7 @@ Docker reloads the table before each daemon start. After any full ruleset flush,
 - **Network Wait Helper (`scripts/wait-for-network.sh`):**
   Blocks execution until `ens18` receives static IP `192.168.50.95`. Installed via the tracked systemd drop-in [`scripts/docker-service-override.conf`](scripts/docker-service-override.conf) at `/etc/systemd/system/docker.service.d/override.conf`.
 - **Weekly Docker Prune (`scripts/docker-prune.sh` + `docker-prune.timer`):**
-  Prunes unused Docker images and build cache older than 7 days (`until=168h`) every Sunday at `03:30` (before the `04:20` PBS backup) and runs `fstrim` on `/mnt/appdata`. Never touches Docker volumes or stopped containers.
+  Prunes unused Docker images and build cache older than 7 days (`until=168h`) every Sunday at `03:30` (before the `04:20` PBS backup) and runs `fstrim` on `/`. Never touches Docker volumes or stopped containers.
   ```bash
   sudo chmod +x /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.sh
   sudo ln -sfn /opt/homelab-repo/nodes/docker-services/scripts/docker-prune.sh /usr/local/sbin/docker-prune.sh
@@ -219,7 +219,7 @@ curl -kI https://127.0.0.1:9443
 
 ## Five-minute disk alerts
 
-Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for both `/` and `/mnt/appdata`.
+Run `sudo /opt/homelab-repo/shared/observability/disk-watch/deploy.sh` to install the [shared disk watcher](../../shared/observability/disk-watch/deployment.md) for `/`. The 64 GiB root filesystem holds `/srv`, `/data`, `/var/lib/docker` and `/var/lib/containerd` directly.
 
 ## Docker log limits
 

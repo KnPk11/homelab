@@ -4,7 +4,7 @@
 #
 # Reclaims unused Docker images and build cache older than PRUNE_UNTIL (default
 # 168h / 7 days) ahead of weekly/monthly PBS backups, then runs fstrim on
-# /mnt/appdata.
+# the root filesystem.
 #
 # Safety guarantees:
 #   - NEVER prunes Docker volumes (protects offline stacks' named volumes).
@@ -16,7 +16,7 @@ set -euo pipefail
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 PRUNE_UNTIL="${PRUNE_UNTIL:-168h}"
-APPDATA_MOUNT="${APPDATA_MOUNT:-/mnt/appdata}"
+APPDATA_MOUNT="${APPDATA_MOUNT:-/}"
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') [docker-prune] $1"
