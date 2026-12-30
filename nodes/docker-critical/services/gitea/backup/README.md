@@ -20,6 +20,15 @@ sudo systemctl start gitea-backup.service
 journalctl -u gitea-backup.service -n 50 --no-pager
 ```
 
+## Failure alerts
+
+When `gitea-backup.service` enters the failed state, systemd starts `gitea-backup-alert.service`. It sends a Telegram notification through the existing Homelab Watch sender. Successful runs are silent. Check both units when investigating a failure.
+
+```bash
+systemctl show gitea-backup.service -p OnFailure
+sudo journalctl -u gitea-backup.service -u gitea-backup-alert.service -n 50 --no-pager
+```
+
 ## Recovery
 
 Use the Master Admin age identity on a trusted recovery machine. Keep it off the Docker host. In a private directory, substitute the actual archive name and identity path.

@@ -17,9 +17,7 @@ cp "$SCRIPT_DIR/gitea-backup.sh" /usr/local/bin/gitea-backup.sh
 chmod 755 /usr/local/bin/gitea-backup.sh
 
 echo "[+] Installing systemd service and timer units..."
-cp "$SCRIPT_DIR/gitea-backup.service" /etc/systemd/system/gitea-backup.service
-cp "$SCRIPT_DIR/gitea-backup.timer" /etc/systemd/system/gitea-backup.timer
-chmod 644 /etc/systemd/system/gitea-backup.service /etc/systemd/system/gitea-backup.timer
+install -m 0644 "$SCRIPT_DIR"/{gitea-backup.service,gitea-backup-alert.service,gitea-backup.timer} /etc/systemd/system/
 
 echo "[+] Reloading systemd and enabling timer..."
 systemctl daemon-reload

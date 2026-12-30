@@ -1,0 +1,6 @@
+[Unit]
+Description=Notify Homelab Watch of a failed Gitea backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-watch-send "Gitea backup failed on %H. Check journalctl -u gitea-backup.service."

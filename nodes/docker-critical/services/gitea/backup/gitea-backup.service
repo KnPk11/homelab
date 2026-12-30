@@ -3,6 +3,7 @@ Description=Gitea Database and Repositories Backup to OMV
 After=docker.service
 RequiresMountsFor=/mnt/gitea
 Wants=docker.service
+OnFailure=gitea-backup-alert.service
 
 [Service]
 Type=oneshot
