@@ -72,11 +72,34 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
 
+  # Keep the Main Homelab endpoint ID for Docker Services uptime history.
   - name: Main Homelab
     group: Infrastructure
     url: "icmp://${HOMELAB_NODE_IP}"
     interval: 30s
     alerts: *homelab-watch
+    ui:
+      hide-url: true
+      hide-hostname: true
+    conditions:
+      - "[CONNECTED] == true"
+
+  - name: Docker Critical
+    group: Infrastructure
+    url: "icmp://${DOCKER_CRITICAL_NODE_IP}"
+    interval: 30s
+    alerts: *homelab-watch
+    ui:
+      hide-url: true
+      hide-hostname: true
+    conditions:
+      - "[CONNECTED] == true"
+
+  # On-demand VM. Display downtime without an additional host alert.
+  - name: Docker Data
+    group: Infrastructure
+    url: "icmp://${DOCKER_DATA_NODE_IP}"
+    interval: 30s
     ui:
       hide-url: true
       hide-hostname: true
@@ -256,7 +279,7 @@ endpoints:
 
   - name: Apache Airflow
     group: Tools
-    url: "http://${HOMELAB_NODE_IP}:8094"
+    url: "http://${DOCKER_DATA_NODE_IP}:8094"
     interval: 30s
     alerts: *homelab-watch
     ui:
