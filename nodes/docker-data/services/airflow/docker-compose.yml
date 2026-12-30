@@ -22,6 +22,7 @@ name: airflow
 networks:
   airflow_net:
     internal: true
+  airflow_web: {}
 
 x-airflow-common: &airflow-common
   image: apache/airflow:3.0.4@sha256:6c07868196d1880d956f4b5ddf50244bc281faab39704a8940b1c1f3159a145e
@@ -59,7 +60,7 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
     AIRFLOW__API__WORKERS: "1"
-    AIRFLOW__API__BASE_URL: http://localhost:8094
+    AIRFLOW__API__BASE_URL: ${AIRFLOW_PUBLIC_URL:?Set the HTTPS Airflow URL in Portainer}
   depends_on: &airflow-common-depends-on
     redis:
       condition: service_healthy
@@ -130,9 +131,10 @@ services:
     command: api-server
     container_name: airflow_apiserver
     ports:
-      - "127.0.0.1:8094:8080"
+      - "192.168.50.82:8094:8080"
     networks:
       - airflow_net
+      - airflow_web
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/version"]
       interval: 30s

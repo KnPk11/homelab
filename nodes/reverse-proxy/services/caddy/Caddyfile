@@ -653,7 +653,7 @@ airflow.{$DOMAIN_NAME} {
     import common-logging-plaintext airflow
     import common-logging airflow
 
-    reverse_proxy 192.168.50.95:8094
+    reverse_proxy 192.168.50.82:8094
 }
 
 ai.{$DOMAIN_NAME} {

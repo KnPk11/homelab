@@ -19,5 +19,6 @@ for source in 192.168.88.0/24 10.5.0.0/24 192.168.50.105 192.168.50.115 192.168.
     ufw allow in on eth0 proto tcp from "$source" to any port 22 comment 'SSH administration'
 done
 ufw allow in on eth0 proto tcp from 192.168.50.95 to any port 9001 comment 'Portainer Server'
+ufw allow in on eth0 proto tcp from 192.168.50.101 to 192.168.50.82 port 8094 comment 'Caddy Airflow'
 ufw --force enable
 ufw status verbose

@@ -516,6 +516,7 @@ policy_out: ACCEPT
 GROUP ssh-adm
 GROUP ping-trusted
 IN ACCEPT -source 192.168.50.95 -p tcp -dport 9001 -log nolog # Portainer Server
+IN ACCEPT -source reverse-proxy -p tcp -dport 8094 -log nolog # Caddy Airflow
 EOC
 
 # 18. Guest 905: AI Tools DR standby (.115, parked stopped on pve2)

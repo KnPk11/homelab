@@ -11,6 +11,7 @@ table inet docker_data {
     }
 
     chain published {
+        ip saddr 192.168.50.101 meta l4proto tcp ct original proto-dst 8094 counter accept comment "Caddy Airflow"
         ip saddr 192.168.50.95 meta l4proto tcp ct original proto-dst 9001 counter accept comment "Portainer Server"
     }
 }
