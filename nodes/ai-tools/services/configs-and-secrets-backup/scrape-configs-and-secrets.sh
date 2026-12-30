@@ -139,6 +139,7 @@ critical_paths=(
     anytype/docker-generateconfig/
     anytype-sync-logic/etc/
     anytype-sync-logic/.env
+    gitea/.env
     vaultwarden/.env
     vaultwarden/vaultwarden_admin_token.secret
     homelab-watch/telegram.env

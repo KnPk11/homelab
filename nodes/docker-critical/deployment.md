@@ -63,6 +63,10 @@ The [agent](services/portainer-agent/docker-compose.yml) gives the existing Port
 
 After applying those policies, run `sudo docker compose -f /opt/homelab-repo/nodes/docker-critical/services/portainer-agent/docker-compose.yml up -d`. In Portainer select **Environments → Add environment → Docker Standalone → Agent**. Use `docker-critical` and `192.168.50.83:9001` without a protocol. Connect and check the environment is up. If the agent times out before first registration, restart the agent and retry. Preserve access from the management server when retiring the source application ports.
 
+## Gitea
+
+Use the [Gitea runbook](services/gitea/deployment.md) for the pinned image, SOPS and encrypted archive timer. Caddy reaches TCP 3000. The shared Git alias uses the built-in SSH listener on TCP 2222. Verify both paths and retain the original SSH host keys. VM 100 holds a stopped rollback copy with its backup timer disabled. Reconcile newer writes before reverting.
+
 ## Vaultwarden
 
 On 28 December 2026 the source stopped cleanly, the transferred files matched and SQLite passed its integrity check. Caddy forwards to `192.168.50.83:9103`. Only Caddy may reach this port. The [Compose project](services/vaultwarden/docker-compose.yml) uses a dedicated bridge. Update the release tag and digest together.

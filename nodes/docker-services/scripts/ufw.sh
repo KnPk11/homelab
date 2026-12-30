@@ -56,7 +56,6 @@ ufw allow from "$DOCKER_LAN" comment 'Full Access (Docker Internal LAN)'
 # Restricted VPN zones (WireGuard + Tailscale vpns SNAT, aligned with 100.fw)
 for source in "${VPN_SOURCES[@]}"; do
     ufw allow in on ens18 proto tcp from "$source" to any port 22 comment 'SSH (VPN)'
-    ufw allow in on ens18 proto tcp from "$source" to any port 2222 comment 'Gitea SSH (VPN)'
 done
 
 # qBittorrent Web UI (scoped to LAN, VPN, and homelab subnet — aligned with 100.fw)

@@ -50,12 +50,12 @@ flowchart TD
             L1["Core Infra: DNS, K8s, Pulse, VPNs, PBS, Syslog"]
             L5["Ops Plane: DDNS, Watch, Router Backups (CT 112)"]
             L6["AI Tools Bastion (CT 105)"]
-            L2["docker-services · VM 100<br/>Portainer, Gitea & Nextcloud"]
+            L2["docker-services · VM 100<br/>Portainer & Nextcloud"]
             DataVM["docker-data · VM 114 on pve2<br/>Dormant engineering workloads"]
             L4["Paperclip / Hermes / OpenClaw (VM 103)"]
             L3["Storage / OMV (VM 101)"]
         end
-        Critical["docker-critical · VM 113 on pve2<br/>Vaultwarden & Anytype"]
+        Critical["docker-critical · VM 113 on pve2<br/>Vaultwarden, Anytype & Gitea"]
     end
 
     AnySync --> Critical

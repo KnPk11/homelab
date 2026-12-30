@@ -3,7 +3,7 @@
 > [!NOTE]
 > #Proxmox #Docker #CloudInit
 
-VM 113 is a full clone of Debian 13 Cloud-Init template 9000 on `pve2`. It hosts Vaultwarden and Anytype. Use the host CPU model to expose AVX for MongoDB.
+VM 113 is a full clone of Debian 13 Cloud-Init template 9000 on `pve2`. It hosts Vaultwarden, Anytype and Gitea. Use the host CPU model to expose AVX for MongoDB.
 
 ## Guest configuration
 

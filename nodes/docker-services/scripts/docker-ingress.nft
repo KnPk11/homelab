@@ -12,9 +12,8 @@ table inet docker_services {
 
     chain published {
         # Caddy backends. Match host ports even when several map to container port 80.
-        ip saddr 192.168.50.101 meta l4proto tcp ct original proto-dst { 2342, 3000-3003, 8084, 8086, 8096, 8104, 8105, 8180, 8181, 8183, 9101, 9102, 9443 } counter accept comment "Caddy"
+        ip saddr 192.168.50.101 meta l4proto tcp ct original proto-dst { 2342, 3001-3003, 8084, 8086, 8096, 8104, 8105, 8180, 8181, 8183, 9101, 9102, 9443 } counter accept comment "Caddy"
         # Direct clients per shared/proxmox/firewall.sh (including vpns SNAT).
-        ip saddr { 192.168.88.0/24, 10.5.0.0/24, 192.168.50.87, 192.168.50.105, 192.168.50.115 } meta l4proto tcp ct original proto-dst 2222 counter accept
         ip saddr { 192.168.88.0/24, 10.5.0.0/24, 192.168.50.0/24 } meta l4proto tcp ct original proto-dst 8091 counter accept
         meta l4proto tcp ct original proto-dst { 1935, 8554, 8888 } counter accept
         meta l4proto { tcp, udp } ct original proto-dst 3478 counter accept

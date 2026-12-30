@@ -33,7 +33,7 @@ Data engineering is dormant. Keep the original runtime state and encrypted crede
 
 1. Pull the GitOps repository to `/opt/homelab-repo`.
 2. Restore secret files under `/srv/<service>/` from the secrets vault (or recreate from `*.example` files).
-3. Run service deployment scripts where required (`dashy`, `privatebin`, `mediamtx`, `nextcloud`, `dozzle`, `glances`, `grafana`, `gitea`).
+3. Run service deployment scripts where required (`dashy`, `privatebin`, `mediamtx`, `nextcloud`, `dozzle`, `glances`, `grafana`).
 4. Re-apply host firewall rules ([`scripts/ufw.sh`](scripts/ufw.sh)).
 5. Deploy or update Portainer stacks from compose files in `nodes/docker-services/services/`.
 
@@ -67,7 +67,6 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
   - Docker Internal Subnet (`172.16.0.0/12`)
 - **Restricted VPN Zones (`10.5.0.0/24`, plus Tailscale `vpns` SNAT `192.168.50.87`):**
   - SSH (`22/tcp`)
-  - Gitea SSH (`2222/tcp`)
 - **UFW service allowances (aligned with `100.fw` and `docker-ingress.nft`):**
   - qBittorrent Web UI (`8091/tcp`): `192.168.88.0/24`, `10.5.0.0/24`, `192.168.50.0/24`
   - MediaMTX: `1935/tcp` (RTMP), `8554/tcp` (RTSP), `8888/tcp` (HLS)
@@ -77,7 +76,7 @@ Host-local firewall rules are managed via the tracked script [`scripts/ufw.sh`](
 
 `scripts/docker-ingress.nft` filters new traffic from ens18 to docker0 and br-* after CrowdSec and before Docker. Only DNAT to published ports on the VM address qualifies. An accept here still passes through Docker’s filter. Host SSH, userland proxies, container egress and bridge-to-bridge traffic are outside this policy.
 
-Allow the current Caddy backends (including HPB 8105) from the proxy, Gitea SSH and qBittorrent UI from their respective Proxmox source lists, and direct MediaMTX TCP 1935/8554/8888 and Talk TCP/UDP 3478. Review both layers when changing ports, clients, NICs or bridge names. WebRTC 8889 and torrent 8999 have no direct exception.
+Allow the current Caddy backends (including HPB 8105) from the proxy, qBittorrent UI from its Proxmox source list, and direct MediaMTX TCP 1935/8554/8888 and Talk TCP/UDP 3478. Review both layers when changing ports, clients, NICs or bridge names. WebRTC 8889 and torrent 8999 have no direct exception.
 
 For first installation only, run as root after GitOps sync. Check for an existing table before scheduling deletion. For updates use the previous installed policy as the rollback command instead.
 
@@ -89,7 +88,7 @@ nft -f docker-ingress.nft
 nft list table inet docker_services
 ```
 
-Check fresh SSH, proxy backends, allowed Gitea SSH and denied proxy access to TCP 2222. After successful checks and while the timer is still pending, persist the policy alongside the existing network wait override.
+Check fresh SSH, proxy backends and closed legacy Gitea ports. After successful checks and while the timer is still pending, persist the policy alongside the existing network wait override.
 
 ```bash
 install -Dm644 docker-ingress.nft /etc/docker/ingress.nft
@@ -132,7 +131,6 @@ Docker reloads the table before each daemon start. After any full ruleset flush,
 | Backup Target | Type | Runbook / Script | Destination |
 | :--- | :--- | :--- | :--- |
 | **Kopia Backups (Archived)** | Client filesystem snapshot (retired) | [archive/scripts/kopia](../../archive/scripts/kopia/deployment.md) | OMV NFS (`/mnt/nas/Apps/Kopia/homelab-backup`) |
-| **Gitea Repositories** | Atomic dump (`gitea dump`) | [services/gitea/deployment.md](services/gitea/deployment.md) | OMV NFS (`/mnt/nas/Apps/gitea_backups`) |
 | **GitHub Mirroring** | Gickup sync + rotating timestamped .zip (keep last 7) | [services/github-backup/deployment.md](services/github-backup/deployment.md) | OMV NFS (`/mnt/nas/Apps/github_backups`) |
 
 ---
@@ -146,7 +144,6 @@ All services hosted on `docker-services` are catalogued below:
 | **Dashy** | `9102:8080`, `caddy_public`, `caddy_private` | `services/dashy/docker-compose.yml` | `/srv/dashy/dashy.env` → `config.yml` | [Section 6.1](#61-services-with-deploy-scripts) |
 | **Dozzle** | `9105:8080`, `caddy_public` | `services/dozzle/docker-compose.yml` | `/srv/dozzle/dozzle.env` → `users.yml` | [services/dozzle/deployment.md](services/dozzle/deployment.md) |
 | **FileBrowser Quantum** | `9101:8080` | `services/filebrowser-quantum/docker-compose.yml` | `/srv/filebrowser-quantum/filebrowser_password.secret` | [docs/02_Services/filebrowser-quantum](../../docs/02_Services/filebrowser-quantum/setup.md) |
-| **Gitea** | `3000:3000`, `2222:2222` (LAN SSH), `caddy_private` | `services/gitea/docker-compose.yml` | `/srv/gitea/.env` | [services/gitea/deployment.md](services/gitea/deployment.md) |
 | **GitHub Backup** | Host systemd timer (`03:00 UTC`) | `services/github-backup/github-backup.service` | `/srv/github-backup/.env` | [services/github-backup/deployment.md](services/github-backup/deployment.md) |
 | **Glances** | `61208:61208`, `caddy_private` | `services/glances/docker-compose.yml` | `/srv/glances/glances.pwd`, `glances_influx_token.secret` | [docs/02_Services/glances](../../docs/02_Services/glances/setup.md) |
 | **Grafana** | `3005:3000`, `3100:3100` (Loki), `caddy_private` | `services/grafana/docker-compose.yml` | `/srv/grafana/.env`, `grafana_password.secret` | [docs/02_Services/grafana](../../docs/02_Services/grafana/setup.md) |
@@ -178,7 +175,7 @@ All services hosted on `docker-services` are catalogued below:
 
 Before reactivating a dormant service, check its data format and release notes, then pin a compatible build. The cached Grafana OSS image matched 12.4.0. Verify support before exposing it. No exact prior build was confirmed for dbt, Glances (both variants), Kafka, n8n, TubeSync, yt-dlp WebUI or the Airflow database and cache. Preserve existing data and plan a PostgreSQL 13 migration before restarting Airflow.
 
-For Gitea, update the release tag and digest together. Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. UPSTREAM identifies the Anytype Netcheck exception. The check does not query registries or determine support status.
+Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. UPSTREAM identifies the Anytype Netcheck exception. The check does not query registries or determine support status.
 
 ### 6.1 Services with Deploy Scripts
 

@@ -9,19 +9,19 @@ Gitea is a lightweight, self-hosted Git service providing code hosting, code rev
 
 ## 2. Architecture & Network
 
-- **Host Node**: `docker-services` (`[HOMELAB-IP]`, VM 100)
-- **Deployment**: Hardened Docker Compose container orchestrated via Portainer
+- **Host Node**: `docker-critical` (`[HOMELAB-IP]`, VM 113)
+- **Deployment**: Hardened [Compose service](../../../nodes/docker-critical/services/gitea/deployment.md)
 - **Reverse Proxy**: Caddy (`[REVERSE-PROXY-IP]`) terminating TLS 1.3
 - **Access Policy**: LAN & VPN only (`access_policy_lan`), enforcing strict 403 blocks against WAN requests
 - **Git Transport**:
-  - **Built-in Go SSH (`port 2222`)**: Unprivileged (`UID 1000`, `START_SSH_SERVER=true`, no `sshd`, no shell access), restricted at both the Proxmox VM 100 firewall and UFW strictly to `main-lan`, VPN subnets, `vpns`, and `ai-tools` (never exposed to WAN).
+  - **Built-in Go SSH (`port 2222`)**: Unprivileged (`UID 1000`, `START_SSH_SERVER=true`, no `sshd`, no shell access), restricted at the Proxmox VM 113 firewall, UFW and Docker ingress strictly to `main-lan`, VPN subnets, `vpns`, and `ai-tools` (never exposed to WAN).
   - **Smart HTTP/HTTPS**: Available over LAN/VPN for desktop clients (using OS keychain credential managers) and unattended single-repo automation (`ops` CT 112).
 
 ## 3. Storage & Persistence
 
 | Path | Purpose | Backup Policy |
 | :--- | :--- | :--- |
-| `/srv/gitea` | Persistent data root (repositories, SQLite database, SSH host keys, custom templates) | Nightly atomic `gitea dump` to OMV NFS (`/mnt/nas/Apps/gitea_backups`) & daily Proxmox Backup Server (PBS) |
+| `/srv/gitea` | Persistent data root (repositories, SQLite database, SSH host keys, custom templates) | Nightly atomic `gitea dump` to OMV NFS (`/mnt/gitea`) & daily Proxmox Backup Server (PBS) |
 | `/srv/gitea/.env` | Runtime environment secrets (mode `600`) | Managed via SOPS age encryption in GitOps |
 
 ## 4. Git Client Authentication
@@ -30,7 +30,7 @@ Gitea is a lightweight, self-hosted Git service providing code hosting, code rev
 Authenticate over LAN/VPN SSH on port `2222` using a dedicated passphrase-protected Git SSH key (avoiding plaintext `~/.git-credentials` files on Linux hosts):
 
 1. Register your public Git key (e.g. `~/.ssh/id_ed25519.pub` on `ai-tools`) in the Gitea Web UI under **Settings → SSH / GPG Keys**.
-2. Use the shared `Host gitea` alias from `shared/ssh/config` (`HostName 192.168.50.95`, `Port 2222`, `User git`, `IdentityFile ~/.ssh/id_ed25519`, `IdentitiesOnly yes`):
+2. Use the shared `Host gitea` alias from `shared/ssh/config` (`HostName 192.168.50.83`, `Port 2222`, `User git`, `IdentityFile ~/.ssh/id_ed25519`, `IdentitiesOnly yes`):
    ```bash
    git clone git@gitea:<username>/<repository>.git
    ```
