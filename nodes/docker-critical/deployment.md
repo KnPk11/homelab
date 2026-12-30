@@ -43,7 +43,7 @@ The five-minute check warns once at 75%, repeats daily at 85% and hourly at 92%.
 
 ## Maintenance
 
-On the empty VM run `sudo /opt/dev/homelab_repo/nodes/docker-critical/scripts/maintenance.sh`. This validates merged Docker settings before restarting the daemon. New containers use Docker's local driver with three 20 MB files unless Compose specifies its own logging configuration. Anytype defines its own limits. The journal has a 500 MB cap. Debian's existing TRIM timer handles the root disk.
+On the empty VM run `sudo /opt/dev/homelab_repo/nodes/docker-critical/scripts/maintenance.sh`. This validates merged Docker settings before restarting the daemon. New containers use Docker's local driver with three 20 MB files unless Compose specifies its own logging configuration. Anytype defines its own limits. Use the [shared journal limits](../docker-services/deployment.md#system-journal) on a running host. Debian's existing TRIM timer handles the root disk.
 
 The Sunday 03:30 Europe/London timer prunes unused images and build cache older than seven days. Image age counts from creation, so an old image may qualify immediately after replacement. For local builds set the image label `homelab.keep=true` to retain a rollback image. A tag alone does not protect it. The jobs leave stopped containers and volumes intact. Check `journalctl -u docker-prune.service` after a run.
 

@@ -14,6 +14,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 
 ## 1. System Bootstrap & Provisioning
 
+* The LXC has no `/dev/rfkill` device. Mask `systemd-rfkill.socket` inside this guest with `systemctl mask --now systemd-rfkill.socket`. Reassess the mask if radio hardware is passed through.
 * Follow the **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install base prerequisites and link this node to GitOps.
 * **LXC Spec:** [k8s Proxmox LXC](../../docs/00_Infrastructure/proxmox/guests/k8s.md) — VMID 110, unprivileged container with nesting, keyctl, and AppArmor unconfined.
 * **k3s Control Plane Initialisation:** Execute the tracked provisioning script [`scripts/setup-k3s.sh`](scripts/setup-k3s.sh) to deploy k3s `v1.30.2+k3s1` with TLS SAN, external IP, secrets encryption, and audit logging:

@@ -228,12 +228,12 @@ Run `sudo /opt/dev/homelab_repo/shared/scripts/configure-docker-logging.sh` to s
 
 ## System journal
 
-The persistent journal is capped at 500 MB with a maximum retention of one month. After GitOps synchronisation, apply the [journald drop-in](scripts/99-homelab-size.conf) independently of Docker.
+The three Docker VMs cap persistent and runtime journals at 500M each with a maximum retention of one month. After GitOps synchronisation, apply the [journald drop-in](../../shared/observability/docker-journald.conf) independently of Docker.
 
 ```bash
-sudo install -m 0644 /opt/dev/homelab_repo/nodes/docker-services/scripts/99-homelab-size.conf /etc/systemd/journald.conf.d/99-homelab-size.conf
+sudo install -m 0644 /opt/dev/homelab_repo/shared/observability/docker-journald.conf /etc/systemd/journald.conf.d/99-homelab-size.conf
 sudo systemctl restart systemd-journald
-systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|MaxRetentionSec)='
+systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|RuntimeMaxUse|MaxRetentionSec)='
 ```
 
 ## Retired Vaultwarden instance

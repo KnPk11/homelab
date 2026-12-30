@@ -11,7 +11,7 @@ if [[ -n "$containers" ]]; then
 fi
 install -d /etc/docker /etc/systemd/journald.conf.d
 ../../../shared/scripts/configure-docker-logging.sh
-printf '[Journal]\nSystemMaxUse=500M\nRuntimeMaxUse=500M\n' > /etc/systemd/journald.conf.d/90-size.conf
+install -m 0644 ../../../shared/observability/docker-journald.conf /etc/systemd/journald.conf.d/99-homelab-size.conf
 install -m 0644 docker-prune.service docker-prune.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl restart systemd-journald

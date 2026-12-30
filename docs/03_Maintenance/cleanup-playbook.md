@@ -135,7 +135,7 @@ truncate -s 0 /path/to/nextcloud.log
 
 ### 4.5 Systemd journal size cap
 
-All homelab hosts cap `systemd-journald` via `/etc/systemd/journald.conf.d/99-homelab-size.conf`:
+The [Docker VM journal policy](../../nodes/docker-services/deployment.md#system-journal) sets 500M each for persistent and runtime storage, with one month of retention. The standard 200M example for smaller nodes uses `/etc/systemd/journald.conf.d/99-homelab-size.conf`:
 
 ```ini
 [Journal]

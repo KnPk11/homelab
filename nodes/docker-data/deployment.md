@@ -56,6 +56,8 @@ Repeat with the required relative key and a distinct staged filename. Verify own
 
 ## Enrolment
 
+On an existing VM, apply the [shared journal limits](../docker-services/deployment.md#system-journal) independently of Docker. Retire `90-size.conf` only if it contains just the previous 500M system and runtime limits.
+
 Generate a unique age identity as root (0600) and register the public recipient with Master Admin. Keep existing runtime credentials private. Include VM 114 in the 04:20 pbs-linux job. Check the guest agent, Pulse and independent restore before retiring any copy.
 
 Apply only the VM 114 rules from shared/proxmox/firewall.sh. With console access and a timed UFW rollback, run scripts/ufw.sh then scripts/maintenance.sh as root before creating containers. Only VM 100 may reach the Portainer agent on TCP 9001. Use services/portainer-agent/docker-compose.yml and register the endpoint from VM 100.
