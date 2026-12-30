@@ -2,6 +2,8 @@
 
 VM 114 on pve2 is a Debian 13 full clone of template 9000. Use 4 host CPU cores, 8 GiB RAM, one 64 GiB local-lvm disk, startup order 4 and DHCP on eth0 (BC:24:11:7D:72:9C reserved at 192.168.50.82). Confirm Cloud-Init identity and SSH fingerprint after reboot. Use debian with sudo and `sync-nodes docker-data`.
 
+Use the [emergency console access procedure](../../docs/00_Infrastructure/proxmox/provisioning/debian-vm.md#2-configure-emergency-console-access) after cloning. The local root password was set on 30 December 2026. SSH uses keys and the `debian` password is locked.
+
 ## Dormant data
 
 Leave all pipelines stopped. VM 100 retains its original files. The cold copy includes /srv/airflow, /srv/dbt and /opt/de-portfolio including local files. Preserve symlinks. Both runtime dbt profile links point directly to nodes/docker-data/services/dbt/profiles.yml. Keep symbolic links outside Git because Portainer rejects repositories containing them. The definitions at revision 50fafc2 are the rollback reference. No Kafka state was found.

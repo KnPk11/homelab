@@ -5,6 +5,8 @@
 
 VM 113 on `pve2` uses the [reserved address and startup order](../pve2/deployment.md#guest-startup-order) and [guest policy](../../shared/proxmox/firewall.sh). Use SSH as `debian` and `sync-nodes docker-critical` from ai-tools.
 
+Use the [emergency console access procedure](../../docs/00_Infrastructure/proxmox/provisioning/debian-vm.md#2-configure-emergency-console-access) after cloning. The local root password was set on 30 December 2026. SSH uses keys and the `debian` password is locked. Keep the recovery copy accessible offline because this VM hosts Vaultwarden.
+
 ## SOPS enrolment
 
 Use the fleet SOPS binary (3.9.4 at provisioning) and Debian's `age` package. Generate the identity once on the guest as root with `age-keygen -o /root/.config/sops/age/keys.txt` in a root-only directory. Keep the file at mode `0600`. Never put the identity in the template or Git.

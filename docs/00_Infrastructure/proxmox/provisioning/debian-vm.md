@@ -94,7 +94,7 @@ ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=ens18 --time
 ```
 
 > [!TIP]
-> By default, Debian blocks root login via SSH. Log in as your standard user and use `su -` or install `sudo`.
+> Use your standard account for SSH and elevate with `sudo` or `su -` as configured.
 
 ## Cloud-Init and VS Code on Docker guests
 
@@ -104,7 +104,16 @@ On `pve2`, create a full clone of Debian 13 template 9000. Choose a unique VM ID
 
 Before deploying applications, reboot the guest and confirm the SSH host fingerprint is stable. Changing Proxmox Cloud-Init settings after first boot can change the instance ID and cause the guest to generate fresh host keys. Compare `qm cloudinit dump <vmid> meta` on the hypervisor with `cloud-init query instance_id` in the guest. If SSH reports a changed key, verify the fingerprint through the Proxmox console before trusting it. Restore the original host identity only to the same guest, never to a clone.
 
-### 2. Prepare the shared workspace
+### 2. Configure emergency console access
+
+Set a unique local root password on each clone after first boot. This gives you a way into the guest through the Proxmox console if networking, SSH or firewall rules prevent remote access. Keep the template free of shared passwords.
+
+1. Connect as `debian` with your SSH key and run `sudo passwd root` interactively. Leave the `debian` password locked and use `sudo` for routine administration.
+2. Store the password in Vaultwarden under the VM name. For the VM hosting Vaultwarden, also keep a secure offline recovery copy accessible during an outage.
+3. Keep the SSH session open. In Proxmox, select the VM, open **Console**, log in as `root` and run `exit` after confirming access.
+4. Verify the effective SSH settings with `sudo sshd -T`. Expect `pubkeyauthentication yes`, `passwordauthentication no` and `kbdinteractiveauthentication no`.
+
+### 3. Prepare the shared workspace
 
 After the [universal bootstrap](../../universal-node-bootstrap.md), run these commands as the Remote-SSH user on a fresh VM with a trusted, root-owned checkout. Check any existing link before replacing it.
 
