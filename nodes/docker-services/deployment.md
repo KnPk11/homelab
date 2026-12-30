@@ -3,7 +3,7 @@
 > **Hostname:** `docker-services` | **IP:** `192.168.50.95` | **Proxmox:** VM 100 | **Type:** Proxmox VM (Docker & Portainer)
 
 This node (`docker-services`, `192.168.50.95`, Proxmox VM 100) serves as the primary Docker container and Portainer application host for the homelab.
-Data engineering is dormant. The migrated runtime trees and duplicate PG13 volume were removed on 30 December 2026. Recover individual files from `pre-source-cleanup` while retained or an appropriate PBS backup. Keep encrypted Git history. The definitions moved to VM 114. Use [docker-data](../docker-data/deployment.md) for future recovery. Do not deploy these stacks here.
+Manage Airflow, Kafka, dbt and Spark on [docker-data](../docker-data/deployment.md).
 
 
 ---
@@ -27,7 +27,7 @@ From an existing root session, verify a second key login first. Install [10-key-
 
 | Kind | Pattern | Examples |
 | :--- | :--- | :--- |
-| Compose project env (domains, multi-key config) | **`/srv/<service>/.env`** | `grafana`, `n8n`, `webdav`, `nextcloud`, `airflow`, … |
+| Compose project env (domains, multi-key config) | **`/srv/<service>/.env`** | `grafana`, `n8n`, `webdav`, `nextcloud`, … |
 | Prefixed multi-key env (deploy scripts, not Compose auto-load) | **`/srv/<service>/<service>.env`** | `dashy/dashy.env`, `dozzle/dozzle.env` |
 | Single password / token / key file | **`/srv/<service>/<name>.secret`** | `*_password.secret`, `*_token.secret`, raw tokens |
 | App-specific password files | Upstream naming when required | `glances.pwd` |

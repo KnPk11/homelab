@@ -15,7 +15,7 @@ This matrix covers guests on both standalone Proxmox hosts, `pve1` and `pve2`.
 | **101** | `nas` | `192.168.50.90` | 2 | 2 GB (1 GB) | 16 GB + 200 GB SSD | OpenMediaVault Storage | [nas.md](nas.md) |
 | **103** | `lab-vm` | `192.168.50.91` | 4 | 6 GB (4 GB) | 64 GB SSD | Agent Workloads & Paperclip | [lab-vm.md](lab-vm.md) |
 | **113** | `docker-critical` | `[DOCKER-CRITICAL-IP]` | 2 | 4 GiB | 64 GiB SSD | Vaultwarden and Anytype | [docker-critical.md](docker-critical.md) |
-| **114** | `docker-data` | `[DOCKER-DATA-IP]` | 4 | 8 GiB | 64 GiB SSD | Dormant data engineering workloads | [docker-data.md](docker-data.md) |
+| **114** | `docker-data` | `[DOCKER-DATA-IP]` | 4 | 6 GiB | 64 GiB SSD | Airflow, Kafka, dbt and Spark | [docker-data.md](docker-data.md) |
 
 ---
 

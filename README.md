@@ -51,7 +51,7 @@ flowchart TD
             L5["Ops Plane: DDNS, Watch, Router Backups (CT 112)"]
             L6["AI Tools Bastion (CT 105)"]
             L2["docker-services · VM 100<br/>Portainer & Nextcloud"]
-            DataVM["docker-data · VM 114 on pve2<br/>Dormant engineering workloads"]
+            DataVM["docker-data · VM 114 on pve2<br/>Airflow, Kafka, dbt and Spark"]
             L4["Paperclip / Hermes / OpenClaw (VM 103)"]
             L3["Storage / OMV (VM 101)"]
         end

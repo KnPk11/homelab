@@ -16,7 +16,7 @@
 # under the License.
 #
 
-# Isolated Portainer pilot. Never point this project at the archived PG13 volume.
+# Keep the project and volume names stable across Portainer redeployments.
 name: airflow
 
 networks:
