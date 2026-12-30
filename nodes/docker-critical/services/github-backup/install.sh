@@ -12,9 +12,14 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 [[ $(hostname -s) == docker-critical ]]
-install -d -m 0700 /srv/github-backup
-test -s /srv/github-backup/.env
-chmod 0600 /srv/github-backup/.env
+runtime=/srv/github-backup
+[[ ! -L "$runtime" && ! -L "$runtime/mirror" && ! -L "$runtime/.env" ]]
+[[ -f "$runtime/.env" && -s "$runtime/.env" ]]
+# Secure the plaintext mirror and token before allowing administrator browsing.
+install -d -o root -g root -m 0700 "$runtime/mirror"
+chown root:root "$runtime/.env"
+chmod 0600 "$runtime/.env"
+install -d -o root -g sudo -m 0750 "$runtime"
 install -m 0644 "$SCRIPT_DIR/conf.yml" /srv/github-backup/conf.yml
 install -m 0755 "$SCRIPT_DIR/github-backup.sh" /usr/local/bin/
 install -m 0644 "$SCRIPT_DIR"/{mnt-github.mount,github-backup.service,github-backup-alert.service,github-backup.timer} /etc/systemd/system/
