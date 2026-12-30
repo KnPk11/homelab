@@ -11,6 +11,8 @@ table inet docker_critical {
     }
 
     chain published {
+        ip saddr 192.168.50.101 meta l4proto tcp ct original proto-dst 3000 counter accept comment "Gitea via Caddy"
+        ip saddr { 192.168.88.0/24, 10.5.0.0/24, 192.168.50.87, 192.168.50.105, 192.168.50.115 } meta l4proto tcp ct original proto-dst 2222 counter accept comment "Gitea SSH"
         ip saddr 192.168.50.101 meta l4proto tcp ct original proto-dst 9103 counter accept comment "Vaultwarden via Caddy"
         ip saddr 192.168.50.95 meta l4proto tcp ct original proto-dst 9001 counter accept comment "Portainer Server"
         meta l4proto tcp ct original proto-dst 1001-1006 counter accept comment "Anytype TCP"

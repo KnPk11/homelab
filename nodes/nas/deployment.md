@@ -48,3 +48,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 
 *   [NAS Proxmox VM Spec & Storage Pass-through](../../docs/00_Infrastructure/proxmox/guests/nas.md)
 *   [OpenMediaVault Post-Install Configuration](../../docs/00_Infrastructure/openmediavault/setup.md)
+
+## Gitea archives
+
+Install [gitea.exports](services/gitea-backups/gitea.exports) as `/etc/exports.d/gitea.exports` (0644) and run `exportfs -ra`. Check `exportfs -v` for the VM 113 client. Only the existing Gitea archive directory is writable by that guest. OMV manages the parent share for VM 100.

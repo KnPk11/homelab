@@ -1,0 +1,9 @@
+[Unit]
+Description=Gitea encrypted archive directory on OMV
+
+[Mount]
+What=192.168.50.90:/files/Apps/gitea_backups
+Where=/mnt/gitea
+Type=nfs4
+Options=vers=4.2,nosuid,nodev,noexec
+TimeoutSec=30

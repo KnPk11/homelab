@@ -1,0 +1,51 @@
+services:
+  gitea:
+    image: gitea/gitea:1.27.3@sha256:87a67ee09d3ae0d1df5fda5dcda3e2a1f9236a45b0a59025d6e00e46adc43bef
+    container_name: gitea
+    restart: unless-stopped
+    ports:
+      - "192.168.50.83:3000:3000"
+      - "192.168.50.83:2222:2222"
+    environment:
+      - GITEA__server__DOMAIN=${GITEA__server__DOMAIN:?Set the Gitea domain}
+      - GITEA__server__ROOT_URL=${GITEA__server__ROOT_URL:?Set the Gitea root URL}
+      - USER_UID=1000
+      - USER_GID=1000
+      - TZ=Europe/London
+      - GITEA__server__HTTP_PORT=3000
+      - GITEA__server__DISABLE_SSH=false
+      - GITEA__server__START_SSH_SERVER=true
+      - GITEA__server__SSH_PORT=2222
+      - GITEA__server__SSH_LISTEN_PORT=2222
+      - GITEA__service__DISABLE_REGISTRATION=true
+      - GITEA__service__REQUIRE_SIGNIN_VIEW=true
+      - GITEA__session__COOKIE_SECURE=true
+      - GITEA__security__REVERSE_PROXY_TRUSTED_PROXIES=192.168.50.101/32,172.16.0.0/12
+    volumes:
+      - /srv/gitea:/data
+    labels:
+      - "wud.tag.include=^1\\.\\d+\\.\\d+$"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 768M
+        reservations:
+          cpus: '0.10'
+          memory: 128M

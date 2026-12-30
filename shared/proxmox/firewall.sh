@@ -501,6 +501,13 @@ GROUP ping-trusted
 IN ACCEPT -source reverse-proxy -p tcp -dport 9103 -log nolog # Vaultwarden via Caddy
 IN ACCEPT -source 192.168.50.95 -p tcp -dport 9001 -log nolog # Portainer Server
 GROUP anytype-pub
+IN ACCEPT -source reverse-proxy -p tcp -dport 3000 -log nolog # Gitea via Caddy
+# Gitea built-in SSH (LAN, VPN, and AI Tools only)
+IN ACCEPT -p tcp -dport 2222 -source main-lan -log nolog
+IN ACCEPT -p tcp -dport 2222 -source vpn-net -log nolog
+IN ACCEPT -p tcp -dport 2222 -source vpns -log nolog
+IN ACCEPT -p tcp -dport 2222 -source ai-tools -log nolog
+IN ACCEPT -p tcp -dport 2222 -source ai-tools-dr -log nolog
 EOC
 
 # 19. Guest 114: docker-data (.82)

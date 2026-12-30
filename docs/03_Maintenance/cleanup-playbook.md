@@ -52,6 +52,12 @@ Prefer a **Proxmox VM/LXC snapshot** (briefly stopping the service/DB or using m
 - **Automated pruning:** `shared/proxmox/proxmox-snapshot.sh` runs daily (`02:00`) on Proxmox hosts and automatically prunes any snapshot older than 14 days (prefix with `keep-` to pin one).
 - **Not a backup:** Snapshots replace ad-hoc pre-upgrade guest dumps, not scheduled off-host PBS backups.
 
+### Detached Proxmox disks
+
+Check unused disks against guest configuration, snapshot references, verified backups and the rollback plan. Report the volume ID and allocated space before proposing removal.
+
+- From 14 January 2027, check VM 100 on `pve2` for the former 100 GiB application disk `local-lvm:vm-100-disk-1`. Confirm the guest still uses only its 64 GiB system disk, the old volume is detached and all snapshot references have expired. Verify a recent single-disk PBS backup and service health. Identify the disk by volume ID because the unused slot can change. Preserve existing snapshots and obtain deletion approval during cleanup.
+
 ## ⚙️ 4. Scheduled & Component Hygiene
 
 ### 4.1 Thin-disk TRIM (`fstrim` & `pct fstrim`)
