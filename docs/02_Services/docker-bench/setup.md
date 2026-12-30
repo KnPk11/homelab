@@ -12,14 +12,14 @@ Docker Bench for Security audits a Docker host against the CIS Docker Benchmark,
 On each Docker VM, run as root.
 
    ```bash
-   git clone https://github.com/docker/docker-bench-security.git /opt/dev/docker-bench-security
-   git -C /opt/dev/docker-bench-security checkout --detach ff26d67f25be60fc2d82a01710ee14570b2cb9db
+   git clone https://github.com/docker/docker-bench-security.git /opt/docker-bench-security
+   git -C /opt/docker-bench-security checkout --detach ff26d67f25be60fc2d82a01710ee14570b2cb9db
    ```
 
 ## 3. Usage
 Run the audit:
 
    ```bash
-   cd /opt/dev/docker-bench-security
+   cd /opt/docker-bench-security
    bash docker-bench-security.sh -b
    ```

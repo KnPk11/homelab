@@ -54,7 +54,7 @@ collect_docker_bench() {
     log "$host Docker bench"
     remote "$host" "$SNAP/docker-bench$suffix.txt" "${cmd[@]}" <<'EOS' || true
 set -eo pipefail
-cd /opt/dev/docker-bench-security
+cd /opt/docker-bench-security
 bash docker-bench-security.sh -b | grep -E '\[WARN\]|\[FAIL\]|Score:' | tail -n 120
 EOS
   done

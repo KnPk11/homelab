@@ -13,7 +13,7 @@ This repository (`github.com:KnPk11/homelab.git`) is live across the homelab fle
 
 ### Repository layout
 
-Use real checkouts under `/opt/dev` on Linux guests and physical hosts. Use `/opt/dev/homelab_repo` for GitOps and keep sibling project names such as `de-portfolio`.
+Keep third-party tools such as Docker Bench directly under `/opt`. For personal repositories, use real checkouts under `/opt/dev` on Linux guests and physical hosts. Use `/opt/dev/homelab_repo` for GitOps and keep sibling project names such as `de-portfolio`.
 
 ### 1. Secrets Management (SOPS + `age` & Runtime-Only Vault)
 - **Active System**: SOPS with `age` keys is configured in [`.sops.yaml`](./.sops.yaml) for key-bearing appliance nodes (`pve1`, `docker-services`, `docker-critical`, `docker-data`, `nas`, `lab-vm`, `reverse-proxy`, `ai-tools`, `dns`, `pulse`, `vpns`, `pbs`). Nodes without a local `age` key (`pve2`, `ops`, `k8s`, `scratch-pc`, `syslog`) fall back to the Master Admin recipient or keep credentials out of Git in `/srv/<service>/`.

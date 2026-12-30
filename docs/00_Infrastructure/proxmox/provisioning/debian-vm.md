@@ -98,7 +98,7 @@ ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=ens18 --time
 
 ## Cloud-Init and VS Code on Docker guests
 
-Install [Docker Bench](../../../02_Services/docker-bench/setup.md) under `/opt/dev/docker-bench-security` for deep audits. Check the new guest appears in both Docker audit loops.
+Install [Docker Bench](../../../02_Services/docker-bench/setup.md) under `/opt/docker-bench-security` for deep audits. Check the new guest appears in both Docker audit loops.
 
 ### 1. Clone the template
 
