@@ -4,7 +4,7 @@ services:
   dbt:
     image: ghcr.io/dbt-labs/dbt-bigquery@sha256:e3b87b5fbeb3f7dfe0f3bec496e60d652c4b6726b1fb17f510865ad9547c886b
     container_name: dbt
-    restart: "no"
+    restart: unless-stopped
     network_mode: none
     working_dir: /tmp/project
     cpus: 1

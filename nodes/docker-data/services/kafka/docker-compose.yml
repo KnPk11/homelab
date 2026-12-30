@@ -3,7 +3,7 @@ name: kafka
 services:
   kafka:
     image: confluentinc/cp-kafka:8.4.1@sha256:aacc720b6b59b90ca1e27676dc4524e45e1cf60ae23fe6a149c7958eac2af3f5
-    restart: "no"
+    restart: unless-stopped
     mem_limit: 1536m
     cpus: 2
     healthcheck:

@@ -12,6 +12,8 @@ Preserve Docker volume `airflow_airflow-db-volume` (PostgreSQL 13) and the match
 
 ## Portainer deployment
 
+Long-running services use `restart: unless-stopped`. Stop a stack in Portainer to keep it offline across reboots. Airflow init and the debug CLI inherit `restart: "no"` from the common configuration. Spark repeats its benchmark whenever it starts.
+
 When migrating paths, check the saved Git revision for dbt and Spark before starting either stack. In Portainer, use **Pull and redeploy** from `main` if the saved Compose file still references the previous portfolio location. This starts the selected workload. Verify the project or job bind source under `/opt/dev/de-portfolio` before use.
 
 Use the Docker Standalone environment `docker-data` and the homelab repository on `refs/heads/main`. Create each stack from Git with the matching name and path below. Keep automatic updates off. After testing, stop each stack in Portainer so that its definition remains available. Do not remove volumes. No production DAGs or cloud credentials are attached.
