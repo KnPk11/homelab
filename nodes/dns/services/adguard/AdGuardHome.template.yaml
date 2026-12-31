@@ -121,7 +121,7 @@ filters:
 whitelist_filters: []
 user_rules:
   - '! AdGuard Home Configuration - Version 2.1'
-  - '||anytype.{{DOMAIN_NAME}}^={{HOMELAB_NODE_IP}}'
+  - '||anytype.{{DOMAIN_NAME}}^={{DOCKER_CRITICAL_IP}}'
   - '||hermes.{{DOMAIN_NAME}}^={{CADDY_NODE_IP}}'
   - '||nextcloud.{{DOMAIN_NAME}}^={{CADDY_NODE_IP}}'
   - '||ai.{{DOMAIN_NAME}}^={{CADDY_NODE_IP}}'
@@ -171,7 +171,7 @@ filtering:
       answer: {{CADDY_NODE_IP}}
       enabled: true
     - domain: anytype.{{DOMAIN_NAME}}
-      answer: {{HOMELAB_NODE_IP}}
+      answer: {{DOCKER_CRITICAL_IP}}
       enabled: true
     - domain: mediamtx.{{DOMAIN_NAME}}
       answer: {{HOMELAB_NODE_IP}}

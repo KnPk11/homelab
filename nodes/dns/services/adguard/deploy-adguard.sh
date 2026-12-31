@@ -57,7 +57,8 @@ if [[ -z "$HOMELAB_NODE_IP" ]]; then
     exit 1
 fi
 
-# OMV/NAS (inventory.yml). Optional in env; default matches inventory.
+# Direct service destinations from inventory.yml.
+DOCKER_CRITICAL_IP="${DOCKER_CRITICAL_IP:-192.168.50.83}"
 OMV_NODE_IP="${OMV_NODE_IP:-192.168.50.90}"
 
 echo "📝 Injecting secrets into AdGuardHome configuration..."
@@ -68,17 +69,19 @@ awk -v hash="$ADGUARD_PASSWORD_HASH" \
     -v domain="$DOMAIN_NAME" \
     -v caddy_ip="$CADDY_NODE_IP" \
     -v homelab_ip="$HOMELAB_NODE_IP" \
+    -v critical_ip="$DOCKER_CRITICAL_IP" \
     -v omv_ip="$OMV_NODE_IP" '{
     gsub(/\{\{ADGUARD_PASSWORD_HASH\}\}/, hash)
     gsub(/\{\{DOMAIN_NAME\}\}/, domain)
     gsub(/\{\{CADDY_NODE_IP\}\}/, caddy_ip)
     gsub(/\{\{HOMELAB_NODE_IP\}\}/, homelab_ip)
+    gsub(/\{\{DOCKER_CRITICAL_IP\}\}/, critical_ip)
     gsub(/\{\{OMV_NODE_IP\}\}/, omv_ip)
     print
 }' "$TEMPLATE_FILE" > "$LIVE_FILE"
 
 # 5. Permissions (service user adguard needs to read/rewrite config)
-chmod 644 "$LIVE_FILE"
+chmod 600 "$LIVE_FILE"
 chown adguard:adguard "$LIVE_FILE" 2>/dev/null || true
 
 echo "🔄 Restarting AdGuardHome service..."

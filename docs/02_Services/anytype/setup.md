@@ -39,7 +39,7 @@ Edit at least:
 ```bash
 # Hostnames/IPs clients should dial (space-separated). Advertised into client.yml —
 # not bind addresses. For DSTNAT + LAN, domain + host LAN IP is typical:
-EXTERNAL_LISTEN_HOSTS="example.com [ANYTYPE-IP]"
+EXTERNAL_LISTEN_HOSTS="anytype.example.com [ANYTYPE-IP]"
 
 # Storage limit (bytes). Example: 2 GiB
 ANY_SYNC_FILENODE_DEFAULT_LIMIT=2147483648
@@ -157,25 +157,13 @@ Treat `client.yml` as **confidential** (join config for your network), not as se
 
 ## 5. DNS & Reachability (WAN / LAN / VPN)
 
-`EXTERNAL_LISTEN_HOSTS` should list what **clients dial**. With one hostname shared by Caddy and AnyType:
+Advertise a dedicated Anytype hostname and the VM's LAN address. AdGuard resolves the dedicated hostname directly to the sync VM. The apex and wildcard resolve to Caddy on the LAN.
 
-- **Caddy (TCP 80, 443):** `[CADDY-IP]`
-- **AnyType (TCP 1001–1006, UDP 1011–1016):** `[ANYTYPE-IP]`
-
-Use **port-based DSTNAT** on the router (`dst-address-type=local`), not a DNS rewrite of the domain to Caddy alone.
-
-### Firewall Requirements
-
-1. **DSTNAT**: Caddy ports → `[CADDY-IP]`; AnyType ports → `[ANYTYPE-IP]`.
-
-### Quick Verification
+Public DNS should resolve the dedicated hostname to the WAN address. Forward TCP 1001–1006 and UDP 1011–1016 to the sync VM. VPN clients need a route to the address returned by their resolver.
 
 ```bash
-# Verify VPN DNS (should return router gateway)
-dig +short [DOMAIN] @[WG-GW-IP]          # Expect: [ROUTER-IP]
-
-# Verify LAN DNS (should return public IP)
-dig +short [DOMAIN] @[ADGUARD-IP]        # Expect: [PUBLIC-IP]
+dig +short anytype.example.com @[ADGUARD-IP]  # Sync VM
+dig +short anytype.example.com @1.1.1.1      # Public WAN address
 ```
 
 ### Security notes (short)

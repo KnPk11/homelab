@@ -27,7 +27,7 @@ make start
 Current production-style values (example):
 
 ```bash
-EXTERNAL_LISTEN_HOSTS="example.com [ANYTYPE-IP]"   # domain + LAN; space-separated
+EXTERNAL_LISTEN_HOSTS="anytype.example.com [ANYTYPE-IP]"   # domain + LAN; space-separated
 ANY_SYNC_FILENODE_DEFAULT_LIMIT=2147483648            # 2 GiB
 STORAGE_DIR=/srv/anytype
 ```
