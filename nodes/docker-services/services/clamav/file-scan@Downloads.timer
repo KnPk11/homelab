@@ -1,0 +1,9 @@
+[Unit]
+Description=Scan OMV Downloads nightly
+
+[Timer]
+OnCalendar=*-*-* 03:40:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

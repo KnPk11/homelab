@@ -1,0 +1,9 @@
+[Unit]
+Description=Scan Copyparty uploads hourly
+
+[Timer]
+OnCalendar=*-*-* *:45:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

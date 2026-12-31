@@ -1,0 +1,6 @@
+[Unit]
+Description=Report ClamAV scan issues for %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-watch-send "ClamAV on %H needs attention (%i). Check journalctl -u 'file-scan*' for detections, limits or failed checks."

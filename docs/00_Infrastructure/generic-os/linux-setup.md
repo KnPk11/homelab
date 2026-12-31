@@ -183,53 +183,7 @@ sudo ufw enable
 
 ## Antivirus (ClamAV)
 
-### Installation
-
-```bash
-sudo apt update
-sudo apt install clamav clamav-freshclam
-```
-
-### Configuration
-
-1. **Setup logs and permissions**
-   
-   ```bash
-   sudo mkdir -p /var/log/clamav
-   sudo chown clamav:clamav /var/log/clamav
-   ```
-
-2. **Manage the update daemon**
-   
-   ```bash
-   sudo systemctl stop clamav-freshclam
-   sudo systemctl disable clamav-freshclam
-   sudo freshclam
-   ```
-
-3. **Verify installation**
-   
-   ```bash
-   clamscan --version
-   sudo clamscan -r -i /home/[USER] --log=/var/log/clamav/scan.log
-   ```
-
-### Automated Scanning
-
-Set up a cron job for periodic updates and scans:
-
-```bash
-sudo crontab -e
-```
-
-Add the following line:
-
-```cron
-0 4 */3 * * /usr/bin/freshclam --log=/var/log/clamav/freshclam.log && nice -n 10 ionice -c3 /usr/bin/clamscan -r -i /home /root /srv /tmp /var/tmp --log=/var/log/clamav/scan.log
-```
-
-> [!TIP]
-> Periodically check the scan log at `/var/log/clamav/scan.log`
+Install ClamAV on hosts that scan incoming files. Use the FreshClam daemon as the sole updater and schedule scans independently. See the [file scanner runbook](../../../nodes/docker-services/services/clamav/deployment.md) for the managed deployment.
 
 ## Utilities & GUI (Optional)
 

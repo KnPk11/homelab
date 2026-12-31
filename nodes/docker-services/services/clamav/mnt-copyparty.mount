@@ -1,0 +1,9 @@
+[Unit]
+Description=Read-only Copyparty upload scan mount
+
+[Mount]
+What=192.168.50.85:/
+Where=/mnt/copyparty
+Type=nfs4
+Options=ro,nosuid,nodev,noexec,vers=4.2,soft,timeo=50,retrans=2
+TimeoutSec=30s

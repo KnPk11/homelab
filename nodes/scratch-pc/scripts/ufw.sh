@@ -30,6 +30,9 @@ ufw default allow outgoing
 ufw default deny routed
 
 # 2. Web backends — Caddy only (must precede broad LAN/VPN allows)
+ufw allow in proto tcp from 192.168.50.95 to 192.168.50.85 port 2049 comment 'Copyparty scanner'
+ufw deny in proto tcp to any port 2049 comment 'Restrict NFS to scanner'
+
 ufw allow in proto tcp from "$CADDY_IP" to any port "$WEB_BACKEND_PORTS" comment 'Web backends via Caddy only'
 ufw deny in proto tcp to any port "$WEB_BACKEND_PORTS" comment 'Block direct web backend access'
 
