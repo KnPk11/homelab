@@ -494,6 +494,7 @@ GROUP ssh-adm
 GROUP ping-trusted
 IN ACCEPT -source reverse-proxy -p tcp -dport 9103 -log nolog # Vaultwarden via Caddy
 IN ACCEPT -source 192.168.50.95 -p tcp -dport 9001 -log nolog # Portainer Server
+IN ACCEPT -source 192.168.50.95 -p tcp -dport 2375 -log nolog # WUD Docker Socket Proxy (read-only)
 GROUP anytype-pub
 IN ACCEPT -source reverse-proxy -p tcp -dport 3000 -log nolog # Gitea via Caddy
 # Gitea built-in SSH (LAN, VPN, and AI Tools only)

@@ -22,6 +22,9 @@ services:
     environment:
       - WUD_LOG_LEVEL=INFO
       - WUD_SERVER_PORT=3001
+      - WUD_WATCHER_LOCAL_SOCKET=/var/run/docker.sock
+      - WUD_WATCHER_CRITICAL_HOST=192.168.50.83
+      - WUD_WATCHER_CRITICAL_PORT=2375
       # - WUD_WATCHER_LOCAL_CRON=0 * * * * # Optional: Checks every hour (Default is varies)
     labels:
       - "wud.tag.include=^9\\.\\d+\\.\\d+$"

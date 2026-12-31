@@ -53,6 +53,14 @@ The [agent](services/portainer-agent/docker-compose.yml) gives the existing Port
 
 After applying those policies, run `sudo docker compose -f /opt/dev/homelab_repo/nodes/docker-critical/services/portainer-agent/docker-compose.yml up -d`. In Portainer select **Environments → Add environment → Docker Standalone → Agent**. Use `docker-critical` and `192.168.50.83:9001` without a protocol. Connect and check the environment is up. If the agent times out before first registration, restart the agent and retry. Preserve access from the management server when retiring the source application ports.
 
+## Docker Socket Proxy (WUD)
+
+The read-only [socket proxy](services/docker-socket-proxy/docker-compose.yml) lets What's Up Docker on VM 100 (`192.168.50.95`) inspect container images and events without exposing Docker write access (`POST=0`, `CONTAINERS=1`, `IMAGES=1`, `INFO=1`, `EVENTS=1`). Only VM 100 may reach TCP 2375 across Proxmox (`113.fw`), UFW, and `docker-ingress.nft`.
+
+```bash
+sudo docker compose -f /opt/dev/homelab_repo/nodes/docker-critical/services/docker-socket-proxy/docker-compose.yml up -d
+```
+
 ## GitHub archives
 
 [GitHub Backup](services/github-backup/deployment.md) runs Gickup daily at 03:00 UTC with up to ten minutes of jitter. It publishes encrypted archives to the dedicated GitHub export. Check both backup timers after NAS changes.

@@ -22,6 +22,7 @@ done
 ufw allow in on eth0 proto tcp from 192.168.50.101 to any port 3000 comment 'Gitea via Caddy'
 ufw allow in on eth0 proto tcp from 192.168.50.101 to any port 9103 comment 'Vaultwarden via Caddy'
 ufw allow in on eth0 proto tcp from 192.168.50.95 to any port 9001 comment 'Portainer Server'
+ufw allow in on eth0 proto tcp from 192.168.50.95 to any port 2375 comment 'WUD Socket Proxy (read-only)'
 ufw allow in on eth0 proto tcp to any port 1001:1006 comment 'Anytype TCP'
 ufw allow in on eth0 proto udp to any port 1011:1016 comment 'Anytype UDP'
 ufw --force enable

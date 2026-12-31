@@ -1,0 +1,31 @@
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:3.4@sha256:4b1720d61e834edd1045a6ea10ed1695d86a61b9e84ea4a4fd07069298cc8fd2
+    container_name: docker_socket_proxy
+    restart: unless-stopped
+    ports:
+      - "192.168.50.83:2375:2375"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - POST=0
+      - PING=1
+      - VERSION=1
+      - INFO=1
+      - CONTAINERS=1
+      - IMAGES=1
+      - EVENTS=1
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "wud.tag.include=^3\\.\\d+$"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+        reservations:
+          cpus: "0.05"
+          memory: 16M
