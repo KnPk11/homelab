@@ -242,4 +242,4 @@ systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|Runti
 
 ## Retired Anytype stack
 
-VM 113 now runs [Anytype](../docker-critical/services/anytype/README.md). Keep the old project stopped. Retain the source data for rollback until client sync and file access have been validated. Never run both copies of the same network.
+VM 113 runs [Anytype](../docker-critical/services/anytype/README.md). The old checkout and data directories have been removed from VM 100. For recovery, restore both directories from the same [VM 113 recovery point](../docker-critical/deployment.md#anytype). Never run two copies of the same Anytype network.
