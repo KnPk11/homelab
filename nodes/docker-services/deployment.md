@@ -179,7 +179,7 @@ All services hosted on `docker-services` are catalogued below:
 
 Before reactivating a dormant service, check its data format and release notes, then pin a compatible build. The cached Grafana OSS image matched 12.4.0. Verify support before exposing it. No exact prior build was confirmed for dbt, Glances (both variants), Kafka, n8n, TubeSync, yt-dlp WebUI or the Airflow database and cache. Preserve existing data and plan a PostgreSQL 13 migration before restarting Airflow.
 
-Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. The check does not query registries or determine support status.
+Review the running image references in the monthly audit's `docker-images.txt`. Its REVIEW lines flag common floating tags and partial versions for inspection. UPSTREAM identifies the Anytype Netcheck exception. The check does not query registries or determine support status.
 
 ### 6.1 Services with Deploy Scripts
 
@@ -239,3 +239,7 @@ systemd-analyze cat-config systemd/journald.conf | grep -E '^(SystemMaxUse|Runti
 ## Retired Vaultwarden instance
 
 [VM 113](../docker-critical/deployment.md#vaultwarden) owns the live vault. Leave the old container stopped with restart policy `no`. Its data and encrypted source credentials are retained for recovery. Do not start it against stale data.
+
+## Retired Anytype stack
+
+VM 113 runs [Anytype](../docker-critical/services/anytype/README.md). The old checkout and data directories have been removed from VM 100. For recovery, restore both directories from the same [VM 113 recovery point](../docker-critical/deployment.md#anytype). Never run two copies of the same Anytype network.

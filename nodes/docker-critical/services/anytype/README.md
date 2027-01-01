@@ -1,6 +1,6 @@
 # AnyType Service (Self-Hosted)
 
-Anytype runs on **docker-critical (VM 113)** using [upstream Docker Compose](https://github.com/anyproto/any-sync-dockercompose). This directory contains the hardening override and SOPS-encrypted configuration.
+Upstream **any-sync-dockercompose** runs from a git clone on the host so `docker-compose.yml` stays mergeable with upstream. This GitOps path only holds the **hardening override** and operational notes.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ Anytype runs on **docker-critical (VM 113)** using [upstream Docker Compose](htt
 
 ## Environment (`.env`)
 
-Production settings live in `/srv/anytype-sync-logic/.env`.
+Upstream no longer uses a separate **`.env.override`** for production. Workflow:
 
 ```bash
 cd /srv/anytype-sync-logic
@@ -55,7 +55,7 @@ sudo docker compose config -q
 | Control | Targets |
 |---------|---------|
 | `security_opt: no-new-privileges` | Long-running + one-shot services |
-| Selective `cap_drop` (high-risk caps) | MongoDB, Redis, Garage, any-sync daemons, netcheck |
+| Selective `cap_drop` (high-risk caps) | mongo, redis, minio, any-sync daemons, netcheck |
 | Log rotation (`json-file` max 10m × 3) | Same |
 | CPU/memory `deploy.resources.limits` | Data plane + daemons |
 
@@ -96,9 +96,10 @@ Use the SOPS files under `nodes/docker-critical/services/anytype/` on VM 113. Re
 | `.env` | `/srv/anytype-sync-logic/.env` |
 | `etc/.aws/credentials` | `/srv/anytype-sync-logic/etc/.aws/credentials` |
 
-Compare parsed environment values when validating a restore because SOPS can remove blank lines. Run `sudo docker compose config -q` from the upstream checkout at `/srv/anytype-sync-logic`. Recover network identity and application data separately from the same backup point before starting services.
+The VM 113 environment includes the Garage and S3 settings, daemon versions and new LAN address. The VM 100 Git copy predates Garage. Compare parsed environment values when validating a restore because SOPS can remove blank lines. Run `sudo docker compose config -q` from the upstream checkout at `/srv/anytype-sync-logic`. Recover network identity and application data separately from the same backup point before starting services.
 
 ## Install / update docs
 
 - `docs/02_Services/anytype/setup.md`
+- `docs/02_Services/anytype/storage-split.md`
 - Upstream: [Upgrade Guide](https://github.com/anyproto/any-sync-dockercompose/wiki/Upgrade-Guide)
