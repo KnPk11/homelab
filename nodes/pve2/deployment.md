@@ -25,7 +25,7 @@ This node operates on a strict **Infrastructure as Intent** methodology. Do not 
 *   Follow the **[Proxmox Installation Guide](../../docs/00_Infrastructure/proxmox/installation.md)** and **[Universal Node Bootstrap Guide](../../docs/00_Infrastructure/universal-node-bootstrap.md)** to install Proxmox VE, configure no-subscription repos, and clone `/opt/dev/homelab_repo`.
 *   **Headless GRUB & NVMe Stability (`/etc/default/grub`):**
     *   `GRUB_TIMEOUT=0`, `GRUB_RECORDFAIL_TIMEOUT=0`, `GRUB_TERMINAL=console` (unattended headless boots).
-    *   `GRUB_CMDLINE_LINUX_DEFAULT="quiet nvme_core.default_ps_max_latency_us=0"` (disables NVMe APST deep sleep to prevent controller drops).
+    *   `GRUB_CMDLINE_LINUX_DEFAULT="quiet nvme_core.default_ps_max_latency_us=0 reboot=efi"` (disables NVMe APST deep sleep to prevent controller drops, and uses UEFI reset to avoid ThinkCentre M70q Gen 2 ACPI warm-reboot hangs).
 *   **NIC Observation Note:**
     *   `tso`, `gso`, `gro`, and `EEE` are intentionally left at **stock kernel defaults** (`on` / `enabled - inactive`) to observe whether `I219-V (14)` on kernel `7.0.x` is free of the `e1000e` hang seen on `pve1`. If a hang ever occurs, apply the `ethtool` `post-up` rules from [hardware.md](../../docs/00_Infrastructure/proxmox/hardware.md#proxmox-nic-hang-intel-i219-v--realtek).
 
