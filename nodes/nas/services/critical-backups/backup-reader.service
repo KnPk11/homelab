@@ -1,0 +1,14 @@
+[Unit]
+Description=Allow the Windows backup account to read completed encrypted archives
+RequiresMountsFor=/export/files
+ConditionPathIsMountPoint=/export/files
+
+[Service]
+Type=oneshot
+User=srv-media
+WorkingDirectory=/export/files/Apps
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/export/files/Apps/gitea_backups /export/files/Apps/github_backups /export/files/Apps/webapp_backups
+ProtectHome=yes
+ExecStart=/usr/bin/find gitea_backups github_backups webapp_backups -maxdepth 1 -regextype posix-extended -type f -links 1 -user srv-media -perm 0600 -regex "(gitea_backups/gitea_dump|github_backups/github_backup|webapp_backups/webapp_backup)_[0-9]{8}_[0-9]{6}[.]zip[.]age" -exec /usr/bin/setfacl -P -m u:k:r-- {} +
