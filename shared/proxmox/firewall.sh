@@ -530,6 +530,19 @@ GROUP ssh-adm
 GROUP ping-trusted
 EOC
 
+# Media workbench, pve2
+write_guest_fw 116 "/etc/pve/firewall/116.fw" "Media Workbench" <<EOC
+[OPTIONS]
+enable: 1
+policy_in: DROP
+
+[RULES]
+GROUP ssh-adm
+GROUP ping-trusted
+IN ACCEPT -source reverse-proxy -p tcp -dport 3923,10482
+IN ACCEPT -source 192.168.50.95 -p tcp -dport 22
+EOC
+
 # 19. Apply / Restart Service
 
 echo "--- Validating Configuration ---"

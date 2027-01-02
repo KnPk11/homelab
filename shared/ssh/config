@@ -110,6 +110,11 @@ Host k8s
     User root
     IdentityFile ~/.ssh/id_ed25519_ai
 
+Host media-workbench
+    HostName 192.168.50.116
+    User root
+    IdentityFile ~/.ssh/id_ed25519_ai
+
 Host scratch-pc
     HostName 192.168.50.85
     User root

@@ -85,3 +85,8 @@ nodes:
     type: lxc
     description: Lightweight always-on operations and background automation plane
 
+
+  media-workbench:
+    ip: 192.168.50.116
+    proxmox_id: 116
+    type: lxc

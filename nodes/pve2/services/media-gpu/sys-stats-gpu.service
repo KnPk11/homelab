@@ -1,0 +1,20 @@
+[Unit]
+Description=Intel GPU engine utilisation for sys-stats
+ConditionPathExists=/sys/bus/event_source/devices/i915
+
+[Service]
+ExecStart=/usr/bin/python3 -I -S /usr/local/lib/sys-stats/gpu_sampler.py
+User=sys-stats-gpu
+StateDirectory=sys-stats-gpu
+CapabilityBoundingSet=CAP_PERFMON
+AmbientCapabilities=CAP_PERFMON
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
