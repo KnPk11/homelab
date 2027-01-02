@@ -21,6 +21,7 @@ DEFAULT_HOSTS=(
   k8s
   scratch-pc
   ops
+  media-workbench
 )
 
 HOSTS=("${DEFAULT_HOSTS[@]}")

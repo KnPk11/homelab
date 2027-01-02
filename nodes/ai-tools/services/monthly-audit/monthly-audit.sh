@@ -30,11 +30,11 @@ PRIVATE_DOCS=/opt/dev/docs_private/security
 
 LIGHT_HOSTS=(
   pve1 pve2 docker-services nas lab-vm reverse-proxy dns
-  pulse vpns pbs k8s scratch-pc syslog ops
+  pulse vpns pbs k8s scratch-pc syslog ops media-workbench
 )
 LYNIS_HOSTS=(
   docker-services nas lab-vm reverse-proxy ai-tools dns
-  pulse vpns pbs k8s scratch-pc syslog ops
+  pulse vpns pbs k8s scratch-pc syslog ops media-workbench
 )
 
 DEPTH=""

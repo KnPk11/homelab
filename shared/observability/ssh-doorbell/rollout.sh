@@ -30,6 +30,7 @@ DEFAULT_HOSTS=(
   scratch-pc
   syslog
   ops
+  media-workbench
 )
 
 HOSTS=("${DEFAULT_HOSTS[@]}")

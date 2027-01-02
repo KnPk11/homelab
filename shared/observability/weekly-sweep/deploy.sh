@@ -15,7 +15,7 @@ if [[ -z "$CHECKS" ]]; then
   auto=()
   [[ -d /etc/pve ]] && auto+=(reboot disk)
   case "$THIS_HOST" in
-    reverse-proxy|docker-services|docker-critical|docker-data|lab-vm|scratch-pc|dns|k8s|nas|pbs|pulse|vpns|ai-tools|ops)
+    reverse-proxy|docker-services|docker-critical|docker-data|lab-vm|media-workbench|scratch-pc|dns|k8s|nas|pbs|pulse|vpns|ai-tools|ops)
       auto+=(reboot disk) ;;
   esac
   command -v cscli >/dev/null 2>&1 && auto+=(crowdsec)

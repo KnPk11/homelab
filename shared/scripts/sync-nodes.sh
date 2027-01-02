@@ -40,6 +40,7 @@ ALL_NODES=(
     "docker-data"
     "k8s"
     "lab-vm"
+    "media-workbench"
     "scratch-pc"
     "pve1"
     "pve2"

@@ -58,11 +58,13 @@ declare -A NODES=(
     ["k8s"]="192.168.50.96"
     ["scratch-pc"]="192.168.50.85"
     ["ops"]="192.168.50.112"
+    ["media-workbench"]="192.168.50.116"
 )
 PATH_SWEEPS=(
     "reverse-proxy:/srv"
     "dns:/srv"
     "ops:/srv"
+    "media-workbench:/srv"
     "k8s:/srv"
     "lab-vm:/srv"
     "scratch-pc:/srv"
@@ -239,6 +241,15 @@ if require_root_ssh "docker-services" "$HOMELAB_IP"; then
     pull_remote_file "$HOMELAB_IP" \
         "/srv/dozzle/users.yml" \
         "$(vault_path "docker-services" "/srv/dozzle/users.yml")"
+fi
+
+if require_root_ssh "media-workbench" "${NODES["media-workbench"]}"; then
+    echo "Backing up Copyparty runtime config on media-workbench..."
+    pull_remote_file "${NODES["media-workbench"]}" \
+        "/opt/dev/web-apps-private/copyparty/copyparty.conf" \
+        "$(vault_path "media-workbench" "/opt/dev/web-apps-private/copyparty/copyparty.conf")"
+else
+    echo "Warning: skipped media-workbench explicit files (root SSH failed)"
 fi
 
 # VM 113 uses the debian SSH account. Preserve the identity trees and runtime settings.

@@ -12,6 +12,7 @@ Logic lives only here. `rollout.sh` installs on the HTTP-facing hosts (not the w
 | `reverse-proxy` | Caddy uid 999 shells / `nc` / python | no |
 | `docker-services` | docker cgroup + `nc`/`ncat`/`socat` only | yes (privileged, host-net, new port) |
 | `lab-vm` | `nc`/`ncat`/`socat` any uid | if Docker exists |
+| `media-workbench` | `nc`/`ncat`/`socat` any uid | no |
 | `scratch-pc` | same | yes (Gitea and other compose) |
 
 `lab-vm` / `scratch-pc` run Node/Python **as login user `k` (uid 1000)**. Watching `python`/`bash` there would ping on every app and every SSH session. Reverse-shell binaries only.

@@ -25,6 +25,7 @@ CHECKS[pbs]=reboot,disk
 CHECKS[pulse]=reboot,disk
 CHECKS[vpns]=reboot,disk
 CHECKS[ops]=reboot,disk
+CHECKS[media-workbench]=reboot,disk
 
 if [[ -f "$MANIFEST" ]]; then
   while IFS=$'\t' read -r host path; do

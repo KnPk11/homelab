@@ -9,7 +9,7 @@ set -euo pipefail
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 REPO="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 SSH_CFG="${SSH_CFG:-$REPO/shared/ssh/config}"
-DEFAULT_HOSTS=(reverse-proxy docker-services docker-critical docker-data lab-vm scratch-pc)
+DEFAULT_HOSTS=(reverse-proxy docker-services docker-critical docker-data lab-vm media-workbench scratch-pc)
 
 HOSTS=("${DEFAULT_HOSTS[@]}")
 if [[ "${1:-}" == "--hosts" ]]; then

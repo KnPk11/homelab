@@ -8,6 +8,11 @@ User=k
 Group=k
 WorkingDirectory=/opt/dev/web-apps/system-usage-stats
 ExecStart=/usr/bin/python3 dashboard_server.py
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+MemoryMax=256M
+TasksMax=64
 Restart=always
 RestartSec=5
 
