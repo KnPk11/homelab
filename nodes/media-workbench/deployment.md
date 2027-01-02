@@ -21,7 +21,7 @@ Install ffmpeg, vainfo, intel-media-va-driver and libmfx-gen1.2. Verify k belong
 
 ```bash
 runuser -u k -- vainfo --display drm --device /dev/dri/renderD128
-runuser -u k -- ffmpeg -v error -qsv_device /dev/dri/renderD128 -f lavfi -i testsrc2=size=1920x1080:rate=60 -vf format=nv12 -t 10 -c:v h264_qsv -low_power 1 -flags +qscale -global_quality 24 -f null -
+runuser -u k -- ffmpeg -v error -qsv_device /dev/dri/renderD128 -f lavfi -i testsrc2=size=1920x1080:rate=60 -vf format=nv12 -t 10 -c:v h264_qsv -low_power 1 -q:v 28 -f null -
 ```
 
 Check the login page and authenticated browser through Caddy. Keep anonymous playback restricted to direct links. For rollback stop writes and expiry timers, reconcile new uploads and databases, restore the previous scan source and Caddy routes through GitOps and start only one copy of each application.
