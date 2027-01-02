@@ -2,7 +2,7 @@
 
 > **Hostname:** `scratch-pc` | **IP:** `192.168.50.85` | **Proxmox:** N/A (Bare-Metal) | **Type:** Bare-Metal Compact Workstation
 
-This node is a **bare-metal disposable dev workstation** (`scratch-pc`, `192.168.50.85`) being repurposed as a LAN streaming client. Moonlight is installed under /opt/moonlight. Graphical setup and pairing remain pending.
+This node is a **bare-metal disposable dev workstation** (`scratch-pc`, `192.168.50.85`) repurposed as a LAN streaming client. Moonlight is installed under `/opt/moonlight` alongside a minimal LXQt + Openbox + LightDM desktop and PipeWire audio; host pairing remains pending.
 
 This node follows **Infrastructure as Intent**: prefer tracked scripts and documentation in Git; keep local disposable testbeds reproducible.
 
@@ -82,7 +82,7 @@ Filename        Type        Size (KiB)    Priority    Role
 ## 4. Example Services Hosted on this Node
 
 * **Pulse Agent**: Homelab metrics and telemetry reporting agent.
-* [Media workbench](../media-workbench/deployment.md) now serves Copyparty and sys-stats. [Lab VM](../lab-vm/services/web-apps/deployment.md) hosts Command Centre and its local apps. Keep the old units and media timers disabled.
+* [Media workbench](../media-workbench/deployment.md) now serves Copyparty and sys-stats. [Lab VM](../lab-vm/services/web-apps/deployment.md) hosts Command Centre and its local apps. The legacy app units, Copyparty timers, helper scripts, and `/opt/dev` application checkouts have been removed from this host.
 
 ### 4.1 Host Observability & Security Daemons
 
@@ -92,6 +92,12 @@ Shared fleet daemons deployed on `scratch-pc` via central rollout scripts. Becau
 | :--- | :--- | :--- | :--- |
 | **SSH Doorbell** | Observability | PAM `sshd` login alerts to Homelab Watch | [deployment.md](../../shared/observability/ssh-doorbell/deployment.md) |
 | **Web-Compromise Watch** | Security | Process scan for reverse shells (`nc`, `socat`) on any UID | [deployment.md](../../shared/observability/web-compromise-watch/deployment.md) |
+
+### 4.2 Minimal Desktop & Moonlight Streaming Client
+
+* **Graphical stack**: Minimal Xorg (`xserver-xorg-core`, `xserver-xorg-input-libinput`), `lxqt-core`, `lxqt-config`, `openbox`, `qterminal`, `lightdm` + `lightdm-gtk-greeter`, `qt6-qpa-plugins`, `qt6-svg-plugins`, and `pipewire` / `pipewire-pulse` / `pipewire-alsa` / `wireplumber` / `pavucontrol-qt` (installed with `--no-install-recommends`, `graphical.target` enabled, login prompt required).
+* **Moonlight**: Extracted AppImage under `/opt/moonlight/squashfs-root` (world-readable/executable so `k` can launch `/usr/local/bin/moonlight`), with desktop entry at `/usr/local/share/applications/moonlight.desktop`. The bundled AppImage uses the Qt `xcb` (X11) plugin.
+* **CherryTrail VA-API decode**: User `k` belongs to `video`, `render`, and `audio`. `/etc/environment.d/50-cherrytrail-vaapi.conf` and the Moonlight launcher set `LIBVA_DRIVER_NAME=i965` (Intel CherryView supports hardware H.264 decode via `i965`, not HEVC). Select **H.264** in Moonlight settings.
 
 ---
 
@@ -106,7 +112,7 @@ Shared fleet daemons deployed on `scratch-pc` via central rollout scripts. Becau
 
 The firewall script permits Flannel VXLAN (`8472/udp`) and kubelet metrics (`10250/tcp`) from the configured cluster peers (`k8s` and `lab-vm`). It blocks other sources before the broad LAN allows and blocks inbound access to the Kubernetes API port on this worker.
 
-The script preserves the existing routed allowance between addresses in the K3s pod CIDR (`10.42.0.0/16`). The former StoryCards NodePort `30363` has been retired. StoryCards runs directly on this host behind Caddy.
+The script preserves the existing routed allowance between addresses in the K3s pod CIDR (`10.42.0.0/16`). The former StoryCards NodePort `30363` has been retired, and StoryCards now runs on `lab-vm` behind Caddy.
 
 Run `sudo ./scripts/ufw.sh` from the node directory to reset and rebuild the firewall declaratively (matching the `docker-services` pattern). It sets deny defaults for incoming and routed traffic, restricts web backend ports to Caddy and K3s ports to cluster peers ahead of the broad trusted LAN, VPN, and Tailscale rules, and allows routed traffic within the K3s pod CIDR (`10.42.0.0/16`).
 
@@ -114,7 +120,7 @@ Run `sudo ./scripts/ufw.sh` from the node directory to reset and rebuild the fir
 
 ## 6. Retired web application backups
 
-The scratch-apps-backup timer and service are disabled. PBS now covers VM 103 and CT 116. Preserve the historical encrypted archives on OMV. The former Copyparty NFS export is disabled. The scanner uses a read-only SFTP connection to CT 116.
+The `scratch-apps-backup` timer, service, `/usr/local/bin/homelab-scratch-backup.sh` helper, and `/opt/dev/scratch-apps-backup` checkout have been removed. PBS now covers VM 103 and CT 116. Preserve the historical encrypted archives on OMV. The former Copyparty NFS export and `nfs-server` service have been removed and disabled; the scanner uses a read-only SFTP connection to CT 116.
 
 ---
 
@@ -139,4 +145,4 @@ Apply changes with `update-grub`.
 
 ## Repository layout
 
-Use real directories under `/opt/dev` for `homelab_repo`, `web-apps`, `web-apps-private` and `scratch-apps-backup`. The backup timer runs the installed script in `/usr/local/bin`. Check paths before reinstalling external scripts or units. Older upstream copies still refer to the former application directories. Recreate Python environments at their new paths on a fresh installation.
+Only `/opt/dev/homelab_repo` remains under `/opt/dev` for on-demand GitOps (`sync-nodes`) and fleet observability rollouts. The `web-apps` and `web-apps-private` checkouts now live on `lab-vm` and `media-workbench`.

@@ -64,13 +64,13 @@ When executed (either via `sync-nodes` over SSH or manually on the host), `/opt/
 | :--- | :--- | :--- |
 | **`/opt/dev/homelab_repo`** | **Yes** (managed guests) | Fleet-wide infrastructure configs, maintenance playbooks and shared system utilities. The authoring node is excluded. Updates take effect on subsequent script executions without requiring process restarts. |
 | **`/opt/dev/de-portfolio`** | **Yes** (`docker-data` and `k8s`) | Apache Airflow DAGs (`/srv/airflow/dags -> /opt/dev/de-portfolio/airflow`) on `docker-data`. Spark reads `/opt/dev/de-portfolio/spark` on `docker-data` and `k8s`. |
-| **`/opt/dev/web-apps` on `lab-vm` or `/opt/web-apps` on `scratch-pc`** | **No** (Deliberately excluded) | Web applications (`story-cards`, `homelab-dashboard`) run persistent in-memory processes (Python, Node). Background Git pulls do not restart running daemons and risk desynchronising dependencies (`venv`, `npm`) or database schemas. Web applications are updated via deliberate push/SSH deployments (`git pull` followed by process restart and verification). |
-| **`/opt/dev/web-apps-private` on `lab-vm` or `/opt/web-apps-private` on `scratch-pc`** | **No** (Ad-hoc / Private) | Ad-hoc, experimental, or untracked private applications and background monitors on `scratch-pc` or `lab-vm` (e.g. `rtx-5090-scan-monitor`). Managed locally or synced from `ai-tools:/opt/dev/projects_private/`. Decoupled completely from public GitOps automation. |
+| **`/opt/dev/web-apps` on `lab-vm` and `media-workbench`** | **No** (Deliberately excluded) | Web applications (`story-cards`, `homelab-dashboard`, `system-usage-stats`) run persistent in-memory processes (Python, Node). Background Git pulls do not restart running daemons and risk desynchronising dependencies (`venv`, `npm`) or database schemas. Web applications are updated via deliberate push/SSH deployments (`git pull` followed by process restart and verification). |
+| **`/opt/dev/web-apps-private` on `lab-vm` and `media-workbench`** | **No** (Ad-hoc / Private) | Private, experimental, or host-specific applications and background monitors on `lab-vm` and `media-workbench` (e.g. `copyparty`, `rtx-5090-scan-monitor`). Managed explicitly outside public GitOps automation. |
 
 > [!NOTE]
 > **Application Directory Conventions**:
-> - **`/opt/dev/web-apps` on `lab-vm` or `/opt/web-apps` on `scratch-pc`**: Public web applications repository (`github.com/KnPk11/web-apps`). Deployed explicitly.
-> - **`/opt/dev/web-apps-private` on `lab-vm` or `/opt/web-apps-private` on `scratch-pc`**: Private, experimental, or host-specific applications and ad-hoc scripts. Authored under `ai-tools:/opt/dev/projects_private/` or maintained host-locally, kept completely outside public GitOps pipelines.
+> - **`/opt/dev/web-apps` on `lab-vm` and `media-workbench`**: Public web applications repository (`github.com/KnPk11/web-apps`). Deployed explicitly.
+> - **`/opt/dev/web-apps-private` on `lab-vm` and `media-workbench`**: Private, experimental, or host-specific applications and ad-hoc scripts, kept completely outside public GitOps pipelines.
 
 ## 4. Proceed to Node-Specific Playbook
 
