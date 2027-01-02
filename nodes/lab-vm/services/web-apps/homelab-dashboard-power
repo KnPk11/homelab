@@ -1,0 +1,15 @@
+#!/usr/bin/python3 -I
+"""Limit Command Centre to the local web application units."""
+import os
+import sys
+
+allowed = {name + '.service' for name in (
+    'after-college', 'edenfans', 'eurostar-tracker', 'markpress', 'night-time',
+    'nvidia-model-bench', 'nyaska-volleyball', 'paper-desk', 'pepsibunny',
+    'rave-calendar', 'rtx-5090-scan-monitor', 'soundboard', 'storycards',
+    'storycards-fetcher', 'storycards-worker', 'tank-battle'
+)}
+if len(sys.argv) != 3 or sys.argv[1] not in ('on', 'off') or sys.argv[2] not in allowed:
+    sys.exit(2)
+action = 'enable' if sys.argv[1] == 'on' else 'disable'
+os.execve('/usr/bin/systemctl', ['systemctl', action, '--now', sys.argv[2]], {})

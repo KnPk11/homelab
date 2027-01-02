@@ -1,4 +1,4 @@
-"""Scan changed regular files on verified NFS mounts, without following symlinks."""
+"""Scan changed regular files on verified read-only sources, without following symlinks."""
 import os
 from pathlib import Path
 import stat
@@ -12,7 +12,7 @@ LIMIT_MIB = 600
 TARGETS = {
     "Shared": (NAS / "Shared", NAS, "192.168.50.90:/files", 2),
     "Downloads": (NAS / "Downloads", NAS, "192.168.50.90:/files", 27),
-    "Copyparty": (Path("/mnt/copyparty"), Path("/mnt/copyparty"), "192.168.50.85:/", 2),
+    "Copyparty": (Path("/mnt/copyparty"), Path("/mnt/copyparty"), "scan-reader@192.168.50.116:/uploads", 2),
 }
 
 
@@ -37,7 +37,7 @@ def check_mount(root, mount, source):
     if not stat.S_ISDIR(root.lstat().st_mode):
         raise RuntimeError(f"Invalid scan directory {root}")
     subprocess.run(["findmnt", "--noheadings", "--output", "SOURCE", "--mountpoint", str(mount),
-                    "--types", "nfs4", "--source", source], check=True)
+                    "--types", "fuse.sshfs" if root == TARGETS["Copyparty"][0] else "nfs4", "--source", source], check=True)
 
 
 def raise_error(error):
