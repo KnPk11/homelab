@@ -328,7 +328,7 @@ media.{$DOMAIN_NAME} {
     }
 
     handle @public_media {
-        reverse_proxy 192.168.50.85:3923 {
+        reverse_proxy 192.168.50.116:3923 {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
 
@@ -343,7 +343,7 @@ media.{$DOMAIN_NAME} {
     # All UI, directory listings, uploads, and admin actions are authenticated
     # by copyparty's native accounts (owner / pub) with persistent cookie login.
     handle {
-        reverse_proxy 192.168.50.85:3923 {
+        reverse_proxy 192.168.50.116:3923 {
             header_up Host {host}
             header_up X-Real-IP {remote_host}
         }
@@ -717,7 +717,7 @@ sys-stats.{$DOMAIN_NAME} {
     import common-logging-plaintext pages
     import common-logging pages
 
-    reverse_proxy 192.168.50.85:10482
+    reverse_proxy 192.168.50.116:10482
 }
 
 auth.{$DOMAIN_NAME} {
@@ -740,7 +740,7 @@ homelab-dash.{$DOMAIN_NAME} {
     import common-logging pages
     import require_sso
 
-    reverse_proxy 192.168.50.85:8088
+    reverse_proxy 192.168.50.91:8088
 }
 
 storycards.{$DOMAIN_NAME} {
@@ -749,7 +749,7 @@ storycards.{$DOMAIN_NAME} {
     import access_policy_wan 75 30s
     import common-logging-plaintext pages
     import common-logging pages
-    reverse_proxy 192.168.50.85:33363
+    reverse_proxy 192.168.50.91:33363
 }
 
 sleep.{$DOMAIN_NAME} {
@@ -759,7 +759,7 @@ sleep.{$DOMAIN_NAME} {
     import common-logging-plaintext pages
     import common-logging pages
 
-    reverse_proxy 192.168.50.85:10750
+    reverse_proxy 192.168.50.91:10750
 }
 
 paperclip.{$DOMAIN_NAME} {
@@ -782,7 +782,7 @@ board.{$DOMAIN_NAME} {
     import common-logging-plaintext board
     import common-logging board
 
-    reverse_proxy 192.168.50.85:8096
+    reverse_proxy 192.168.50.91:8096
 }
 
 ctrl.{$DOMAIN_NAME} {
@@ -807,5 +807,5 @@ ai-bench.{$DOMAIN_NAME} {
     import common-logging-plaintext pages
     import common-logging pages
 
-    reverse_proxy 192.168.50.85:8585
+    reverse_proxy 192.168.50.91:8585
 }
