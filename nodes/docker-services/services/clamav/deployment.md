@@ -7,7 +7,7 @@ VM 100 scans OMV Shared hourly at :15, Copyparty hourly at :45 and OMV Downloads
 
 ## Deployment
 
-1. On scratch-pc apply the two NFS rules in the [firewall script](../../../scratch-pc/scripts/ufw.sh) before broad LAN rules. Install `nfs-kernel-server`. From `nodes/scratch-pc/services/copyparty-scan`, install `copyparty.conf` in `/etc/nfs.conf.d/` and `copyparty.exports` in `/etc/exports.d/`. Restart `nfs-server` and check `exportfs -v`. This host serves only the read-only upload tree to VM 100 using NFSv4 and anonymous permissions.
+1. Install sshfs on VM 100. Provision a dedicated SSH identity at /root/.ssh/copyparty-scan. Pin the verified CT 116 host key in /etc/ssh/known_hosts_copyparty. Configure the [read-only SFTP jail](../../../media-workbench/deployment.md). Confirm the mounted source is scan-reader@192.168.50.116:/uploads of type fuse.sshfs and readable by clamav.
 2. On docker-services ensure the OMV automount, Homelab Watch sender, Python 3, nfs-common, clamav and clamav-freshclam are installed. Remove the legacy combined freshclam and clamscan entry from root's crontab. From this directory run
 
 ```bash
@@ -30,4 +30,4 @@ Check `journalctl -u 'file-scan*'` and `systemctl list-timers 'file-scan*'`. Eac
 
 The scanner ignores symlinks, empty files and MeTube's internal .metube directory. It logs files over 600 MiB as skipped. Archive inspection has a 1 GiB scan limit and ClamAV's engine limits. A detection, reported engine limit or scan error triggers Homelab Watch and retains the previous timestamp. Hourly health checks alert after two hours for hourly scans, 27 hours for Downloads or 72 hours for daily signatures.
 
-To withdraw scanning, disable and stop the four timers, stop running scans and the Copyparty automount and mount. Remove the dedicated export on scratch-pc, reload exports and stop its dedicated NFS server before withdrawing the firewall rules. OMV and Copyparty data are independent of VM snapshots.
+To withdraw scanning, disable and stop the four timers, stop running scans and the Copyparty automount and mount. Revoke the dedicated scan key on CT 116 before retiring the scanner account. Copyparty data is included in the CT backup.

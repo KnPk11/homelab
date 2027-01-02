@@ -1,0 +1,15 @@
+[Unit]
+Description=System Usage Stats (sys-stats) Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=k
+Group=k
+WorkingDirectory=/opt/dev/web-apps/system-usage-stats
+ExecStart=/usr/bin/python3 dashboard_server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

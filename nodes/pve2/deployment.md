@@ -65,6 +65,7 @@ qm config 113 --current | grep -E '^(onboot|startup):'
 
 Because `pve1` hosts `pbs` (and the physical 320 GB SATA HDD) plus core infrastructure LXCs (`104`, `106`, `108`, `112`), `pve2` keeps a lightweight offline failover kit:
 
+- [Media workbench CT 116](../media-workbench/deployment.md) uses the [host GPU collector](services/media-gpu/deployment.md) and is included in the Linux PBS job.
 - **Parked `CT 905` (`ai-tools-dr`, `192.168.50.115/24`, `onboot: 0`, stopped):** Offline clone of `CT 105 (ai-tools)` with a unique VMID/IP/MAC, `ai-tools-dr` permitted in `[group ssh-adm]`, `proxmox-snapshot.sh` configured to skip `stopped` + `onboot: 0` containers, and Pulse alerts disabled via `"pve2:pve2:905": {"disabled": true}` in `/etc/pulse/alerts.json`. Do **not** start `CT 905` while `CT 105` is running on `pve1` (shared Telegram bot token).
 - **Pre-travel LXC dumps (`/var/lib/vz/dump/`):** Compressed `vzdump` `.tar.zst` archives of `pve1`'s other LXCs (`104`, `106`–`112`) for immediate `pct restore <id> /var/lib/vz/dump/vzdump-lxc-<id>-*.tar.zst --storage local-lvm` if `pve1` fails while away.
 - **Manual refresh from `ai-tools` (after `ai-key-unlock`):**

@@ -2,7 +2,7 @@
 
 > **Hostname:** `scratch-pc` | **IP:** `192.168.50.85` | **Proxmox:** N/A (Bare-Metal) | **Type:** Bare-Metal Compact Workstation
 
-This node is a **bare-metal disposable dev workstation** (`scratch-pc`, `192.168.50.85`) dedicated to local web app prototyping, automated tests, and hosting self-contained services.
+This node is a **bare-metal disposable dev workstation** (`scratch-pc`, `192.168.50.85`) being repurposed as a LAN streaming client. Moonlight is installed under /opt/moonlight. Graphical setup and pairing remain pending.
 
 This node follows **Infrastructure as Intent**: prefer tracked scripts and documentation in Git; keep local disposable testbeds reproducible.
 
@@ -82,13 +82,7 @@ Filename        Type        Size (KiB)    Priority    Role
 ## 4. Example Services Hosted on this Node
 
 * **Pulse Agent**: Homelab metrics and telemetry reporting agent.
-* **System Usage Stats (`sys-stats`)**: Port `10482`, systemd service `ocstats.service`. Real-time telemetry dashboard for `scratch-pc` reverse-proxied via `https://sys-stats.example.com`.
-* **StoryCards (`storycards`)**: Port `33363`, systemd services `storycards.service`, `storycards-worker.service`, `storycards-fetcher.service`. Reverse-proxied via `https://storycards.example.com`. SQLite database snapshots and configuration backed up automatically to OpenMediaVault.
-* **Homelab Command Centre (`homelab-dashboard`)**: Port `8088`, systemd service `homelab-dashboard.service`.
-* **NVIDIA Model Benchmark (`nvidia-model-bench`)**: Port `8585`, systemd service `nvidia-model-bench.service`.
-* **Night-Time Ambient Web App (`night-time`)**: Port `10750`, systemd unit `night-time.service`. Reverse-proxied via `https://sleep.example.com`.
-* **Eurostar Price Tracker (`eurostar-tracker`)**: Port `5000`, systemd unit `eurostar-tracker.service`.
-* **Markpress Preview Server (`markpress`)**: Port `8010`, systemd unit `markpress.service` (located in `/opt/dev/web-apps-private/markpress`).
+* [Media workbench](../media-workbench/deployment.md) now serves Copyparty and sys-stats. [Lab VM](../lab-vm/services/web-apps/deployment.md) hosts Command Centre and its local apps. Keep the old units and media timers disabled.
 
 ### 4.1 Host Observability & Security Daemons
 
@@ -118,17 +112,9 @@ Run `sudo ./scripts/ufw.sh` from the node directory to reset and rebuild the fir
 
 ---
 
-## 6. Storage & Automated Backups to OpenMediaVault (PBS Protected)
+## 6. Retired web application backups
 
-Because `scratch-pc` is physical hardware not directly snapshotted by Proxmox Backup Server (PBS), stateful app data is automatically backed up to OpenMediaVault (`192.168.50.90` / VM 101):
-* **NFS Automount**: `192.168.50.90:/webapp_backups` mounted at `/mnt/nas` via systemd automount in `/etc/fstab` (backing `/mnt/nas/Apps/webapp_backups/` on OMV).
-* **Backup Destination**: `/mnt/nas/` (`Apps/webapp_backups/` on OMV).
-* **Backup Script**: `/usr/local/bin/homelab-scratch-backup.sh`.
-  - Performs a clean non-blocking SQLite hot backup (`.backup`) of `storycards` (`stories.db`).
-  - Checks app state and runtime configuration from both web app trees, Copyparty and Soundboard in a local ZIP. The runner uses `age` with the Master Admin public recipient and verifies the encrypted copy before publishing `webapp_backup_<TIMESTAMP>.zip.age` (`0600`).
-  - Decrypt on a trusted recovery machine with `age -d -i keys.txt -o apps.zip webapp_backup_YYYYMMDD_HHMMSS.zip.age`. Restore configuration from `config/` using the original paths, ownership and permissions.
-  - Keeps the seven newest successful backups.
-* **Systemd Timer**: `scratch-apps-backup.timer` triggers `scratch-apps-backup.service` daily at midnight local time with up to five minutes of jitter (`Persistent=true`).
+The scratch-apps-backup timer and service are disabled. PBS now covers VM 103 and CT 116. Preserve the historical encrypted archives on OMV. The former Copyparty NFS export is disabled. The scanner uses a read-only SFTP connection to CT 116.
 
 ---
 

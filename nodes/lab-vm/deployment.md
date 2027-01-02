@@ -56,6 +56,7 @@ The services hosted on `lab-vm` are organised into dedicated service runbooks:
 | Service | Port(s) | Service Kind / Unit | Runtime / Secret Path | Runbook |
 | :--- | :--- | :--- | :--- | :--- |
 | **Paperclip** | `3100` | systemd system unit (`paperclip.service`, user `k`) | `/opt/paperclip/data/instances/default/` (SOPS) | [services/paperclip/deployment.md](services/paperclip/deployment.md) |
+| **Command Centre and local apps** | `8088` | systemd | /opt/dev/web-apps | [Web apps](services/web-apps/deployment.md) |
 | **Hermes Agent** | `9119` (Dashboard) | systemd user units (`hermes-gateway`, `hermes-dashboard`) | `/home/k/.hermes/` | [services/hermes/deployment.md](services/hermes/deployment.md) |
 | **OpenClaw Gateway** | `18789` | systemd user unit (`openclaw-gateway.service`) | `/home/k/.openclaw/` | [services/openclaw/deployment.md](services/openclaw/deployment.md) |
 
